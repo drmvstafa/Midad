@@ -1,0 +1,46 @@
+# مداد | Midad (Private Source)
+
+تطبيق قراءة واستماع أندرويد متكامل (`com.kotob.pro` — الإصدار `1.1`) يجمع بين قارئ PDF وEPUB الداخلي، محرك ترشيحات محلي، مكتبة كتب مسموعة مع ويدجت للشاشة الرئيسية، وبحث موحّد عبر المكتبات العربية والعالمية.
+
+---
+
+## أبرز المميزات
+* **قارئ داخلي متقدم (`ReaderActivity`):** دعم ملفات PDF وEPUB بالوضع الدافئ الافتراضي (`MODE_SEPIA`) أو الداكن والنهاري والمريح، مع أدوات القلم والتظليل والترجمة الفورية.
+* **محرك ترشيحات محلي (`RecDatabaseHelper` + `recommender.js`):** ترشيحات مبنية على سجل القراءة والتقييمات والتصنيفات المفضلة باستخدام SQLite.
+* **مكتبة الكتب المسموعة (`AudioPlaybackService` + `AudiobookWidgetProvider`):** استماع مباشر عبر الإنترنت أو تحميل الفصول للاستماع أوفلاين، مع ويدجت تحكم للشاشة الرئيسية.
+* **عادات القراءة اليومية (`reading_habit.js` + `ReadingStreakWidgetProvider`):** متابعة سلسلة الأيام (`Streak`) والأهداف اليومية والتنبيهات.
+* **طبقة حماية وتشفير متكاملة:**
+  * تشفير واجهات الويب وحزم الموارد بـ `AES/GCM/NoPadding` داخل `assets/k_res.bin` (`SealVaultTool` + `VaultStore`).
+  * فك التشفير في الذاكرة فقط مع ربط المفتاح ببصمة شهادة التوقيع (`AppGuard`).
+  * تصغير وتعتيم الكود عبر **R8** وإزالة الرموز التصحيحية (`javac -g:none`).
+
+---
+
+## هيكل المشروع
+* `assets/www/` — واجهة التطبيق، كتالوج الكتب، محركات البحث، ومحرك الترشيحات والمسموعات.
+* `src/com/kotob/pro/` — كود أندرويد الأصلي (`MainActivity`, `ReaderActivity`, `AudioPlaybackService`, `DownloadService`, `AppGuard`, `VaultStore`, Widgets).
+* `res/` — موارد أندرويد والأيقونات وتصميم الويدجت.
+* `db/` — مخطط قاعدة بيانات الترشيحات (`recommendation_schema.sql`).
+* `tools/` — سكربتات الحماية وتغليف الأصول (`protect_web.mjs`, `SealVaultTool.java`, `pack.py`, `devserver.py`).
+* `build.ps1` — سكربت البناء والتشفير والتعتيم والتوقيع الكامل.
+* `Preview_Web.bat` — معاينة سريعة للواجهة على الحاسوب.
+
+---
+
+## متطلبات البناء محلياً
+1. Java JDK 17 وAndroid SDK (API 34 + Build Tools / `d8.jar` + `aapt2` + `zipalign` + `apksigner.jar`).
+2. Node.js (لتشغيل `tools/protect_web.mjs` وفحص الصيغة `node --check`) وPython 3 (لتشغيل `tools/pack.py`).
+3. إنشاء ملف المفاتيح الخاص بك داخل مجلد `keystore/` استناداً إلى `keystore/keystore.example.json`:
+   ```json
+   {
+     "keystore": "midad-release.jks",
+     "alias": "midad_release",
+     "storePass": "YOUR_PASSWORD",
+     "keyPass": "YOUR_PASSWORD"
+   }
+   ```
+   *(مجلد `keystore/*.jks` و`keystore/keystore.json` مستثنيان تلقائياً عبر `.gitignore` لحماية مفاتيح الإصدار).*
+4. تشغيل البناء عبر PowerShell:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File build.ps1
+   ```

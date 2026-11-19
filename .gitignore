@@ -1,0 +1,27 @@
+# Release Keystore & Signing Credentials (NEVER commit)
+keystore/*.jks
+keystore/*.keystore
+keystore/*.p12
+keystore/keystore.json
+
+# Build Artifacts & Generated Secrets
+build/
+*.apk
+*.aab
+*.dex
+*.ap_
+
+# Runtime Sessions & Databases
+*.session
+*.session-journal
+*.db
+*.sqlite
+*.log
+.env
+
+# Python / Node / OS Temp
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
