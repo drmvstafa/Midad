@@ -1,10 +1,12 @@
 package com.kotob.pro;
 
 import android.webkit.CookieManager;
+import android.webkit.WebResourceResponse;
 
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -12,9 +14,15 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
 
@@ -555,5 +563,98 @@ public final class Http {
             ss.bodyStream = new ChunkedRangeInputStream(ss.finalUrl, headersJson, reqStart, finalEnd, c0);
         }
         return ss;
+    }
+
+    public static String webtoonHeadersJson() {
+        return "{\"Referer\":\"https://www.webtoons.com/\",\"Cookie\":\"needGDPR=false; needCCPA=false; needCOPPA=false; pagGDPR=true\"}";
+    }
+
+    public static boolean needsWebtoonReferer(String url) {
+        if (url == null || !url.startsWith("http")) return false;
+        String lc = url.toLowerCase(Locale.ROOT);
+        return lc.contains("webtoon-phinf.pstatic.net/") || lc.contains("swebtoon-phinf.pstatic.net/");
+    }
+
+    /** Proxies referer-protected Webtoon CDN posters and panels cleanly inside WebView. */
+    public static WebResourceResponse interceptRefererImage(String url) {
+        if (!needsWebtoonReferer(url)) return null;
+        HttpURLConnection conn = null;
+        try {
+            conn = openForStream(url, "{\"Referer\":\"https://www.webtoons.com/\",\"Accept\":\"image/avif,image/webp,image/*,*/*;q=0.8\"}");
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 400) {
+                conn.disconnect();
+                return null;
+            }
+            String ctype = conn.getContentType();
+            String mime = "image/jpeg";
+            if (ctype != null) {
+                String clean = ctype.split(";")[0].trim().toLowerCase(Locale.ROOT);
+                if (clean.startsWith("image/")) mime = clean;
+            } else {
+                String lc = url.toLowerCase(Locale.ROOT);
+                if (lc.contains(".png")) mime = "image/png";
+                else if (lc.contains(".webp")) mime = "image/webp";
+            }
+            final HttpURLConnection cRef = conn;
+            InputStream wrapped = new FilterInputStream(conn.getInputStream()) {
+                @Override
+                public void close() throws IOException {
+                    try {
+                        super.close();
+                    } finally {
+                        try { cRef.disconnect(); } catch (Throwable ignored) { }
+                    }
+                }
+            };
+            Map<String, String> hdr = new HashMap<>();
+            hdr.put("Cache-Control", "public, max-age=86400");
+            return new WebResourceResponse(mime, null, 200, "OK", hdr, wrapped);
+        } catch (Throwable ignored) {
+            if (conn != null) try { conn.disconnect(); } catch (Throwable ignored2) { }
+            return null;
+        }
+    }
+
+    /** Extracts exact comic strip panel URLs inside WEBTOON's #_imageList container cleanly. */
+    public static List<String> extractWebtoonPanelUrls(String html) {
+        List<String> out = new ArrayList<>();
+        if (html == null || html.isEmpty()) return out;
+        String scope = html;
+        int listStart = html.indexOf("id=\"_imageList\"");
+        if (listStart < 0) listStart = html.indexOf("id='_imageList'");
+        if (listStart >= 0) {
+            int listEnd = html.indexOf("class=\"viewer_footer", listStart);
+            if (listEnd < 0) listEnd = html.indexOf("id=\"_bottomEpisodeList\"", listStart);
+            if (listEnd < 0) listEnd = html.indexOf("class=\"episode_area", listStart);
+            if (listEnd > listStart) scope = html.substring(listStart, listEnd);
+        }
+        LinkedHashSet<String> seen = new LinkedHashSet<>();
+        Matcher m = Pattern.compile("<img[^>]+class=\"[^\"]*_images[^\"]*\"[^>]+>", Pattern.CASE_INSENSITIVE).matcher(scope);
+        Pattern attrP = Pattern.compile("(?:data-url|src)=\"(https?://[^\"]+)\"", Pattern.CASE_INSENSITIVE);
+        while (m.find()) {
+            Matcher a = attrP.matcher(m.group(0));
+            while (a.find()) {
+                String u = a.group(1).replace("&amp;", "&").trim();
+                String ul = u.toLowerCase(Locale.ROOT);
+                if (ul.contains("bg_transparency") || ul.contains("webtoons-static.pstatic.net/image/")) continue;
+                if (ul.contains("pstatic.net")) {
+                    seen.add(u);
+                    break;
+                }
+            }
+        }
+        if (seen.isEmpty() && listStart >= 0) {
+            Matcher fb = Pattern.compile("(?:data-url|src)=\"(https?://[^\"]*pstatic\\.net/[^\"]+)\"", Pattern.CASE_INSENSITIVE).matcher(scope);
+            while (fb.find()) {
+                String u = fb.group(1).replace("&amp;", "&").trim();
+                String ul = u.toLowerCase(Locale.ROOT);
+                if (!ul.contains("bg_transparency") && !ul.contains("webtoons-static.pstatic.net/image/")) {
+                    seen.add(u);
+                }
+            }
+        }
+        out.addAll(seen);
+        return out;
     }
 }

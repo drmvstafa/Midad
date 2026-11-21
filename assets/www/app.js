@@ -5363,7 +5363,7 @@
     const rawFmt = (prefExtraUrl ? prefFmt : String(book.format || 'pdf')).toLowerCase();
     const isVerifiedDirectDl = rawDl
       && !/t\.me\/|scribd\.com\/search|mediafire\.com|drive\.google\.com\/file/i.test(rawDl)
-      && /(?:archive\.org\/download\/|downloads\.hindawi\.org|drive\.usercontent\.google\.com|dl=1|bookleaks\.com\/files\/|book-shadow\.com\/files\/|foulabook\.com\/book\/downloading|alarabimag\.com\/books|get\.php\?md5=|arxiv\.org\/pdf\/|\.(?:pdf|epub|azw3|mobi|fb2|cbz)(?:\?|#|$))/i.test(rawDl);
+      && /(?:archive\.org\/download\/|downloads\.hindawi\.org|drive\.usercontent\.google\.com|dl=1|bookleaks\.com\/files\/|book-shadow\.com\/files\/|foulabook\.com\/book\/downloading|alarabimag\.com\/books|academy\.hsoub\.com\/files|gutenberg\.org\/|get\.php\?md5=|arxiv\.org\/pdf\/|\.(?:pdf|epub|azw3|mobi|fb2|cbz)(?:\?|#|$))/i.test(rawDl);
     const matchesPrefAndClean = rawFmt === prefFmt
       && scoreEditionQuality('', rawDl, book.source) >= 0;
     if (isVerifiedDirectDl && matchesPrefAndClean) {

@@ -50,6 +50,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -150,6 +151,8 @@ public class ReaderActivity extends Activity {
     private int bookKind = KIND_PDF;
     private boolean isScribdStream = false;
     private boolean isWebStream = false;
+    private boolean isWebtoonMode = false;
+    private boolean isCbzWebtoonStrip = false;
     private String webStreamUrl = "";
 
     // Highlight, Pen Drawing & Bookmark state
@@ -354,6 +357,20 @@ public class ReaderActivity extends Activity {
 
     private void openByDetectedFormat() {
         String rawUri = bookUriStr == null ? "" : bookUriStr.trim();
+        if (rawUri.startsWith("webtoon://") || (rawUri.startsWith("webreader://") && rawUri.toLowerCase(Locale.ROOT).contains("webtoons.com/"))) {
+            String target = rawUri.startsWith("webtoon://")
+                    ? rawUri.substring("webtoon://".length()).trim()
+                    : rawUri.substring("webreader://".length()).trim();
+            if (target.startsWith("http://") || target.startsWith("https://")) {
+                isWebtoonMode = true;
+                isWebStream = false;
+                isScribdStream = false;
+                webStreamUrl = target;
+                bookKind = KIND_WEB;
+                setupWebtoonReaderMode(target);
+                return;
+            }
+        }
         if (rawUri.startsWith("webreader://")) {
             String target = rawUri.substring("webreader://".length()).trim();
             if (target.startsWith("http://") || target.startsWith("https://")) {
@@ -2331,8 +2348,10 @@ public class ReaderActivity extends Activity {
         int screenW = pdfList.getWidth() > 0 ? pdfList.getWidth() : dm.widthPixels;
         int screenH = pdfList.getHeight() > 0 ? pdfList.getHeight() : dm.heightPixels;
         boolean isLand = screenW > screenH;
-        int sidePad = marginIdx == 0 ? 0 : (marginIdx == 2 ? dp(14) : dp(4));
-        if (isLand && screenW > dp(760)) {
+        int sidePad = isCbzWebtoonStrip
+                ? (isLand && screenW > dp(760) ? Math.max(0, (screenW - Math.round(screenH * 0.86f)) / 2) : 0)
+                : (marginIdx == 0 ? 0 : (marginIdx == 2 ? dp(14) : dp(4)));
+        if (!isCbzWebtoonStrip && isLand && screenW > dp(760)) {
             int maxColW = Math.round(screenH * (marginIdx == 0 ? 1.48f : (marginIdx == 2 ? 0.98f : 1.22f)));
             if (screenW > maxColW + dp(32)) {
                 sidePad = Math.max(sidePad, (screenW - maxColW) / 2);
@@ -2341,6 +2360,7 @@ public class ReaderActivity extends Activity {
         int padTop = isLand ? dp(44) : dp(52);
         int padBot = isLand ? dp(46) : dp(56);
         pdfList.setPadding(sidePad, padTop, sidePad, padBot);
+        if (isCbzWebtoonStrip) pdfList.setDividerHeight(0);
     }
 
     private void initPageListView() {
@@ -2730,7 +2750,7 @@ public class ReaderActivity extends Activity {
             int padLR = parent != null ? (parent.getPaddingLeft() + parent.getPaddingRight()) : 0;
             int rawW = parent != null && parent.getWidth() > 0 ? parent.getWidth() : getResources().getDisplayMetrics().widthPixels;
             int viewW = Math.max(dp(240), rawW - padLR);
-            int minH = Math.max(dp(240), (int) (viewW * pdfAspectRatio));
+            int minH = isCbzWebtoonStrip ? dp(12) : Math.max(dp(240), (int) (viewW * pdfAspectRatio));
             iv.setMinimumHeight(minH);
             box.pageIndex = position;
             iv.setTag(position);
@@ -2928,6 +2948,9 @@ public class ReaderActivity extends Activity {
                 if (opts.outWidth > 0 && opts.outHeight > 0) {
                     pdfAspectRatio = Math.max(0.5f, Math.min(2.4f, (float) opts.outHeight / opts.outWidth));
                 }
+                String lcMeta = ((bookTitle == null ? "" : bookTitle) + " " + (bookName == null ? "" : bookName)).toLowerCase(Locale.ROOT);
+                isCbzWebtoonStrip = lcMeta.contains("webtoon") || lcMeta.contains("episode") || cbzImages.size() >= 35
+                        || (opts.outWidth > 0 && opts.outHeight > 0 && ((float) opts.outHeight / opts.outWidth) >= 1.35f);
 
                 int saved = Math.max(0, Math.min(pdfPageCount - 1, prefs.getInt("page_" + bookKey, 0)));
                 visFirst = Math.max(0, saved - 1);
@@ -2936,6 +2959,7 @@ public class ReaderActivity extends Activity {
 
                 ui.post(() -> {
                     loadingTv.setVisibility(View.GONE);
+                    if (isCbzWebtoonStrip) applyPdfListPadding();
                     pageSeek.setMax(Math.max(1, pdfPageCount - 1));
                     currentPdfPage = saved;
                     pdfAdapter = new PdfAdapter();
@@ -3271,6 +3295,287 @@ public class ReaderActivity extends Activity {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
+    private void setupWebtoonReaderMode(final String initialUrl) {
+        hlModeBtn.setVisibility(View.GONE);
+        if (penModeBtn != null) penModeBtn.setVisibility(View.GONE);
+        if (translateBtn != null) translateBtn.setVisibility(View.GONE);
+        if (searchBtn != null) searchBtn.setVisibility(View.GONE);
+        extraBtn.setText("الحلقات");
+        loadingTv.setText("جاري تجهيز حلقات وصفحات WEBTOON...");
+        loadingTv.setVisibility(View.VISIBLE);
+
+        epubWeb = new WebView(this);
+        epubWeb.setVerticalScrollBarEnabled(false);
+        epubWeb.setHorizontalScrollBarEnabled(false);
+        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#0b0d12")
+                : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd")
+                : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : Color.parseColor("#ffffff"))));
+        WebSettings ws = epubWeb.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setBuiltInZoomControls(true);
+        ws.setDisplayZoomControls(false);
+        ws.setUseWideViewPort(true);
+        ws.setLoadWithOverviewMode(true);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        ws.setUserAgentString(Http.userAgent);
+        epubWeb.addJavascriptInterface(new WebReaderBridge(), "WaraqReader");
+
+        epubWeb.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                String u = req != null && req.getUrl() != null ? req.getUrl().toString() : "";
+                WebResourceResponse proxied = Http.interceptRefererImage(u);
+                if (proxied != null) return proxied;
+                return super.shouldInterceptRequest(view, req);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String u = req != null && req.getUrl() != null ? req.getUrl().toString() : "";
+                return !(u.startsWith("file://") || u.startsWith("about:") || u.startsWith("data:"));
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                webChapterReady = true;
+                loadingTv.setVisibility(View.GONE);
+                epubWeb.setVisibility(View.VISIBLE);
+                injectEpubTheme();
+            }
+        });
+        root.addView(epubWeb, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        renderPool.execute(() -> {
+            try {
+                chapters.clear();
+                webTotalPages = 1;
+                boolean isDirectViewer = initialUrl.toLowerCase(Locale.ROOT).contains("viewer?");
+                Http.Resp firstResp = Http.request("GET", initialUrl, null, Http.webtoonHeadersJson());
+                if (firstResp.code < 200 || firstResp.code >= 400 || TextUtils.isEmpty(firstResp.body)) {
+                    throw new Exception("تعذر الاتصال بـ WEBTOON (" + firstResp.code + ")");
+                }
+
+                String activeViewerHtml = isDirectViewer ? firstResp.body : null;
+                String activeViewerUrl = isDirectViewer ? initialUrl : "";
+
+                if (!isDirectViewer) {
+                    parseWebtoonEpisodesFromHtml(firstResp.body);
+                    // Locate first episode URL (#_btnEpisode) so #_bottomEpisodeList yields ALL episodes 1..N
+                    java.util.regex.Matcher btnM = java.util.regex.Pattern.compile("id=\"_btnEpisode\"[^>]*href=\"([^\"]+)\"", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(firstResp.body);
+                    if (!btnM.find()) {
+                        btnM = java.util.regex.Pattern.compile("href=\"([^\"]*viewer\\?title_no=\\d+[^\"]*episode_no=1[^\"]*)\"", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(firstResp.body);
+                    }
+                    String seedViewer = btnM.find() ? absWebtoonUrl(btnM.group(1)) : (!chapters.isEmpty() ? chapters.get(0).filePath : "");
+                    if (TextUtils.isEmpty(seedViewer)) throw new Exception("لم يُعثر على حلقات متاحة لهذا العمل");
+
+                    Http.Resp vResp = Http.request("GET", seedViewer, null, Http.webtoonHeadersJson());
+                    if (vResp.code >= 200 && vResp.code < 400 && !TextUtils.isEmpty(vResp.body)) {
+                        List<ChapterEntry> fullEps = extractWebtoonEpisodesList(vResp.body);
+                        if (fullEps.size() >= chapters.size()) {
+                            chapters.clear();
+                            chapters.addAll(fullEps);
+                        }
+                        int savedEp = Math.max(0, Math.min(chapters.size() - 1, prefs.getInt("chap_" + bookKey, 0)));
+                        String targetEpUrl = chapters.isEmpty() ? seedViewer : chapters.get(savedEp).filePath;
+                        if (targetEpUrl.equals(seedViewer)) {
+                            activeViewerHtml = vResp.body;
+                            activeViewerUrl = seedViewer;
+                            currentChapter = savedEp;
+                        } else {
+                            Http.Resp targetResp = Http.request("GET", targetEpUrl, null, Http.webtoonHeadersJson());
+                            activeViewerHtml = targetResp.body;
+                            activeViewerUrl = targetEpUrl;
+                            currentChapter = savedEp;
+                        }
+                    }
+                } else {
+                    parseWebtoonEpisodesFromHtml(firstResp.body);
+                    int targetEpNo = extractIntParam(initialUrl, "episode_no");
+                    int foundIdx = 0;
+                    for (int i = 0; i < chapters.size(); i++) {
+                        if (extractIntParam(chapters.get(i).filePath, "episode_no") == targetEpNo && targetEpNo > 0) {
+                            foundIdx = i;
+                            break;
+                        }
+                    }
+                    if (chapters.isEmpty()) {
+                        chapters.add(new ChapterEntry(bookTitle != null && !bookTitle.isEmpty() ? bookTitle : "الحلقة", initialUrl));
+                    }
+                    currentChapter = foundIdx;
+                }
+
+                if (TextUtils.isEmpty(activeViewerHtml)) throw new Exception("تعذر تحميل صفحات الحلقة");
+                final List<String> panels = Http.extractWebtoonPanelUrls(activeViewerHtml);
+                if (panels.isEmpty()) throw new Exception("لم يُعثر على صور صفحات داخل الحلقة");
+                final int initIdx = Math.max(0, Math.min(chapters.size() - 1, currentChapter));
+                final float savedPct = prefs != null ? prefs.getFloat("scrollPct_" + bookKey, 0f) : 0f;
+                pendingRestoreScrollPct = isDirectViewer ? 0f : savedPct;
+                final String epTitle = chapters.get(initIdx).title;
+                final String html = buildWebtoonStripHtml(bookTitle != null ? bookTitle : "WEBTOON", epTitle, initIdx, chapters.size(), panels);
+
+                ui.post(() -> {
+                    if (isFinishing() || isDestroyed() || epubWeb == null) return;
+                    currentChapter = initIdx;
+                    pageSeek.setMax(Math.max(1, chapters.size() - 1));
+                    pageSeek.setProgress(initIdx);
+                    updatePageLabel(initIdx, chapters.size());
+                    updateBookmarkBtnState();
+                    webChapterReady = false;
+                    epubWeb.loadDataWithBaseURL("https://www.webtoons.com/", html, "text/html", "UTF-8", null);
+                    if (!isDirectViewer && (initIdx > 0 || savedPct > 0.03f)) {
+                        Toast.makeText(this, "استكمال: " + epTitle, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Throwable e) {
+                ui.post(() -> showError("تعذر فتح قارئ WEBTOON:\n" + (e.getMessage() != null ? e.getMessage() : "خطأ اتصال")));
+            }
+        });
+    }
+
+    private void loadWebtoonEpisode(final int epIdx, final float restorePct) {
+        if (epIdx < 0 || epIdx >= chapters.size() || epubWeb == null) return;
+        currentChapter = epIdx;
+        pendingRestoreScrollPct = Math.max(0f, restorePct);
+        loadingTv.setText("جاري تحميل " + chapters.get(epIdx).title + "...");
+        loadingTv.setVisibility(View.VISIBLE);
+        final String epUrl = chapters.get(epIdx).filePath;
+        final String epTitle = chapters.get(epIdx).title;
+        renderPool.execute(() -> {
+            try {
+                Http.Resp resp = Http.request("GET", epUrl, null, Http.webtoonHeadersJson());
+                if (resp.code < 200 || resp.code >= 400 || TextUtils.isEmpty(resp.body)) {
+                    throw new Exception("فشل تحميل الحلقة (" + resp.code + ")");
+                }
+                List<String> panels = Http.extractWebtoonPanelUrls(resp.body);
+                if (panels.isEmpty()) throw new Exception("لا توجد صفحات متاحة في هذه الحلقة");
+                final String html = buildWebtoonStripHtml(bookTitle != null ? bookTitle : "WEBTOON", epTitle, epIdx, chapters.size(), panels);
+                ui.post(() -> {
+                    if (isFinishing() || isDestroyed() || epubWeb == null) return;
+                    updatePageLabel(epIdx, chapters.size());
+                    pageSeek.setProgress(epIdx);
+                    updateBookmarkBtnState();
+                    saveProgress();
+                    webChapterReady = false;
+                    epubWeb.loadDataWithBaseURL("https://www.webtoons.com/", html, "text/html", "UTF-8", null);
+                });
+            } catch (Throwable e) {
+                ui.post(() -> {
+                    loadingTv.setVisibility(View.GONE);
+                    Toast.makeText(this, "تعذر تحميل الحلقة: " + (e.getMessage() != null ? e.getMessage() : ""), Toast.LENGTH_SHORT).show();
+                });
+            }
+        });
+    }
+
+    private String absWebtoonUrl(String raw) {
+        if (raw == null) return "";
+        String u = raw.replace("&amp;", "&").trim();
+        if (u.startsWith("//")) return "https:" + u;
+        if (u.startsWith("/")) return "https://www.webtoons.com" + u;
+        return u;
+    }
+
+    private int extractIntParam(String url, String key) {
+        if (url == null) return -1;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:\\?|&)" + key + "=(\\d+)").matcher(url);
+        if (m.find()) {
+            try { return Integer.parseInt(m.group(1)); } catch (Exception ignored) { }
+        }
+        return -1;
+    }
+
+    private void parseWebtoonEpisodesFromHtml(String html) {
+        chapters.clear();
+        chapters.addAll(extractWebtoonEpisodesList(html));
+    }
+
+    private List<ChapterEntry> extractWebtoonEpisodesList(String html) {
+        List<ChapterEntry> list = new ArrayList<>();
+        if (html == null || html.isEmpty()) return list;
+        String scope = html;
+        int botIdx = html.indexOf("id=\"_bottomEpisodeList\"");
+        if (botIdx >= 0) {
+            int botEnd = html.indexOf("</ul>", botIdx);
+            if (botEnd > botIdx) scope = html.substring(botIdx, botEnd);
+        }
+        java.util.regex.Pattern liPat = java.util.regex.Pattern.compile("<li[^>]*data-episode-no=\"(\\d+)\"[^>]*>[\\s\\S]*?href=\"([^\"]*viewer\\?[^\"]+)\"[\\s\\S]*?(?:alt=\"([^\"]*)\"|class=\"subj\"[^>]*>[\\s\\S]*?<span[^>]*>([^<]*)<)", java.util.regex.Pattern.CASE_INSENSITIVE);
+        java.util.regex.Matcher m = liPat.matcher(scope);
+        java.util.LinkedHashMap<Integer, ChapterEntry> byNo = new java.util.LinkedHashMap<>();
+        while (m.find()) {
+            int no = 0;
+            try { no = Integer.parseInt(m.group(1)); } catch (Exception ignored) { }
+            String href = absWebtoonUrl(m.group(2));
+            String rawName = m.group(3) != null && !m.group(3).trim().isEmpty() ? m.group(3) : m.group(4);
+            String title = rawName != null ? rawName.replaceAll("<[^>]+>", "").trim() : ("Episode " + no);
+            if (no > 0 && !href.isEmpty() && !byNo.containsKey(no)) {
+                byNo.put(no, new ChapterEntry(title, href));
+            }
+        }
+        if (byNo.isEmpty()) {
+            java.util.regex.Matcher am = java.util.regex.Pattern.compile("href=\"([^\"]*viewer\\?title_no=\\d+[^\"]*episode_no=(\\d+)[^\"]*)\"", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(html);
+            while (am.find()) {
+                int no = 0;
+                try { no = Integer.parseInt(am.group(2)); } catch (Exception ignored) { }
+                String href = absWebtoonUrl(am.group(1));
+                if (no > 0 && !byNo.containsKey(no)) {
+                    byNo.put(no, new ChapterEntry("Episode " + no, href));
+                }
+            }
+        }
+        List<Integer> keys = new ArrayList<>(byNo.keySet());
+        Collections.sort(keys);
+        for (Integer k : keys) list.add(byNo.get(k));
+        return list;
+    }
+
+    private String buildWebtoonStripHtml(String seriesTitle, String epTitle, int epIdx, int epTotal, List<String> panels) {
+        StringBuilder imgs = new StringBuilder();
+        for (int i = 0; i < panels.size(); i++) {
+            String u = TextUtils.htmlEncode(panels.get(i));
+            imgs.append("<img class='wt-panel' loading='eager' decoding='async' src='").append(u).append("' alt='p").append(i + 1).append("'>\n");
+        }
+        String bg = readMode == MODE_DARK ? "#0b0d12" : (readMode == MODE_SEPIA ? "#efe5cd" : (readMode == MODE_SAGE ? "#e3ece4" : "#ffffff"));
+        String fg = readMode == MODE_DARK ? "#e2e8f0" : "#1e293b";
+        String prevDis = epIdx <= 0 ? " disabled" : "";
+        String nextDis = epIdx >= epTotal - 1 ? " disabled" : "";
+        return "<!doctype html><html dir='rtl' lang='ar'><head><meta charset='utf-8'>"
+                + "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=4,user-scalable=yes'>"
+                + "<style>"
+                + "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}"
+                + "html,body{margin:0;padding:0;background:" + bg + ";color:" + fg + ";font-family:sans-serif;overflow-x:hidden;}"
+                + "::-webkit-scrollbar{display:none;}"
+                + ".wt-wrap{width:100%;max-width:860px;margin:0 auto;padding:52px 0 76px;transition:max-width .15s ease;}"
+                + ".wt-head{padding:10px 14px 12px;text-align:center;border-bottom:1px solid rgba(148,163,184,0.18);margin-bottom:2px;}"
+                + ".wt-head small{display:block;opacity:.7;font-size:11.5px;margin-bottom:3px;}"
+                + ".wt-head strong{font-size:15px;display:block;}"
+                + ".wt-panel{display:block;width:100%;height:auto;margin:0;padding:0;border:0;min-height:180px;background:rgba(148,163,184,0.08);}"
+                + ".wt-foot{padding:18px 14px 28px;display:flex;flex-direction:column;gap:10px;align-items:center;border-top:1px solid rgba(148,163,184,0.2);margin-top:8px;}"
+                + ".wt-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;}"
+                + ".wt-btn{border:1px solid rgba(148,163,184,0.32);background:rgba(15,23,42,0.55);color:#f8fafc;padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;}"
+                + ".wt-btn.pri{background:#059669;border-color:#10b981;color:#fff;}"
+                + ".wt-btn:disabled{opacity:0.38;}"
+                + "</style></head><body>"
+                + "<div class='wt-wrap' id='wtWrap'>"
+                + "<div class='wt-head'><small>" + TextUtils.htmlEncode(seriesTitle) + " • " + (epIdx + 1) + " / " + Math.max(1, epTotal) + "</small>"
+                + "<strong>" + TextUtils.htmlEncode(epTitle) + " (" + panels.size() + " صفحة)</strong></div>"
+                + imgs.toString()
+                + "<div class='wt-foot'>"
+                + "<div class='wt-nav'>"
+                + "<button class='wt-btn' onclick='event.stopPropagation();WaraqReader.goWebtoonEpisode(" + (epIdx - 1) + ")'" + prevDis + ">‹ الحلقة السابقة</button>"
+                + "<button class='wt-btn' onclick='event.stopPropagation();WaraqReader.openChapters()'>قائمة الحلقات (" + Math.max(1, epTotal) + ")</button>"
+                + "<button class='wt-btn pri' onclick='event.stopPropagation();WaraqReader.goWebtoonEpisode(" + (epIdx + 1) + ")'" + nextDis + ">الحلقة التالية ›</button>"
+                + "</div>"
+                + "<button class='wt-btn' onclick='event.stopPropagation();WaraqReader.downloadCurrentWebtoonEpisode()'>⬇ تحميل هذه الحلقة أوفلاين (CBZ)</button>"
+                + "</div></div>"
+                + "<script>"
+                + "document.body.addEventListener('click',function(e){if(!e.target.closest('button'))WaraqReader.toggle();});"
+                + "var _tm=null;window.addEventListener('scroll',function(){if(_tm)return;_tm=setTimeout(function(){_tm=null;var el=document.scrollingElement||document.documentElement;var mx=Math.max(1,(el.scrollHeight||0)-(window.innerHeight||0));WaraqReader.onScrollPct((window.scrollY||0)/mx);},180);},{passive:true});"
+                + "window._wtApplyTheme=function(bg,fg,maxW){document.documentElement.style.background=bg;document.body.style.background=bg;document.body.style.color=fg;var w=document.getElementById('wtWrap');if(w&&maxW)w.style.maxWidth=maxW;};"
+                + "</script></body></html>";
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
     private void setupWebBookMode(String kind) {
         hlModeBtn.setVisibility(View.VISIBLE);
         extraBtn.setText("الفصول");
@@ -3546,6 +3851,46 @@ public class ReaderActivity extends Activity {
             if (prefs != null) {
                 prefs.edit().putString("web_pen_" + bookKey, webPenPayloadJson).apply();
             }
+        }
+
+        @JavascriptInterface
+        public void goWebtoonEpisode(int epIdx) {
+            ui.post(() -> {
+                if (!isWebtoonMode) return;
+                pendingRestoreScrollPct = 0f;
+                loadWebtoonEpisode(epIdx, 0f);
+            });
+        }
+
+        @JavascriptInterface
+        public void openChapters() {
+            ui.post(() -> showChapterDialog());
+        }
+
+        @JavascriptInterface
+        public void downloadCurrentWebtoonEpisode() {
+            ui.post(() -> {
+                if (!isWebtoonMode || currentChapter < 0 || currentChapter >= chapters.size()) return;
+                ChapterEntry ep = chapters.get(currentChapter);
+                if (ep == null || TextUtils.isEmpty(ep.filePath)) return;
+                try {
+                    String epNoStr = String.valueOf(extractIntParam(ep.filePath, "episode_no"));
+                    JSONObject job = new JSONObject();
+                    job.put("id", "wt_" + Math.abs(ep.filePath.hashCode()) + "_cbz");
+                    job.put("title", (bookTitle != null && !bookTitle.isEmpty() ? bookTitle : "WEBTOON") + " - " + ep.title);
+                    job.put("url", ep.filePath);
+                    job.put("imagesApiUrl", ep.filePath);
+                    job.put("kind", "cbz_images");
+                    job.put("format", "cbz");
+                    job.put("source", "WEBTOON");
+                    job.put("status", "queued");
+                    job.put("referer", "https://www.webtoons.com/");
+                    DownloadService.enqueue(ReaderActivity.this, job);
+                    Toast.makeText(ReaderActivity.this, "بدأ تحميل " + ep.title + " أوفلاين (CBZ)..." + ("-1".equals(epNoStr) ? "" : ""), Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(ReaderActivity.this, "تعذر بدء تحميل الحلقة", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
     }
 

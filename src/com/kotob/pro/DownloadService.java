@@ -27,11 +27,16 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -486,6 +491,7 @@ public class DownloadService extends Service {
         AttemptResult res = new AttemptResult();
         BookStorage.Target target = null;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        ExecutorService imgPool = Executors.newFixedThreadPool(4);
         try {
             String effectiveHeaders = headersJson;
             if ((effectiveHeaders == null || effectiveHeaders.isEmpty()) && referer != null && !referer.isEmpty()) {
@@ -495,82 +501,118 @@ public class DownloadService extends Service {
             if (imgs == null || imgs.length() == 0) {
                 String apiUrl = job.optString("imagesApiUrl", job.optString("url", ""));
                 if (apiUrl.isEmpty()) throw new Exception("لا توجد روابط صفحات للكوميكس");
-                Http.Resp apiResp = Http.request("GET", apiUrl, null, effectiveHeaders);
-                if (apiResp.code < 200 || apiResp.code >= 400 || apiResp.body == null || apiResp.body.isEmpty()) {
-                    throw new Exception("تعذر جلب قائمة صفحات الكوميكس (" + apiResp.code + ")");
+                if (apiUrl.toLowerCase(java.util.Locale.ROOT).contains("webtoons.com")) {
+                    Http.Resp viewerResp = Http.request("GET", apiUrl, null, Http.webtoonHeadersJson());
+                    if (viewerResp.code < 200 || viewerResp.code >= 400 || viewerResp.body == null || viewerResp.body.isEmpty()) {
+                        throw new Exception("تعذر جلب حلقة WEBTOON (" + viewerResp.code + ")");
+                    }
+                    List<String> extracted = Http.extractWebtoonPanelUrls(viewerResp.body);
+                    imgs = new JSONArray();
+                    for (String eu : extracted) imgs.put(eu);
+                    if (effectiveHeaders == null || effectiveHeaders.isEmpty()) {
+                        effectiveHeaders = Http.webtoonHeadersJson();
+                    }
+                } else {
+                    Http.Resp apiResp = Http.request("GET", apiUrl, null, effectiveHeaders);
+                    if (apiResp.code < 200 || apiResp.code >= 400 || apiResp.body == null || apiResp.body.isEmpty()) {
+                        throw new Exception("تعذر جلب قائمة صفحات الكوميكس (" + apiResp.code + ")");
+                    }
+                    JSONObject json = new JSONObject(apiResp.body);
+                    imgs = json.optJSONArray("data");
                 }
-                JSONObject json = new JSONObject(apiResp.body);
-                imgs = json.optJSONArray("data");
             }
             if (imgs == null || imgs.length() == 0) {
                 throw new Exception("قائمة صفحات الكوميكس فارغة");
             }
 
+            final int total = imgs.length();
+            final byte[][] slotBytes = new byte[total][];
+            final String[] slotExts = new String[total];
+            final AtomicInteger completed = new AtomicInteger(0);
+            final AtomicLong lastUiPush = new AtomicLong(0L);
+            final AtomicLong lastNotifPush = new AtomicLong(0L);
+            final String baseHdr = effectiveHeaders;
+
+            List<Future<?>> futures = new ArrayList<>(total);
+            for (int idx = 0; idx < total; idx++) {
+                final int i = idx;
+                final String imgUrl = imgs.optString(i, "").trim();
+                futures.add(imgPool.submit(() -> {
+                    if (imgUrl.isEmpty() || cancelledIds.contains(id)) return;
+                    String reqHdr = Http.needsWebtoonReferer(imgUrl) ? Http.webtoonHeadersJson() : baseHdr;
+                    for (int attempt = 0; attempt < 2; attempt++) {
+                        if (cancelledIds.contains(id)) return;
+                        HttpURLConnection conn = null;
+                        try {
+                            conn = Http.openForStream(imgUrl, reqHdr);
+                            int code = conn.getResponseCode();
+                            if (code < 200 || code >= 400) continue;
+                            String ctype = conn.getContentType() != null ? conn.getContentType().toLowerCase(java.util.Locale.ROOT) : "";
+                            if (ctype.contains("text/html")) continue;
+
+                            ByteArrayOutputStream pageBytes = new ByteArrayOutputStream(65536);
+                            byte[] buf = new byte[32768];
+                            try (InputStream in = new BufferedInputStream(conn.getInputStream(), 32768)) {
+                                int n;
+                                while ((n = in.read(buf)) != -1) {
+                                    if (cancelledIds.contains(id)) return;
+                                    pageBytes.write(buf, 0, n);
+                                }
+                            }
+                            byte[] raw = pageBytes.toByteArray();
+                            if (raw.length < 128) continue;
+
+                            String ext = ".jpg";
+                            String lowU = imgUrl.toLowerCase(java.util.Locale.ROOT);
+                            if (lowU.contains(".png") || ctype.contains("png")) ext = ".png";
+                            else if (lowU.contains(".webp") || ctype.contains("webp")) ext = ".webp";
+
+                            slotBytes[i] = raw;
+                            slotExts[i] = ext;
+                            break;
+                        } catch (Throwable ignored) {
+                        } finally {
+                            if (conn != null) conn.disconnect();
+                        }
+                    }
+                    int doneNow = completed.incrementAndGet();
+                    int pct = Math.max(1, Math.min(96, (doneNow * 96) / total));
+                    long now = System.currentTimeMillis();
+                    long prevUi = lastUiPush.get();
+                    if ((now - prevUi >= 280 || doneNow == total) && lastUiPush.compareAndSet(prevUi, now)) {
+                        notifyProgressInMemory(this, id, doneNow, total, pct);
+                    }
+                    long prevN = lastNotifPush.get();
+                    if (now - prevN >= 850 && lastNotifPush.compareAndSet(prevN, now)) {
+                        nm.notify(NID, buildNotif(title, pct + "% • صفحة " + doneNow + " / " + total, pct, CH_PROG, null, null));
+                    }
+                }));
+            }
+
+            for (Future<?> f : futures) {
+                if (cancelledIds.contains(id)) throw new InterruptedException("cancelled");
+                f.get();
+            }
+            if (cancelledIds.contains(id)) throw new InterruptedException("cancelled");
+
             String cleanName = BookStorage.sanitizeFilename(title, ".cbz");
             target = BookStorage.createTarget(this, cleanName);
             ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(target.out, 131072));
-            int total = imgs.length();
             long written = 0;
             int savedPages = 0;
-            long lastUiPush = 0;
-            long lastNotifPush = 0;
-            byte[] buf = new byte[32768];
-
             try {
                 for (int i = 0; i < total; i++) {
-                    if (cancelledIds.contains(id)) {
-                        throw new InterruptedException("cancelled");
-                    }
-                    String imgUrl = imgs.optString(i, "").trim();
-                    if (imgUrl.isEmpty()) continue;
-
-                    HttpURLConnection conn = null;
-                    try {
-                        conn = Http.openForStream(imgUrl, effectiveHeaders);
-                        int code = conn.getResponseCode();
-                        if (code < 200 || code >= 400) continue;
-                        String ctype = conn.getContentType() != null ? conn.getContentType().toLowerCase() : "";
-                        if (ctype.contains("text/html")) continue;
-
-                        ByteArrayOutputStream pageBytes = new ByteArrayOutputStream(65536);
-                        try (InputStream in = new BufferedInputStream(conn.getInputStream(), 32768)) {
-                            int n;
-                            while ((n = in.read(buf)) != -1) {
-                                if (cancelledIds.contains(id)) throw new InterruptedException("cancelled");
-                                pageBytes.write(buf, 0, n);
-                            }
-                        }
-                        byte[] raw = pageBytes.toByteArray();
-                        if (raw.length < 128) continue;
-
-                        String ext = ".jpg";
-                        String lowU = imgUrl.toLowerCase(java.util.Locale.ROOT);
-                        if (lowU.contains(".png") || ctype.contains("png")) ext = ".png";
-                        else if (lowU.contains(".webp") || ctype.contains("webp")) ext = ".webp";
-
-                        String entryName = String.format(java.util.Locale.US, "%04d%s", i + 1, ext);
-                        ZipEntry entry = new ZipEntry(entryName);
-                        entry.setSize(raw.length);
-                        zos.putNextEntry(entry);
-                        zos.write(raw);
-                        zos.closeEntry();
-
-                        written += raw.length;
-                        savedPages++;
-                    } finally {
-                        if (conn != null) conn.disconnect();
-                    }
-
-                    int pct = Math.max(1, Math.min(99, ((i + 1) * 99) / total));
-                    long now = System.currentTimeMillis();
-                    if (now - lastUiPush >= 300 || i == total - 1) {
-                        lastUiPush = now;
-                        notifyProgressInMemory(this, id, i + 1, total, pct);
-                    }
-                    if (now - lastNotifPush >= 900) {
-                        lastNotifPush = now;
-                        nm.notify(NID, buildNotif(title, pct + "% • صفحة " + (i + 1) + " / " + total, pct, CH_PROG, null, null));
-                    }
+                    byte[] raw = slotBytes[i];
+                    if (raw == null || raw.length == 0) continue;
+                    String entryName = String.format(java.util.Locale.US, "%04d%s", i + 1, slotExts[i] != null ? slotExts[i] : ".jpg");
+                    ZipEntry entry = new ZipEntry(entryName);
+                    entry.setSize(raw.length);
+                    zos.putNextEntry(entry);
+                    zos.write(raw);
+                    zos.closeEntry();
+                    written += raw.length;
+                    savedPages++;
+                    slotBytes[i] = null; // Free memory incrementally while streaming ZIP
                 }
                 if (savedPages == 0) {
                     throw new Exception("تعذر تنزيل أي صفحة من هذا العدد");
@@ -601,6 +643,8 @@ public class DownloadService extends Service {
             BookStorage.finalizeTarget(this, target, false);
             res.error = e.getMessage() != null ? e.getMessage() : "تعذر تجهيز ملف الكوميكس";
             return res;
+        } finally {
+            imgPool.shutdownNow();
         }
     }
 

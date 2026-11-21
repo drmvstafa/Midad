@@ -572,7 +572,9 @@ window.KOTOB_SOURCES = (function () {
   }
 
   async function resolveFoulabook(book) {
-    const r = await KTB.http(book.url);
+    const rawUrl = String((book && book.url) || '');
+    const reqUrl = /[^\x00-\x7F]/.test(rawUrl) ? encodeURI(rawUrl) : rawUrl;
+    const r = await KTB.http(reqUrl);
     const html = r.body || '';
     const m = html.match(/href="(https?:\/\/foulabook\.com\/book\/downloading\/[^"]+|\/book\/downloading\/[^"]+)"/i);
     const descM = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i);
@@ -3434,7 +3436,7 @@ window.KOTOB_SOURCES = (function () {
         const ext = extractComicExternalLinks(r.body, book.url, 'ComicsGate');
         for (const l of ext) {
           if (l.kind === 'mediafire_page') {
-            const mf = await resolveMediafire(l.url);
+            const mf = await resolveMediaFireDirect(l.url);
             if (mf) links.push({ label: l.label, format: l.format, source: 'ComicsGate', url: mf, referer: l.url });
           } else {
             links.push(l);
@@ -3637,7 +3639,7 @@ window.KOTOB_SOURCES = (function () {
       const ext = extractComicExternalLinks(bodyHtml, (book && book.url) || 'https://arcomixverse.blogspot.com/', 'Comicverse');
       for (const l of ext) {
         if (l.kind === 'mediafire_page') {
-          const mf = await resolveMediafire(l.url);
+          const mf = await resolveMediaFireDirect(l.url);
           if (mf) links.push({ label: l.label, format: l.format, source: 'Comicverse عربي', url: mf, referer: l.url });
         } else {
           links.push(l);
@@ -3731,8 +3733,8 @@ window.KOTOB_SOURCES = (function () {
       const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://infoazcomics.wixsite.com/azcomics' } }), 7000, { code: 0, body: '' });
       if (r.code === 200 && r.body) {
         const mfRe = /https?:\/\/(?:www\.)?mediafire\.com\/file\/[^"'\s<>\\]+/gi;
-        const foundMf = Array.from(new Set(r.body.match(mfRe) || [])).slice(0, 16);
-        const mfRes = await Promise.allSettled(foundMf.slice(0, 8).map(u => withTimeout(resolveMediafire(u), 5500, '')));
+        const foundMf = Array.from(new Set(r.body.match(mfRe) || [])).slice(0, 12);
+        const mfRes = await Promise.allSettled(foundMf.slice(0, 6).map(u => withTimeout(resolveMediaFireDirect(u), 3000, '')));
         foundMf.forEach((origU, idx) => {
           const rawName = decodeURIComponent(origU.split('/').slice(-2, -1)[0] || '').replace(/_/g, ' ');
           const cleanName = rawName.replace(/\s*%[0-9a-f]{2}/gi, ' ').trim() || ('العدد #' + (idx + 1));
@@ -4110,9 +4112,10 @@ window.KOTOB_SOURCES = (function () {
     let pages = cleanPagesCount(book.pages);
 
     if (book.dlUrl) {
+      const bookFmt = String(book.format || 'pdf').trim() || 'pdf';
       links.push({
-        label: 'تحميل مباشر (' + book.format.toUpperCase() + ')',
-        format: book.format,
+        label: 'تحميل مباشر (' + bookFmt.toUpperCase() + ')',
+        format: bookFmt,
         size: book.size || '',
         source: book.source || 'رابط مباشر',
         url: book.dlUrl,
@@ -4623,6 +4626,24 @@ window.KOTOB_SOURCES = (function () {
       }
     }
 
+    if (book.isComic || book.cat === 'comics_manga') {
+      const enAltComic = altEngQuery || '';
+      const arAltComic = isAr ? searchQuery : '';
+      if (isAr) {
+        if (rt !== 'yskcomics') sweep.push(matchAndResolve(searchYskComics(searchQuery, { lang: 'ar', arQuery: searchQuery }), 'YSK Comics عربي', resolveYskComic, 1));
+        if (rt !== 'arabcomics') sweep.push(matchAndResolve(searchArabComics(searchQuery, { arQuery: searchQuery, enQuery: enAltComic }), 'عرب كوميكس', resolveArabComics, 1));
+        if (rt !== 'comicverse') sweep.push(matchAndResolve(searchComicverse(enAltComic || searchQuery, { arQuery: searchQuery, enQuery: enAltComic }), 'Comicverse عربي', resolveComicverse, 1));
+        if (rt !== 'azcomics') sweep.push(matchAndResolve(searchAzComics(searchQuery, { enQuery: enAltComic || searchQuery }), 'AZComics', resolveAzComics, 1));
+        if (rt !== 'comicsgate') sweep.push(matchAndResolve(searchComicsGate(searchQuery, { arQuery: searchQuery }), 'ComicsGate', resolveComicsGate, 1));
+      } else {
+        if (rt !== 'yskcomics') sweep.push(matchAndResolve(searchYskComics(searchQuery, { lang: 'en', enQuery: searchQuery }), 'YSK Comics', resolveYskComic, 1));
+        if (rt !== 'getcomics') sweep.push(matchAndResolve(searchGetComics(searchQuery), 'GetComics', resolveGetComics, 1));
+        if (rt !== 'webtoon') sweep.push(matchAndResolve(searchWebtoon(searchQuery), 'WEBTOON', resolveWebtoon, 1));
+        if (rt !== 'tapas') sweep.push(matchAndResolve(searchTapas(searchQuery), 'Tapas', resolveTapas, 1));
+        if (rt !== 'globalcomix') sweep.push(matchAndResolve(searchGlobalComix(searchQuery), 'GlobalComix', resolveGlobalComix, 1));
+      }
+    }
+
     // 5. Global English & Open Access Academic Libraries (DOAB, OAPEN, Gutendex, Gutenberg, StandardEbooks, OpenLibrary)
     if (!isAr || altEngQuery) {
       const enQ = altEngQuery || searchQuery;
@@ -4631,7 +4652,7 @@ window.KOTOB_SOURCES = (function () {
         const strictG = gList.filter(g => titleMatchesCandidate(enQ, g.title));
         const gLinks = [];
         strictG.slice(0, 2).forEach(g => {
-          if (g.dlUrl) gLinks.push({ label: g.title + ' — Gutenberg (' + g.format.toUpperCase() + ')', format: g.format || 'epub', source: 'Project Gutenberg', url: g.dlUrl, referer: g.url });
+          if (g.dlUrl) gLinks.push({ label: g.title + ' — Gutenberg (' + String(g.format || 'epub').toUpperCase() + ')', format: g.format || 'epub', source: 'Project Gutenberg', url: g.dlUrl, referer: g.url });
         });
         if (pushLinks(gLinks)) onUpdate && onUpdate({ links: allLinks.slice(), cover: bestCover, summary: bestSummary, pages: bestPages, done: false, phase: 'Gutenberg' });
       })(), 5500, null));

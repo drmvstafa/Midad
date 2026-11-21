@@ -183,6 +183,8 @@ public class MainActivity extends Activity {
                     }
                     return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", null, new ByteArrayInputStream(new byte[0]));
                 }
+                WebResourceResponse proxied = Http.interceptRefererImage(u);
+                if (proxied != null) return proxied;
                 return super.shouldInterceptRequest(view, req);
             }
 
