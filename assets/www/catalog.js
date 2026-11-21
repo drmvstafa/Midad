@@ -110,6 +110,61 @@
     "enSubject": "comic_books",
     "enQuery": "batman spider-man",
     "foulaSlug": ""
+  },
+  {
+    "id": "islamic_heritage",
+    "name": "التراث والفكر الإسلامي",
+    "sub": "تفسير، سيرة نبوية، تزكية وفكر",
+    "iconKey": "moonBook",
+    "query": "السيرة النبوية تفسير ابن كثير فقه التزكية",
+    "arQuery": "التراث الإسلامي السيرة النبوية",
+    "enSubject": "islam",
+    "enQuery": "Islamic history biography prophet",
+    "foulaSlug": "islamic"
+  },
+  {
+    "id": "scifi_fantasy",
+    "name": "الخيال العلمي والفانتازيا",
+    "sub": "عوالم مستقبلية وملاحم خيالية",
+    "iconKey": "rocket",
+    "query": "Dune Foundation Hobbit Sci-Fi Fantasy",
+    "arQuery": "روايات خيال علمي فانتازيا كثيب",
+    "enSubject": "science_fiction",
+    "enQuery": "Dune Foundation sci-fi fantasy",
+    "foulaSlug": "novels"
+  },
+  {
+    "id": "science_cosmos",
+    "name": "العلوم والفضاء والمعرفة",
+    "sub": "فيزياء، فلك، أحياء وتبسيط علوم",
+    "iconKey": "atom",
+    "query": "physics cosmos astrophysics science",
+    "arQuery": "تبسيط العلوم الفيزياء والفضاء",
+    "enSubject": "physics",
+    "enQuery": "astrophysics cosmos science",
+    "foulaSlug": "science"
+  },
+  {
+    "id": "philosophy_wisdom",
+    "name": "الفلسفة والمنطق والاجتماع",
+    "sub": "حكمة، منطق، أخلاق وفكر إنساني",
+    "iconKey": "columns",
+    "query": "philosophy logic stoicism Plato Aristotle",
+    "arQuery": "الفلسفة والمنطق وعلم الاجتماع",
+    "enSubject": "philosophy",
+    "enQuery": "philosophy stoicism Plato",
+    "foulaSlug": "philosophy"
+  },
+  {
+    "id": "poetry_arts",
+    "name": "الشعر والبلاغة والأدب",
+    "sub": "دواوين خالدة، نقد وبلاغة عربية",
+    "iconKey": "quill",
+    "query": "ديوان المتنبي الشعر العربي الأدب والنقد",
+    "arQuery": "دواوين الشعر العربي والبلاغة",
+    "enSubject": "poetry",
+    "enQuery": "poetry literature classics",
+    "foulaSlug": "poetry"
   }
 ];
 
@@ -5138,9 +5193,19 @@
     "format": "pdf",
     "cover": "https://archive.org/services/img/AlTaliaferroStories_201807",
     "query": "ميكي مجلدات ميكي",
-    "tags": ["comics", "disney", "classic", "arabic"],
+    "tags": [
+      "comics",
+      "disney",
+      "classic",
+      "arabic"
+    ],
     "subCat": "كوميكس - كلاسيكيات ديزني",
-    "microTags": ["كوميكس عربي", "كلاسيكيات", "مغامرات", "ميكي"],
+    "microTags": [
+      "كوميكس عربي",
+      "كلاسيكيات",
+      "مغامرات",
+      "ميكي"
+    ],
     "tone": "light",
     "pages": 160,
     "fame": 92,
@@ -5158,9 +5223,19 @@
     "format": "pdf",
     "cover": "https://archive.org/services/img/helalhassanhelal_yahoo_18",
     "query": "تان تان مغامرات تان تان",
-    "tags": ["comics", "adventure", "tintin", "arabic"],
+    "tags": [
+      "comics",
+      "adventure",
+      "tintin",
+      "arabic"
+    ],
     "subCat": "كوميكس أوروبي - مغامرات",
-    "microTags": ["تان تان", "كوميكس أوروبي", "تحقيق", "مغامرة"],
+    "microTags": [
+      "تان تان",
+      "كوميكس أوروبي",
+      "تحقيق",
+      "مغامرة"
+    ],
     "tone": "captivating",
     "pages": 64,
     "fame": 91,
@@ -5178,9 +5253,19 @@
     "format": "cbz",
     "cover": "https://archive.org/services/img/majid_magazine",
     "query": "مجلة ماجد Majid Magazine",
-    "tags": ["comics", "arabic", "classic", "heritage"],
+    "tags": [
+      "comics",
+      "arabic",
+      "classic",
+      "heritage"
+    ],
     "subCat": "كوميكس عربي - مجلات",
-    "microTags": ["ماجد", "قصص مصورة", "تراث عربي", "ذكريات"],
+    "microTags": [
+      "ماجد",
+      "قصص مصورة",
+      "تراث عربي",
+      "ذكريات"
+    ],
     "tone": "light",
     "pages": 72,
     "fame": 89,
@@ -5198,12 +5283,26 @@
     "format": "cbz",
     "url": "https://www.ysk-comics.com/ar/comic/batman-thlath-gokrat-2020",
     "resolverType": "yskcomics",
-    "extra": { "slug": "batman-thlath-gokrat-2020", "comicLang": "ar" },
+    "extra": {
+      "slug": "batman-thlath-gokrat-2020",
+      "comicLang": "ar"
+    },
     "cover": "https://cdn.ysk-comics.com/comics/1184/ar/LCEbTzhje6ky19uQ.webp",
     "query": "باتمان ثلاثة جوكرات Batman Three Jokers",
-    "tags": ["comics", "batman", "dc", "mystery", "arabic"],
+    "tags": [
+      "comics",
+      "batman",
+      "dc",
+      "mystery",
+      "arabic"
+    ],
     "subCat": "كوميكس دي سي - غموض",
-    "microTags": ["باتمان", "دي سي", "غموض", "مترجم بالعربية"],
+    "microTags": [
+      "باتمان",
+      "دي سي",
+      "غموض",
+      "مترجم بالعربية"
+    ],
     "tone": "dark",
     "pages": 150,
     "fame": 90,
@@ -5221,11 +5320,25 @@
     "format": "cbz",
     "url": "https://www.ysk-comics.com/ar/comic/batman-althy-ydhk-2018",
     "resolverType": "yskcomics",
-    "extra": { "slug": "batman-althy-ydhk-2018", "comicLang": "ar" },
+    "extra": {
+      "slug": "batman-althy-ydhk-2018",
+      "comicLang": "ar"
+    },
     "query": "باتمان الذي يضحك Batman Who Laughs",
-    "tags": ["comics", "batman", "dc", "thriller", "arabic"],
+    "tags": [
+      "comics",
+      "batman",
+      "dc",
+      "thriller",
+      "arabic"
+    ],
     "subCat": "كوميكس دي سي - إثارة",
-    "microTags": ["باتمان", "تشويق", "دي سي", "كوميكس مترجم"],
+    "microTags": [
+      "باتمان",
+      "تشويق",
+      "دي سي",
+      "كوميكس مترجم"
+    ],
     "tone": "intense",
     "pages": 180,
     "fame": 88,
@@ -5243,11 +5356,24 @@
     "format": "cbz",
     "url": "https://www.ysk-comics.com/en/comic/The-amazing-spider-man-2018",
     "resolverType": "yskcomics",
-    "extra": { "slug": "The-amazing-spider-man-2018", "comicLang": "en" },
+    "extra": {
+      "slug": "The-amazing-spider-man-2018",
+      "comicLang": "en"
+    },
     "query": "The Amazing Spider-Man",
-    "tags": ["comics", "spiderman", "marvel", "action"],
+    "tags": [
+      "comics",
+      "spiderman",
+      "marvel",
+      "action"
+    ],
     "subCat": "Marvel Comics — Action",
-    "microTags": ["Spider-Man", "Marvel", "Action", "CBZ"],
+    "microTags": [
+      "Spider-Man",
+      "Marvel",
+      "Action",
+      "CBZ"
+    ],
     "tone": "captivating",
     "pages": 120,
     "fame": 93,
@@ -5265,9 +5391,20 @@
     "format": "cbz",
     "cover": "https://archive.org/services/img/BatmanTheDarkKnightReturns03of041986",
     "query": "Batman The Dark Knight Returns Frank Miller",
-    "tags": ["comics", "batman", "dc", "classic", "noir"],
+    "tags": [
+      "comics",
+      "batman",
+      "dc",
+      "classic",
+      "noir"
+    ],
     "subCat": "DC Comics — Graphic Novel",
-    "microTags": ["Batman", "Graphic Novel", "Noir", "Classic"],
+    "microTags": [
+      "Batman",
+      "Graphic Novel",
+      "Noir",
+      "Classic"
+    ],
     "tone": "deep",
     "pages": 224,
     "fame": 95,
@@ -5284,15 +5421,3653 @@
     "isComic": true,
     "format": "cbz",
     "query": "Watchmen Alan Moore",
-    "tags": ["comics", "graphic_novel", "mystery", "dystopia"],
+    "tags": [
+      "comics",
+      "graphic_novel",
+      "mystery",
+      "dystopia"
+    ],
     "subCat": "Graphic Novels — Mystery",
-    "microTags": ["Watchmen", "Alan Moore", "Mystery", "Dystopia"],
+    "microTags": [
+      "Watchmen",
+      "Alan Moore",
+      "Mystery",
+      "Dystopia"
+    ],
     "tone": "deep",
     "pages": 416,
     "fame": 96,
     "desc": "The acclaimed deconstructive mystery graphic novel by Alan Moore and Dave Gibbons.",
     "toneLabel": "Deep & Iconic",
     "avgMinutes": 180
+  },
+  {
+    "id": "cur_mkt_cialdini_influence",
+    "title": "Influence: The Psychology of Persuasion",
+    "author": "Robert B. Cialdini",
+    "lang": "en",
+    "cat": "marketing_strategy",
+    "query": "Influence: The Psychology of Persuasion Robert B. Cialdini",
+    "tags": [
+      "إقناع",
+      "تسويق",
+      "سلوك المستهلك"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "إقناع",
+      "تسويق",
+      "سلوك المستهلك"
+    ],
+    "tone": "deep",
+    "pages": 336,
+    "fame": 95,
+    "desc": "المرجع الأشهر عالمياً في سيكولوجية الإقناع والمبادئ الستة للتأثير التجاري.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 369
+  },
+  {
+    "id": "cur_mkt_collins_good_to_great",
+    "title": "Good to Great: Why Some Companies Make the Leap",
+    "author": "Jim Collins",
+    "lang": "en",
+    "cat": "marketing_strategy",
+    "query": "Good to Great: Why Some Companies Make the Leap Jim Collins",
+    "tags": [
+      "قيادة",
+      "إدارة",
+      "نمو الشركات"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "قيادة",
+      "إدارة",
+      "نمو الشركات"
+    ],
+    "tone": "deep",
+    "pages": 320,
+    "fame": 94,
+    "desc": "دراسة ميدانية تاريخية تكشف العوامل التي تحول الشركات الجيدة إلى شركات عظيمة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 352
+  },
+  {
+    "id": "cur_mkt_housel_psych_money_ar",
+    "title": "سيكولوجية المال — The Psychology of Money",
+    "author": "مورجان هاوسل",
+    "lang": "ar",
+    "cat": "marketing_strategy",
+    "query": "سيكولوجية المال — The Psychology of Money مورجان هاوسل",
+    "tags": [
+      "ذكاء مالي",
+      "استثمار",
+      "سلوك مالي"
+    ],
+    "subCat": "الأعمال والنجاح - ذكاء مالي",
+    "microTags": [
+      "ذكاء مالي",
+      "استثمار",
+      "سلوك مالي"
+    ],
+    "tone": "light",
+    "pages": 252,
+    "fame": 96,
+    "desc": "دروس خالدة عن الثروة والجشع والسعادة وكيف يحدد سلوكنا نتائجنا المالية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 277
+  },
+  {
+    "id": "cur_mkt_kotler_a_to_z",
+    "title": "التسويق من الألف إلى الياء — Marketing Insights from A to Z",
+    "author": "فيليب كوتلر",
+    "lang": "ar",
+    "cat": "marketing_strategy",
+    "query": "التسويق من الألف إلى الياء — Marketing Insights from A to Z فيليب كوتلر",
+    "tags": [
+      "تسويق",
+      "فيليب كوتلر",
+      "استراتيجية"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "تسويق",
+      "فيليب كوتلر",
+      "استراتيجية"
+    ],
+    "tone": "balanced",
+    "pages": 216,
+    "fame": 92,
+    "desc": "دليل مكثف من أب التسويق الحديث يشرح 80 مفهوماً جوهرياً لبناء العلامات التجارية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 237
+  },
+  {
+    "id": "cur_mkt_eyal_hooked",
+    "title": "Hooked: How to Build Habit-Forming Products",
+    "author": "Nir Eyal",
+    "lang": "en",
+    "cat": "marketing_strategy",
+    "query": "Hooked: How to Build Habit-Forming Products Nir Eyal",
+    "tags": [
+      "منتجات رقمية",
+      "تصميم سلوكي",
+      "ريادة أعمال"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "منتجات رقمية",
+      "تصميم سلوكي",
+      "ريادة أعمال"
+    ],
+    "tone": "balanced",
+    "pages": 256,
+    "fame": 90,
+    "desc": "نموذج الرباعية الشهير لبناء منتجات وتطبيقات يرتبط بها المستخدمون يومياً.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 281
+  },
+  {
+    "id": "cur_mkt_ries_22laws",
+    "title": "The 22 Immutable Laws of Marketing",
+    "author": "Al Ries — Jack Trout",
+    "lang": "en",
+    "cat": "marketing_strategy",
+    "query": "The 22 Immutable Laws of Marketing Al Ries — Jack Trout",
+    "tags": [
+      "تموضع",
+      "علامة تجارية",
+      "تسويق"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "تموضع",
+      "علامة تجارية",
+      "تسويق"
+    ],
+    "tone": "light",
+    "pages": 144,
+    "fame": 91,
+    "desc": "اثنان وعشرون قانوناً حاسماً لنجاح الحملات التسويقية وتجنب أخطاء السوق القاتلة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 158
+  },
+  {
+    "id": "cur_mkt_graham_intelligent_inv_ar",
+    "title": "المستثمر الذكي — The Intelligent Investor",
+    "author": "بنيامين جراهام",
+    "lang": "ar",
+    "cat": "marketing_strategy",
+    "query": "المستثمر الذكي — The Intelligent Investor بنيامين جراهام",
+    "tags": [
+      "استثمار",
+      "تخطيط مالي",
+      "أسواق"
+    ],
+    "subCat": "الأعمال والنجاح - ذكاء مالي",
+    "microTags": [
+      "استثمار",
+      "تخطيط مالي",
+      "أسواق"
+    ],
+    "tone": "deep",
+    "pages": 540,
+    "fame": 93,
+    "desc": "كتاب القيمة الأهم في الاستثمار طويل الأمد وإدارة المخاطر المالية بحكمة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 594
+  },
+  {
+    "id": "cur_mkt_hormozi_100m",
+    "title": "$100M Offers: How to Make Offers So Good People Feel Stupid Saying No",
+    "author": "Alex Hormozi",
+    "lang": "en",
+    "cat": "marketing_strategy",
+    "query": "$100M Offers: How to Make Offers So Good People Feel Stupid Saying No Alex Hormozi",
+    "tags": [
+      "عروض",
+      "مبيعات",
+      "نمو الأعمال"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "عروض",
+      "مبيعات",
+      "نمو الأعمال"
+    ],
+    "tone": "light",
+    "pages": 220,
+    "fame": 89,
+    "desc": "دليل عملي لهندسة العروض التجارية وتسعير القيمة ومضاعفة المبيعات.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 242
+  },
+  {
+    "id": "cur_mkt_berger_contagious",
+    "title": "Contagious: Why Things Catch On",
+    "author": "Jonah Berger",
+    "lang": "en",
+    "cat": "marketing_strategy",
+    "query": "Contagious: Why Things Catch On Jonah Berger",
+    "tags": [
+      "تسويق فيروسي",
+      "انتشار",
+      "تواصل"
+    ],
+    "subCat": "التسويق والإدارة - استراتيجية وقيادة",
+    "microTags": [
+      "تسويق فيروسي",
+      "انتشار",
+      "تواصل"
+    ],
+    "tone": "balanced",
+    "pages": 244,
+    "fame": 88,
+    "desc": "لماذا تنتشر بعض الأفكار والمنتجات عبر حديث الناس بينما تختفي أخرى؟",
+    "toneLabel": "Balanced",
+    "avgMinutes": 268
+  },
+  {
+    "id": "cur_lang_alfiyyah_ibn_malik",
+    "title": "ألفية ابن مالك وشرح ابن عقيل",
+    "author": "ابن مالك — ابن عقيل",
+    "lang": "ar",
+    "cat": "languages_skills",
+    "query": "ألفية ابن مالك وشرح ابن عقيل ابن مالك — ابن عقيل",
+    "tags": [
+      "نحو عربي",
+      "ألفية ابن مالك",
+      "تراث لغوي"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "نحو عربي",
+      "ألفية ابن مالك",
+      "تراث لغوي"
+    ],
+    "tone": "deep",
+    "pages": 480,
+    "fame": 95,
+    "desc": "أشهر منظومة تعليمية في قواعد النحو والصرف العربي مع شرحها الميسّر المعتمد.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 528
+  },
+  {
+    "id": "cur_lang_mughni_labib",
+    "title": "مغني اللبيب عن كتب الأعاريب",
+    "author": "ابن هشام الأنصاري",
+    "lang": "ar",
+    "cat": "languages_skills",
+    "query": "مغني اللبيب عن كتب الأعاريب ابن هشام الأنصاري",
+    "tags": [
+      "نحو",
+      "حروف المعاني",
+      "لغة عربية"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "نحو",
+      "حروف المعاني",
+      "لغة عربية"
+    ],
+    "tone": "deep",
+    "pages": 620,
+    "fame": 92,
+    "desc": "مرجع تأسيسي في دلالات الحروف وأسرار التركيب والإعراب في اللسان العربي.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 682
+  },
+  {
+    "id": "cur_lang_jawahir_balagha",
+    "title": "جواهر البلاغة في المعاني والبيان والبديع",
+    "author": "أحمد الهاشمي",
+    "lang": "ar",
+    "cat": "languages_skills",
+    "query": "جواهر البلاغة في المعاني والبيان والبديع أحمد الهاشمي",
+    "tags": [
+      "بلاغة",
+      "بيان",
+      "بديع"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "بلاغة",
+      "بيان",
+      "بديع"
+    ],
+    "tone": "balanced",
+    "pages": 360,
+    "fame": 91,
+    "desc": "كتاب تعليمي جامع لعلوم البلاغة العربية بأمثلة شعرية ونثرية متدرجة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 396
+  },
+  {
+    "id": "cur_lang_dalail_ijaz",
+    "title": "دلائل الإعجاز في علم المعاني",
+    "author": "عبد القاهر الجرجاني",
+    "lang": "ar",
+    "cat": "languages_skills",
+    "query": "دلائل الإعجاز في علم المعاني عبد القاهر الجرجاني",
+    "tags": [
+      "نظم",
+      "بلاغة عربية",
+      "نقد"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "نظم",
+      "بلاغة عربية",
+      "نقد"
+    ],
+    "tone": "deep",
+    "pages": 510,
+    "fame": 94,
+    "desc": "الكتاب المؤسس لنظرية النظم والذائقة البلاغية في التراث النقدي العربي.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 561
+  },
+  {
+    "id": "cur_lang_murphy_english_grammar",
+    "title": "English Grammar in Use (Intermediate & Reference)",
+    "author": "Raymond Murphy",
+    "lang": "en",
+    "cat": "languages_skills",
+    "query": "English Grammar in Use (Intermediate & Reference) Raymond Murphy",
+    "tags": [
+      "English",
+      "Grammar",
+      "ESL"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "English",
+      "Grammar",
+      "ESL"
+    ],
+    "tone": "balanced",
+    "pages": 390,
+    "fame": 97,
+    "desc": "الكتاب المرجعي الأكثر استخداماً عالمياً لإتقان قواعد اللغة الإنجليزية بمستوياتها.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 429
+  },
+  {
+    "id": "cur_lang_word_power_lewis",
+    "title": "Word Power Made Easy",
+    "author": "Norman Lewis",
+    "lang": "en",
+    "cat": "languages_skills",
+    "query": "Word Power Made Easy Norman Lewis",
+    "tags": [
+      "Vocabulary",
+      "Etymology",
+      "English"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "Vocabulary",
+      "Etymology",
+      "English"
+    ],
+    "tone": "balanced",
+    "pages": 520,
+    "fame": 94,
+    "desc": "منهج عملي مشهور لتنمية حصيلة المفردات الإنجليزية وفهم جذور الكلمات.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 572
+  },
+  {
+    "id": "cur_lang_fluent_forever",
+    "title": "Fluent Forever: How to Learn Any Language Fast",
+    "author": "Gabriel Wyner",
+    "lang": "en",
+    "cat": "languages_skills",
+    "query": "Fluent Forever: How to Learn Any Language Fast Gabriel Wyner",
+    "tags": [
+      "Language Learning",
+      "Spaced Repetition",
+      "Memory"
+    ],
+    "subCat": "اللغات والمهارات - الألمانية",
+    "microTags": [
+      "Language Learning",
+      "Spaced Repetition",
+      "Memory"
+    ],
+    "tone": "light",
+    "pages": 336,
+    "fame": 91,
+    "desc": "منهج علمي متكامل لاكتساب أي لغة جديدة بسرعة عبر التكرار المتباعد والنطق.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 369
+  },
+  {
+    "id": "cur_lang_schritte_de",
+    "title": "Schritte International Neu A1–B1 Deutsch Guide",
+    "author": "Daniela Niebisch",
+    "lang": "de",
+    "cat": "languages_skills",
+    "query": "Schritte International Neu A1–B1 Deutsch Guide Daniela Niebisch",
+    "tags": [
+      "Deutsch",
+      "A1-B1",
+      "German"
+    ],
+    "subCat": "اللغات والمهارات - الألمانية",
+    "microTags": [
+      "Deutsch",
+      "A1-B1",
+      "German"
+    ],
+    "tone": "balanced",
+    "pages": 240,
+    "fame": 89,
+    "desc": "سلسلة شاملة لتعلم اللغة الألمانية بالمواقف اليومية والتدريبات السمعية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 264
+  },
+  {
+    "id": "cur_lang_french_stories",
+    "title": "Short Stories in French for Beginners",
+    "author": "Olly Richards",
+    "lang": "en",
+    "cat": "languages_skills",
+    "query": "Short Stories in French for Beginners Olly Richards",
+    "tags": [
+      "French",
+      "Reading",
+      "Beginners"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "French",
+      "Reading",
+      "Beginners"
+    ],
+    "tone": "light",
+    "pages": 224,
+    "fame": 87,
+    "desc": "قصص قصيرة متدرجة الصعوبة لتطوير مهارة القراءة واكتساب مفردات الفرنسية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 246
+  },
+  {
+    "id": "cur_lang_speed_reading_ar",
+    "title": "القراءة السريعة وتنمية مهارات الاستيعاب",
+    "author": "توني بوزان",
+    "lang": "ar",
+    "cat": "languages_skills",
+    "query": "القراءة السريعة وتنمية مهارات الاستيعاب توني بوزان",
+    "tags": [
+      "قراءة سريعة",
+      "استيعاب",
+      "تعلم ذاتي"
+    ],
+    "subCat": "اللغات والمهارات - البلاغة واللغات",
+    "microTags": [
+      "قراءة سريعة",
+      "استيعاب",
+      "تعلم ذاتي"
+    ],
+    "tone": "light",
+    "pages": 230,
+    "fame": 90,
+    "desc": "تقنيات عملية لمضاعفة سرعة القراءة والحفاظ على تركيز الفهم والذاكرة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 253
+  },
+  {
+    "id": "cur_tech_clrs_algos",
+    "title": "Introduction to Algorithms (CLRS)",
+    "author": "Thomas H. Cormen — Charles Leiserson",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "Introduction to Algorithms (CLRS) Thomas H. Cormen — Charles Leiserson",
+    "tags": [
+      "Algorithms",
+      "Data Structures",
+      "CS"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "Algorithms",
+      "Data Structures",
+      "CS"
+    ],
+    "tone": "deep",
+    "pages": 1292,
+    "fame": 98,
+    "desc": "المرجع الأكاديمي والهندسي الأشهر في الخوارزميات وبنى البيانات وتحليل التعقيد.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 1421
+  },
+  {
+    "id": "cur_tech_pragmatic_prog",
+    "title": "The Pragmatic Programmer",
+    "author": "David Thomas — Andrew Hunt",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "The Pragmatic Programmer David Thomas — Andrew Hunt",
+    "tags": [
+      "Software Engineering",
+      "Best Practices",
+      "Architecture"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "Software Engineering",
+      "Best Practices",
+      "Architecture"
+    ],
+    "tone": "balanced",
+    "pages": 352,
+    "fame": 96,
+    "desc": "حكمة عملية متكاملة للمبرمجين حول جودة الشيفرة والتفكير المعماري.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 387
+  },
+  {
+    "id": "cur_tech_design_patterns",
+    "title": "Design Patterns: Elements of Reusable Object-Oriented Software",
+    "author": "Erich Gamma — Gang of Four",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "Design Patterns: Elements of Reusable Object-Oriented Software Erich Gamma — Gang of Four",
+    "tags": [
+      "Design Patterns",
+      "OOP",
+      "Architecture"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "Design Patterns",
+      "OOP",
+      "Architecture"
+    ],
+    "tone": "deep",
+    "pages": 395,
+    "fame": 95,
+    "desc": "الكتاب المرجعي الكلاسيكي لأنماط التصميم البرمجية الثلاثة والعشرين.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 434
+  },
+  {
+    "id": "cur_tech_goodfellow_dl",
+    "title": "Deep Learning (Adaptive Computation and Machine Learning)",
+    "author": "Ian Goodfellow — Yoshua Bengio",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "Deep Learning (Adaptive Computation and Machine Learning) Ian Goodfellow — Yoshua Bengio",
+    "tags": [
+      "Deep Learning",
+      "Neural Networks",
+      "AI"
+    ],
+    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
+    "microTags": [
+      "Deep Learning",
+      "Neural Networks",
+      "AI"
+    ],
+    "tone": "deep",
+    "pages": 800,
+    "fame": 95,
+    "desc": "المرجع الرياضي والنظري الأبرز للتعلم العميق والشبكات العصبية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 880
+  },
+  {
+    "id": "cur_tech_geron_homl",
+    "title": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow",
+    "author": "Aurélien Géron",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow Aurélien Géron",
+    "tags": [
+      "Machine Learning",
+      "Python",
+      "TensorFlow"
+    ],
+    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
+    "microTags": [
+      "Machine Learning",
+      "Python",
+      "TensorFlow"
+    ],
+    "tone": "deep",
+    "pages": 856,
+    "fame": 97,
+    "desc": "دليل تطبيقي متدرج لبناء وتدريب نماذج تعلم الآلة والتعلم العميق ببايثون.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 941
+  },
+  {
+    "id": "cur_tech_alexxu_sysdesign",
+    "title": "System Design Interview – An Insider's Guide",
+    "author": "Alex Xu",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "System Design Interview – An Insider's Guide Alex Xu",
+    "tags": [
+      "System Design",
+      "Distributed Systems",
+      "Scale"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "System Design",
+      "Distributed Systems",
+      "Scale"
+    ],
+    "tone": "balanced",
+    "pages": 322,
+    "fame": 94,
+    "desc": "شرح مرئي وعملي لتصميم الأنظمة عالية التوسع وقواعد البيانات الموزعة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 354
+  },
+  {
+    "id": "cur_tech_cracking_coding",
+    "title": "Cracking the Coding Interview",
+    "author": "Gayle Laakmann McDowell",
+    "lang": "en",
+    "cat": "tech_ai",
+    "query": "Cracking the Coding Interview Gayle Laakmann McDowell",
+    "tags": [
+      "Interviews",
+      "Problem Solving",
+      "Algorithms"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "Interviews",
+      "Problem Solving",
+      "Algorithms"
+    ],
+    "tone": "balanced",
+    "pages": 706,
+    "fame": 94,
+    "desc": "مجموعة شاملة من مسائل الخوارزميات ومهارات مقابلات شركات التقنية الكبرى.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 776
+  },
+  {
+    "id": "cur_tech_ar_genai_prompts",
+    "title": "الذكاء الاصطناعي التوليدي وهندسة الأوامر",
+    "author": "مختارات التقنية العربية",
+    "lang": "ar",
+    "cat": "tech_ai",
+    "query": "الذكاء الاصطناعي التوليدي وهندسة الأوامر مختارات التقنية العربية",
+    "tags": [
+      "ذكاء اصطناعي",
+      "نماذج لغوية",
+      "تقنية"
+    ],
+    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
+    "microTags": [
+      "ذكاء اصطناعي",
+      "نماذج لغوية",
+      "تقنية"
+    ],
+    "tone": "light",
+    "pages": 210,
+    "fame": 90,
+    "desc": "مدخل عربي واضح لفهم النماذج اللغوية الكبيرة وتطبيقاتها الهندسية الحديثة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 231
+  },
+  {
+    "id": "cur_tech_ar_networks",
+    "title": "شبكات الحاسب وبروتوكولات الإنترنت بالعربية",
+    "author": "مناهج الحاسوب",
+    "lang": "ar",
+    "cat": "tech_ai",
+    "query": "شبكات الحاسب وبروتوكولات الإنترنت بالعربية مناهج الحاسوب",
+    "tags": [
+      "شبكات",
+      "TCP/IP",
+      "أنظمة"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "شبكات",
+      "TCP/IP",
+      "أنظمة"
+    ],
+    "tone": "balanced",
+    "pages": 310,
+    "fame": 88,
+    "desc": "شرح منظم لطبقات الشبكة والتوجيه وبروتوكولات الإنترنت وأمن الاتصالات.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 341
+  },
+  {
+    "id": "cur_tech_ar_kotlin_android",
+    "title": "تطوير تطبيقات أندرويد الحديثة بلغة كوتلن بالعربية",
+    "author": "أكاديمية حسوب",
+    "lang": "ar",
+    "cat": "tech_ai",
+    "query": "تطوير تطبيقات أندرويد الحديثة بلغة كوتلن بالعربية أكاديمية حسوب",
+    "tags": [
+      "أندرويد",
+      "Kotlin",
+      "تطوير تطبيقات"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "أندرويد",
+      "Kotlin",
+      "تطوير تطبيقات"
+    ],
+    "tone": "balanced",
+    "pages": 280,
+    "fame": 89,
+    "desc": "دليل عملي لبناء تطبيقات أندرويد متكاملة باستخدام Kotlin وواجهات حديثة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 308
+  },
+  {
+    "id": "cur_tech_ar_oop_ds",
+    "title": "البرمجة كائنية التوجه وبنى البيانات بالعربية",
+    "author": "أكاديمية حسوب",
+    "lang": "ar",
+    "cat": "tech_ai",
+    "query": "البرمجة كائنية التوجه وبنى البيانات بالعربية أكاديمية حسوب",
+    "tags": [
+      "خوارزميات",
+      "OOP",
+      "برمجة"
+    ],
+    "subCat": "البرمجة والذكاء - هندسة برمجيات",
+    "microTags": [
+      "خوارزميات",
+      "OOP",
+      "برمجة"
+    ],
+    "tone": "balanced",
+    "pages": 290,
+    "fame": 90,
+    "desc": "مدخل تطبيقي لفهم الهياكل البرمجية والمكدس والطوابير والأشجار والرسوم البيانية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 319
+  },
+  {
+    "id": "cur_comic_spidey_homecoming_ar",
+    "title": "سبايدرمان: رحلة العودة والتحدي",
+    "author": "مارفل كوميكس بالعربية",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "سبايدرمان: رحلة العودة والتحدي مارفل كوميكس بالعربية",
+    "tags": [
+      "سبايدرمان",
+      "مارفل",
+      "كوميكس عربي"
+    ],
+    "subCat": "كوميكس عربي - مارفل ودي سي",
+    "microTags": [
+      "سبايدرمان",
+      "مارفل",
+      "كوميكس عربي"
+    ],
+    "tone": "light",
+    "pages": 96,
+    "fame": 94,
+    "desc": "مغامرات الرجل العنكبوت المترجمة للعربية بأسلوب بصري ديناميكي مشوّق.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 43,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_joker_smile_ar",
+    "title": "جوكر: العقل الإجرامي والضحكة الأخيرة",
+    "author": "دي سي كوميكس بالعربية",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "جوكر: العقل الإجرامي والضحكة الأخيرة دي سي كوميكس بالعربية",
+    "tags": [
+      "جوكر",
+      "دي سي",
+      "كوميكس عربي"
+    ],
+    "subCat": "كوميكس عربي - مارفل ودي سي",
+    "microTags": [
+      "جوكر",
+      "دي سي",
+      "كوميكس عربي"
+    ],
+    "tone": "deep",
+    "pages": 128,
+    "fame": 93,
+    "desc": "دراما نفسية مظلمة في شوارع جوثام تدور حول أخطر خصوم باتمان.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 57,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_flashpoint_ar",
+    "title": "فلاش: نقطة الوميض (Flashpoint)",
+    "author": "جيف جونز — أندي كوبرت",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "فلاش: نقطة الوميض (Flashpoint) جيف جونز — أندي كوبرت",
+    "tags": [
+      "فلاش",
+      "دي سي",
+      "كوميكس عربي"
+    ],
+    "subCat": "كوميكس عربي - مارفل ودي سي",
+    "microTags": [
+      "فلاش",
+      "دي سي",
+      "كوميكس عربي"
+    ],
+    "tone": "deep",
+    "pages": 176,
+    "fame": 93,
+    "desc": "الحدث الكوني الأبرز في دي سي عندما يتغير خط الزمن بأكمله في لحظة واحدة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 79,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_avengers_ar",
+    "title": "المنتقمون: غزو الكون وأسرار الشيلد",
+    "author": "مارفل كوميكس بالعربية",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "المنتقمون: غزو الكون وأسرار الشيلد مارفل كوميكس بالعربية",
+    "tags": [
+      "أفنجرز",
+      "مارفل",
+      "كوميكس عربي"
+    ],
+    "subCat": "كوميكس عربي - مارفل ودي سي",
+    "microTags": [
+      "أفنجرز",
+      "مارفل",
+      "كوميكس عربي"
+    ],
+    "tone": "light",
+    "pages": 112,
+    "fame": 92,
+    "desc": "اجتماع أبطال مارفل لمواجهة أخطر التهديدات الكونية في أعداد مصورة كاملة.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 50,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_superman_redson_ar",
+    "title": "سوبرمان: الابن الأحمر (Red Son)",
+    "author": "مارك ميلار",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "سوبرمان: الابن الأحمر (Red Son) مارك ميلار",
+    "tags": [
+      "سوبرمان",
+      "دي سي",
+      "كوميكس عربي"
+    ],
+    "subCat": "كوميكس عربي - مارفل ودي سي",
+    "microTags": [
+      "سوبرمان",
+      "دي سي",
+      "كوميكس عربي"
+    ],
+    "tone": "deep",
+    "pages": 160,
+    "fame": 92,
+    "desc": "ماذا لو سقطت مركبة سوبرمان في مكان آخر من العالم؟ تحفة دي سي البديلة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 72,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_venom_ar",
+    "title": "فينوم: الحامي القاتل",
+    "author": "ديفيد ميشيليني — مارك باجلي",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "فينوم: الحامي القاتل ديفيد ميشيليني — مارك باجلي",
+    "tags": [
+      "فينوم",
+      "مارفل",
+      "كوميكس عربي"
+    ],
+    "subCat": "كوميكس عربي - مارفل ودي سي",
+    "microTags": [
+      "فينوم",
+      "مارفل",
+      "كوميكس عربي"
+    ],
+    "tone": "light",
+    "pages": 136,
+    "fame": 91,
+    "desc": "السلسلة الفردية الأولى لفينوم وهو يواجه قوى الظلام في سان فرانسيسكو.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 61,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_onepiece_ar",
+    "title": "ون بيس — بداية المغامرة الكبرى",
+    "author": "إييتشيرو أودا",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "ون بيس — بداية المغامرة الكبرى إييتشيرو أودا",
+    "tags": [
+      "ون بيس",
+      "مانجا",
+      "مغامرات"
+    ],
+    "subCat": "مانجا يابانية مترجمة",
+    "microTags": [
+      "ون بيس",
+      "مانجا",
+      "مغامرات"
+    ],
+    "tone": "light",
+    "pages": 208,
+    "fame": 97,
+    "desc": "رحلة مونكي دي لوفي وطاقم قبعة القش نحو الكنز الأسطوري في الخط الكبير.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 93,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_naruto_ar",
+    "title": "ناروتو — طريق النينجا الأول",
+    "author": "ماساشي كيشيموتو",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "ناروتو — طريق النينجا الأول ماساشي كيشيموتو",
+    "tags": [
+      "ناروتو",
+      "مانجا",
+      "أكشن"
+    ],
+    "subCat": "مانجا يابانية مترجمة",
+    "microTags": [
+      "ناروتو",
+      "مانجا",
+      "أكشن"
+    ],
+    "tone": "light",
+    "pages": 192,
+    "fame": 95,
+    "desc": "انطلاقة فتى قرية الورق وطموحه ليصبح الهوكاجي الأقوى.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 86,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_donald_scrooge_ar",
+    "title": "مغامرات بطوط والعم دهب الكلاسيكية",
+    "author": "كارل باركس — دون روزا",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "query": "مغامرات بطوط والعم دهب الكلاسيكية كارل باركس — دون روزا",
+    "tags": [
+      "بطوط",
+      "عم دهب",
+      "ديزني"
+    ],
+    "subCat": "مجلات كلاسيكية - ميكي وتان تان",
+    "microTags": [
+      "بطوط",
+      "عم دهب",
+      "ديزني"
+    ],
+    "tone": "light",
+    "pages": 120,
+    "fame": 93,
+    "desc": "مغامرات البحث عن الكنوز والحكايات العائلية الفكاهية الأجمل.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 54,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_batman_year_one",
+    "title": "Batman: Year One",
+    "author": "Frank Miller — David Mazzucchelli",
+    "lang": "en",
+    "cat": "comics_manga",
+    "query": "Batman: Year One Frank Miller — David Mazzucchelli",
+    "tags": [
+      "Batman",
+      "DC Comics",
+      "Origin"
+    ],
+    "subCat": "روايات مصورة عالمية - Graphic Novels",
+    "microTags": [
+      "Batman",
+      "DC Comics",
+      "Origin"
+    ],
+    "tone": "deep",
+    "pages": 144,
+    "fame": 96,
+    "desc": "السنة الأولى الأسطورية لبروس واين والمحقق جوردون في مدينة جوثام.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 64,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_allstar_superman",
+    "title": "All-Star Superman",
+    "author": "Grant Morrison — Frank Quitely",
+    "lang": "en",
+    "cat": "comics_manga",
+    "query": "All-Star Superman Grant Morrison — Frank Quitely",
+    "tags": [
+      "Superman",
+      "DC Comics",
+      "Classic"
+    ],
+    "subCat": "روايات مصورة عالمية - Graphic Novels",
+    "microTags": [
+      "Superman",
+      "DC Comics",
+      "Classic"
+    ],
+    "tone": "deep",
+    "pages": 304,
+    "fame": 95,
+    "desc": "الرواية المصورة الحائزة على أرفع جوائز الكوميكس عن روح سوبرمان الخالدة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 136,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_kraven_last_hunt",
+    "title": "Spider-Man: Kraven's Last Hunt",
+    "author": "J. M. DeMatteis — Mike Zeck",
+    "lang": "en",
+    "cat": "comics_manga",
+    "query": "Spider-Man: Kraven's Last Hunt J. M. DeMatteis — Mike Zeck",
+    "tags": [
+      "Spider-Man",
+      "Marvel",
+      "Thriller"
+    ],
+    "subCat": "روايات مصورة عالمية - Graphic Novels",
+    "microTags": [
+      "Spider-Man",
+      "Marvel",
+      "Thriller"
+    ],
+    "tone": "deep",
+    "pages": 168,
+    "fame": 94,
+    "desc": "أحد أعمق وأشهر خطوط القصة الكلاسيكية للرجل العنكبوت في تاريخ مارفل.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 75,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_sandman_v1",
+    "title": "The Sandman Vol. 1: Preludes & Nocturnes",
+    "author": "Neil Gaiman",
+    "lang": "en",
+    "cat": "comics_manga",
+    "query": "The Sandman Vol. 1: Preludes & Nocturnes Neil Gaiman",
+    "tags": [
+      "Sandman",
+      "Fantasy",
+      "Graphic Novel"
+    ],
+    "subCat": "روايات مصورة عالمية - Graphic Novels",
+    "microTags": [
+      "Sandman",
+      "Fantasy",
+      "Graphic Novel"
+    ],
+    "tone": "deep",
+    "pages": 240,
+    "fame": 95,
+    "desc": "تحفة نيل جايمان الأدبية المصورة عن ملك الأحلام والأساطير.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 108,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_comic_invincible_v1",
+    "title": "Invincible: Family Matters (Vol. 1)",
+    "author": "Robert Kirkman — Cory Walker",
+    "lang": "en",
+    "cat": "comics_manga",
+    "query": "Invincible: Family Matters (Vol. 1) Robert Kirkman — Cory Walker",
+    "tags": [
+      "Invincible",
+      "Superhero",
+      "Action"
+    ],
+    "subCat": "روايات مصورة عالمية - Graphic Novels",
+    "microTags": [
+      "Invincible",
+      "Superhero",
+      "Action"
+    ],
+    "tone": "light",
+    "pages": 144,
+    "fame": 93,
+    "desc": "انطلاقة ملحمة الأبطال الخارقين الحديثة المليئة بالمفاجآت الدرامية.",
+    "toneLabel": "Fast & Visual",
+    "avgMinutes": 64,
+    "isComic": true,
+    "format": "cbz"
+  },
+  {
+    "id": "cur_isl_raheeq_makhtum",
+    "title": "الرحيق المختوم (بحث في السيرة النبوية)",
+    "author": "صفي الرحمن المباركفوري",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "الرحيق المختوم (بحث في السيرة النبوية) صفي الرحمن المباركفوري",
+    "tags": [
+      "سيرة نبوية",
+      "تراث إسلامي",
+      "تاريخ"
+    ],
+    "subCat": "السيرة النبوية والتاريخ الإسلامي",
+    "microTags": [
+      "سيرة نبوية",
+      "تراث إسلامي",
+      "تاريخ"
+    ],
+    "tone": "balanced",
+    "pages": 520,
+    "fame": 98,
+    "desc": "الكتاب الأول عالمياً في السيرة النبوية الموثقة بالترتيب الزمني والمصادر الأصيلة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 572
+  },
+  {
+    "id": "cur_isl_fiqh_seerah_ghazali",
+    "title": "فقه السيرة النبوية",
+    "author": "الشيخ محمد الغزالي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "فقه السيرة النبوية الشيخ محمد الغزالي",
+    "tags": [
+      "فقه السيرة",
+      "سيرة",
+      "فكر إسلامي"
+    ],
+    "subCat": "السيرة النبوية والتاريخ الإسلامي",
+    "microTags": [
+      "فقه السيرة",
+      "سيرة",
+      "فكر إسلامي"
+    ],
+    "tone": "balanced",
+    "pages": 480,
+    "fame": 95,
+    "desc": "قراءة تحليلية واستنباطية عميقة لمواقف السيرة النبوية ودروسها التربوية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 528
+  },
+  {
+    "id": "cur_isl_suwar_sahaba",
+    "title": "صور من حياة الصحابة",
+    "author": "عبد الرحمن رأفت الباشا",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "صور من حياة الصحابة عبد الرحمن رأفت الباشا",
+    "tags": [
+      "تراجم",
+      "سير",
+      "تاريخ إسلامي"
+    ],
+    "subCat": "السيرة النبوية والتاريخ الإسلامي",
+    "microTags": [
+      "تراجم",
+      "سير",
+      "تاريخ إسلامي"
+    ],
+    "tone": "light",
+    "pages": 590,
+    "fame": 96,
+    "desc": "عرض أدبي رفيع لسير أصحاب النبي ومواقفهم في الصبر والشجاعة والعطاء.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 649
+  },
+  {
+    "id": "cur_isl_mukhtasar_minhaj",
+    "title": "مختصر منهاج القاصدين",
+    "author": "ابن قدامة المقدسي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "مختصر منهاج القاصدين ابن قدامة المقدسي",
+    "tags": [
+      "تزكية",
+      "أخلاق",
+      "تراث"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "تزكية",
+      "أخلاق",
+      "تراث"
+    ],
+    "tone": "deep",
+    "pages": 410,
+    "fame": 94,
+    "desc": "تهذيب جامع لخلاصة كتاب إحياء علوم الدين في تهذيب النفس والعبادات والمعاملات.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 451
+  },
+  {
+    "id": "cur_isl_daa_wa_dawaa",
+    "title": "الداء والدواء (الجواب الكافي)",
+    "author": "ابن قيم الجوزية",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "الداء والدواء (الجواب الكافي) ابن قيم الجوزية",
+    "tags": [
+      "تزكية النفس",
+      "أخلاق",
+      "ابن القيم"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "تزكية النفس",
+      "أخلاق",
+      "ابن القيم"
+    ],
+    "tone": "deep",
+    "pages": 360,
+    "fame": 96,
+    "desc": "تحليل نفسي وإيماني بديع لأمراض القلوب وطرق علاجها واستقامة السلوك.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 396
+  },
+  {
+    "id": "cur_isl_madarij_salikeen",
+    "title": "مدارج السالكين بين منازل إياك نعبد وإياك نستعين",
+    "author": "ابن قيم الجوزية",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "مدارج السالكين بين منازل إياك نعبد وإياك نستعين ابن قيم الجوزية",
+    "tags": [
+      "تزكية",
+      "فكر إسلامي",
+      "ابن القيم"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "تزكية",
+      "فكر إسلامي",
+      "ابن القيم"
+    ],
+    "tone": "deep",
+    "pages": 1100,
+    "fame": 95,
+    "desc": "موسوعة السلوك الروحي ومقامات الصبر والرضا والإخلاص في التراث الإسلامي.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 1210
+  },
+  {
+    "id": "cur_isl_sayd_khatir",
+    "title": "صيد الخاطر",
+    "author": "ابن الجوزي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "صيد الخاطر ابن الجوزي",
+    "tags": [
+      "خواطر",
+      "حكمة",
+      "ابن الجوزي"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "خواطر",
+      "حكمة",
+      "ابن الجوزي"
+    ],
+    "tone": "balanced",
+    "pages": 450,
+    "fame": 95,
+    "desc": "تأملات نفيسة في النفس والحياة والعلم سجلها ابن الجوزي على مدار سنواته.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 495
+  },
+  {
+    "id": "cur_isl_tafsir_ibn_kathir",
+    "title": "مختصر تفسير ابن كثير",
+    "author": "الحافظ ابن كثير — تحقيق الصابوني",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "مختصر تفسير ابن كثير الحافظ ابن كثير — تحقيق الصابوني",
+    "tags": [
+      "تفسير",
+      "قرآن كريم",
+      "تراث"
+    ],
+    "subCat": "التفسير وعلوم القرآن والحديث",
+    "microTags": [
+      "تفسير",
+      "قرآن كريم",
+      "تراث"
+    ],
+    "tone": "deep",
+    "pages": 1800,
+    "fame": 97,
+    "desc": "أشهر التفاسير بالمأثور في صياغة ميسرة تحفظ المعنى والمأثور الصحيح.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 1980
+  },
+  {
+    "id": "cur_isl_safwat_tafasir",
+    "title": "صفوة التفاسير (جامع لعيون التفاسير)",
+    "author": "محمد علي الصابوني",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "صفوة التفاسير (جامع لعيون التفاسير) محمد علي الصابوني",
+    "tags": [
+      "تفسير",
+      "بيان قرآني",
+      "معرفة"
+    ],
+    "subCat": "التفسير وعلوم القرآن والحديث",
+    "microTags": [
+      "تفسير",
+      "بيان قرآني",
+      "معرفة"
+    ],
+    "tone": "deep",
+    "pages": 1600,
+    "fame": 93,
+    "desc": "تفسير جامع ميسر الأسلوب يجمع بين التفسير بالمأثور ووجوه البلاغة والإعراب.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 1760
+  },
+  {
+    "id": "cur_isl_riyad_salihin",
+    "title": "رياض الصالحين من كلام سيد المرسلين",
+    "author": "الإمام النووي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "رياض الصالحين من كلام سيد المرسلين الإمام النووي",
+    "tags": [
+      "حديث شريف",
+      "أخلاق",
+      "تزكية"
+    ],
+    "subCat": "التفسير وعلوم القرآن والحديث",
+    "microTags": [
+      "حديث شريف",
+      "أخلاق",
+      "تزكية"
+    ],
+    "tone": "balanced",
+    "pages": 640,
+    "fame": 97,
+    "desc": "أوسع كتب الأحاديث الأخلاقية والتربوية انتشاراً وقبولاً لدى القراء.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 704
+  },
+  {
+    "id": "cur_isl_arbaoon_nawawiyya",
+    "title": "الأربعون النووية وشرحها الميسر",
+    "author": "الإمام النووي — ابن رجب",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "الأربعون النووية وشرحها الميسر الإمام النووي — ابن رجب",
+    "tags": [
+      "أربعون نووية",
+      "حديث",
+      "أصول"
+    ],
+    "subCat": "التفسير وعلوم القرآن والحديث",
+    "microTags": [
+      "أربعون نووية",
+      "حديث",
+      "أصول"
+    ],
+    "tone": "light",
+    "pages": 190,
+    "fame": 96,
+    "desc": "متن جامع لأهم جوامع الكلم في الشريعة والأخلاق والآداب.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 209
+  },
+  {
+    "id": "cur_isl_bidayah_nihayah",
+    "title": "البداية والنهاية (مختصر التاريخ الإسلامي)",
+    "author": "الحافظ ابن كثير",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "البداية والنهاية (مختصر التاريخ الإسلامي) الحافظ ابن كثير",
+    "tags": [
+      "تاريخ إسلامي",
+      "حضارة",
+      "تراث"
+    ],
+    "subCat": "السيرة النبوية والتاريخ الإسلامي",
+    "microTags": [
+      "تاريخ إسلامي",
+      "حضارة",
+      "تراث"
+    ],
+    "tone": "deep",
+    "pages": 980,
+    "fame": 94,
+    "desc": "بانوراما تاريخية كبرى لتاريخ الأمم والأنبياء والخلافة الإسلامية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 1078
+  },
+  {
+    "id": "cur_isl_la_tahzan",
+    "title": "لا تحزن",
+    "author": "عائض القرني",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "لا تحزن عائض القرني",
+    "tags": [
+      "طمأنينة",
+      "تفاؤل",
+      "أدب إسلامي"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "طمأنينة",
+      "تفاؤل",
+      "أدب إسلامي"
+    ],
+    "tone": "light",
+    "pages": 540,
+    "fame": 94,
+    "desc": "معالجة وجدانية وأدبية للحزن والقلق مستلهمة من القرآن والسنة والحكمة الإنسانية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 594
+  },
+  {
+    "id": "cur_isl_naba_azim",
+    "title": "النبأ العظيم — نظرات جديدة في القرآن الكريم",
+    "author": "د. محمد عبد الله دراز",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "النبأ العظيم — نظرات جديدة في القرآن الكريم د. محمد عبد الله دراز",
+    "tags": [
+      "إعجاز القرآن",
+      "فكر",
+      "بيان"
+    ],
+    "subCat": "التفسير وعلوم القرآن والحديث",
+    "microTags": [
+      "إعجاز القرآن",
+      "فكر",
+      "بيان"
+    ],
+    "tone": "deep",
+    "pages": 256,
+    "fame": 92,
+    "desc": "دراسة فكرية وبلاغية عميقة حول الإعجاز البياني والتشريعي في النص القرآني.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 281
+  },
+  {
+    "id": "cur_isl_ihya_summary",
+    "title": "إحياء علوم الدين — مختارات التزكية والأخلاق",
+    "author": "أبو حامد الغزالي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "إحياء علوم الدين — مختارات التزكية والأخلاق أبو حامد الغزالي",
+    "tags": [
+      "الغزالي",
+      "تزكية",
+      "تراث"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "الغزالي",
+      "تزكية",
+      "تراث"
+    ],
+    "tone": "deep",
+    "pages": 720,
+    "fame": 95,
+    "desc": "الموسوعة الروحية والأخلاقية الكبرى للإمام الغزالي في إصلاح القلب والنية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 792
+  },
+  {
+    "id": "cur_isl_lings_muhammad",
+    "title": "Muhammad: His Life Based on the Earliest Sources",
+    "author": "Martin Lings",
+    "lang": "en",
+    "cat": "islamic_heritage",
+    "query": "Muhammad: His Life Based on the Earliest Sources Martin Lings",
+    "tags": [
+      "Biography",
+      "Islam",
+      "Classics"
+    ],
+    "subCat": "كتب إسلامية بالإنجليزية",
+    "microTags": [
+      "Biography",
+      "Islam",
+      "Classics"
+    ],
+    "tone": "balanced",
+    "pages": 384,
+    "fame": 96,
+    "desc": "أبدع سيرة نبوية مكتوبة بالإنجليزية بأسلوب أدبي رفيع معتمد على المصادر المبكرة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 422
+  },
+  {
+    "id": "cur_isl_ramadan_footsteps",
+    "title": "In the Footsteps of the Prophet: Lessons from the Life of Muhammad",
+    "author": "Tariq Ramadan",
+    "lang": "en",
+    "cat": "islamic_heritage",
+    "query": "In the Footsteps of the Prophet: Lessons from the Life of Muhammad Tariq Ramadan",
+    "tags": [
+      "Spirituality",
+      "Ethics",
+      "Biography"
+    ],
+    "subCat": "كتب إسلامية بالإنجليزية",
+    "microTags": [
+      "Spirituality",
+      "Ethics",
+      "Biography"
+    ],
+    "tone": "balanced",
+    "pages": 256,
+    "fame": 91,
+    "desc": "تأملات معاصرة في دروس الرحمة والعدل والقيادة من السيرة النبوية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 281
+  },
+  {
+    "id": "cur_isl_sealed_nectar_en",
+    "title": "The Sealed Nectar (Ar-Raheeq Al-Makhtum)",
+    "author": "Safi-ur-Rahman al-Mubarakpuri",
+    "lang": "en",
+    "cat": "islamic_heritage",
+    "query": "The Sealed Nectar (Ar-Raheeq Al-Makhtum) Safi-ur-Rahman al-Mubarakpuri",
+    "tags": [
+      "Seerah",
+      "History",
+      "English"
+    ],
+    "subCat": "كتب إسلامية بالإنجليزية",
+    "microTags": [
+      "Seerah",
+      "History",
+      "English"
+    ],
+    "tone": "balanced",
+    "pages": 510,
+    "fame": 94,
+    "desc": "النسخة الإنجليزية المعتمدة من كتاب الرحيق المختوم في السيرة النبوية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 561
+  },
+  {
+    "id": "cur_scifi_dune_ar",
+    "title": "كثيب (Dune) — النسخة العربية",
+    "author": "فرانك هربرت",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "كثيب (Dune) — النسخة العربية فرانك هربرت",
+    "tags": [
+      "خيال علمي",
+      "كثيب",
+      "ملحمة"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "خيال علمي",
+      "كثيب",
+      "ملحمة"
+    ],
+    "tone": "deep",
+    "pages": 688,
+    "fame": 98,
+    "desc": "أعظم روايات الخيال العلمي على الإطلاق حول كوكب أراكيس والسياسة والبيئة والقدر.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 756
+  },
+  {
+    "id": "cur_scifi_dune_en",
+    "title": "Dune (Dune Chronicles #1)",
+    "author": "Frank Herbert",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "Dune (Dune Chronicles #1) Frank Herbert",
+    "tags": [
+      "Sci-Fi",
+      "Classic",
+      "Space Opera"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "Sci-Fi",
+      "Classic",
+      "Space Opera"
+    ],
+    "tone": "deep",
+    "pages": 658,
+    "fame": 99,
+    "desc": "Frank Herbert's landmark sci-fi epic of Paul Atreides, Arrakis, and interstellar politics.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 723
+  },
+  {
+    "id": "cur_scifi_foundation_ar",
+    "title": "المؤسسة (Foundation)",
+    "author": "إسحق عظيموف",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "المؤسسة (Foundation) إسحق عظيموف",
+    "tags": [
+      "عظيموف",
+      "خيال علمي",
+      "مجرة"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "عظيموف",
+      "خيال علمي",
+      "مجرة"
+    ],
+    "tone": "deep",
+    "pages": 320,
+    "fame": 95,
+    "desc": "علم التاريخ النفسي ومحاولة عالم رياضيات إنقاذ حضارة المجرة من العصور المظلمة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 352
+  },
+  {
+    "id": "cur_scifi_foundation_en",
+    "title": "Foundation (Foundation #1)",
+    "author": "Isaac Asimov",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "Foundation (Foundation #1) Isaac Asimov",
+    "tags": [
+      "Asimov",
+      "Sci-Fi",
+      "Galactic Empire"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "Asimov",
+      "Sci-Fi",
+      "Galactic Empire"
+    ],
+    "tone": "deep",
+    "pages": 296,
+    "fame": 96,
+    "desc": "Isaac Asimov's Hugo-winning trilogy opener about psychohistory and the fall of empire.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 325
+  },
+  {
+    "id": "cur_scifi_hobbit_ar",
+    "title": "الهوبيت (ذهاباً وعودة)",
+    "author": "ج. ر. ر. تولكين",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "الهوبيت (ذهاباً وعودة) ج. ر. ر. تولكين",
+    "tags": [
+      "فانتازيا",
+      "تولكين",
+      "مغامرة"
+    ],
+    "subCat": "الفانتازيا والعوالم الملحمية",
+    "microTags": [
+      "فانتازيا",
+      "تولكين",
+      "مغامرة"
+    ],
+    "tone": "light",
+    "pages": 340,
+    "fame": 97,
+    "desc": "مغامرة بيلبو باجنز الساحرة مع الأقزام والتنين سماوج في الأرض الوسطى.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 374
+  },
+  {
+    "id": "cur_scifi_hobbit_en",
+    "title": "The Hobbit",
+    "author": "J. R. R. Tolkien",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "The Hobbit J. R. R. Tolkien",
+    "tags": [
+      "Fantasy",
+      "Tolkien",
+      "Adventure"
+    ],
+    "subCat": "الفانتازيا والعوالم الملحمية",
+    "microTags": [
+      "Fantasy",
+      "Tolkien",
+      "Adventure"
+    ],
+    "tone": "light",
+    "pages": 310,
+    "fame": 98,
+    "desc": "Tolkien's timeless fantasy adventure through Middle-earth to the Lonely Mountain.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 341
+  },
+  {
+    "id": "cur_scifi_lotr_fellowship_ar",
+    "title": "سيد الخواتم: رفقة الخاتم",
+    "author": "ج. ر. ر. تولكين",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "سيد الخواتم: رفقة الخاتم ج. ر. ر. تولكين",
+    "tags": [
+      "سيد الخواتم",
+      "فانتازيا",
+      "ملحمة"
+    ],
+    "subCat": "الفانتازيا والعوالم الملحمية",
+    "microTags": [
+      "سيد الخواتم",
+      "فانتازيا",
+      "ملحمة"
+    ],
+    "tone": "deep",
+    "pages": 540,
+    "fame": 97,
+    "desc": "بداية الملحمة الخيالية الكبرى التي أسست أدب الفانتازيا الحديث في العالم.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 594
+  },
+  {
+    "id": "cur_scifi_three_body_ar",
+    "title": "مشكلة الأجسام الثلاثة (The Three-Body Problem)",
+    "author": "ليو تسي شين",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "مشكلة الأجسام الثلاثة (The Three-Body Problem) ليو تسي شين",
+    "tags": [
+      "فيزياء",
+      "خيال علمي",
+      "اتصال فضائي"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "فيزياء",
+      "خيال علمي",
+      "اتصال فضائي"
+    ],
+    "tone": "deep",
+    "pages": 420,
+    "fame": 96,
+    "desc": "رواية الخيال العلمي الصينية الفائزة بجائزة هوجو عن أول اتصال مع حضارة كونية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 462
+  },
+  {
+    "id": "cur_scifi_martian_en",
+    "title": "The Martian",
+    "author": "Andy Weir",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "The Martian Andy Weir",
+    "tags": [
+      "Space",
+      "Survival",
+      "Hard Sci-Fi"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "Space",
+      "Survival",
+      "Hard Sci-Fi"
+    ],
+    "tone": "light",
+    "pages": 369,
+    "fame": 96,
+    "desc": "Mark Watney fights for survival on Mars using ingenuity, science, and humor.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 405
+  },
+  {
+    "id": "cur_scifi_hail_mary_en",
+    "title": "Project Hail Mary",
+    "author": "Andy Weir",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "Project Hail Mary Andy Weir",
+    "tags": [
+      "Space",
+      "Physics",
+      "First Contact"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "Space",
+      "Physics",
+      "First Contact"
+    ],
+    "tone": "balanced",
+    "pages": 476,
+    "fame": 97,
+    "desc": "A lone astronaut wakes light-years from Earth on a mission to save the sun.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 523
+  },
+  {
+    "id": "cur_scifi_enders_game_en",
+    "title": "Ender's Game",
+    "author": "Orson Scott Card",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "Ender's Game Orson Scott Card",
+    "tags": [
+      "Military Sci-Fi",
+      "Strategy",
+      "Classic"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "Military Sci-Fi",
+      "Strategy",
+      "Classic"
+    ],
+    "tone": "balanced",
+    "pages": 324,
+    "fame": 94,
+    "desc": "Young Ender Wiggin trains at Battle School to defend humanity against an alien threat.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 356
+  },
+  {
+    "id": "cur_scifi_fahrenheit451",
+    "title": "Fahrenheit 451",
+    "author": "Ray Bradbury",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "Fahrenheit 451 Ray Bradbury",
+    "tags": [
+      "Dystopia",
+      "Books",
+      "Classic"
+    ],
+    "subCat": "ديستوبيا ومستقبل الإنسان",
+    "microTags": [
+      "Dystopia",
+      "Books",
+      "Classic"
+    ],
+    "tone": "deep",
+    "pages": 249,
+    "fame": 95,
+    "desc": "Ray Bradbury's iconic dystopia where firemen burn books to control thought.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 273
+  },
+  {
+    "id": "cur_scifi_brave_new_world",
+    "title": "Brave New World",
+    "author": "Aldous Huxley",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "Brave New World Aldous Huxley",
+    "tags": [
+      "Dystopia",
+      "Philosophy",
+      "Sci-Fi"
+    ],
+    "subCat": "ديستوبيا ومستقبل الإنسان",
+    "microTags": [
+      "Dystopia",
+      "Philosophy",
+      "Sci-Fi"
+    ],
+    "tone": "deep",
+    "pages": 288,
+    "fame": 95,
+    "desc": "Aldous Huxley's chilling vision of genetically engineered society and pleasure control.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 316
+  },
+  {
+    "id": "cur_scifi_time_machine",
+    "title": "The Time Machine",
+    "author": "H. G. Wells",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "The Time Machine H. G. Wells",
+    "tags": [
+      "Time Travel",
+      "Classic Sci-Fi",
+      "Wells"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "Time Travel",
+      "Classic Sci-Fi",
+      "Wells"
+    ],
+    "tone": "light",
+    "pages": 118,
+    "fame": 92,
+    "desc": "H. G. Wells's pioneering novella of time travel to Earth's distant future.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 129
+  },
+  {
+    "id": "cur_scifi_space_odyssey",
+    "title": "2001: A Space Odyssey",
+    "author": "Arthur C. Clarke",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "2001: A Space Odyssey Arthur C. Clarke",
+    "tags": [
+      "AI",
+      "Space",
+      "Arthur Clarke"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "AI",
+      "Space",
+      "Arthur Clarke"
+    ],
+    "tone": "deep",
+    "pages": 297,
+    "fame": 93,
+    "desc": "Arthur C. Clarke's classic voyage to Jupiter alongside the sentient computer HAL 9000.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 326
+  },
+  {
+    "id": "cur_scifi_war_worlds_ar",
+    "title": "حرب العوالم (The War of the Worlds)",
+    "author": "هـ. ج. ويلز",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "حرب العوالم (The War of the Worlds) هـ. ج. ويلز",
+    "tags": [
+      "غزو فضائي",
+      "كلاسيك",
+      "خيال علمي"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "غزو فضائي",
+      "كلاسيك",
+      "خيال علمي"
+    ],
+    "tone": "light",
+    "pages": 220,
+    "fame": 91,
+    "desc": "أول وأشهر رواية عن غزو المريخ للأرض في التاريخ الأدبي العالمي.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 242
+  },
+  {
+    "id": "cur_scifi_witcher_last_wish_ar",
+    "title": "ذي ويتشر: الأمنية الأخيرة (عالم الساحر)",
+    "author": "أندريه سابكوفسكي",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "ذي ويتشر: الأمنية الأخيرة (عالم الساحر) أندريه سابكوفسكي",
+    "tags": [
+      "فانتازيا",
+      "ويتشر",
+      "سحر"
+    ],
+    "subCat": "الفانتازيا والعوالم الملحمية",
+    "microTags": [
+      "فانتازيا",
+      "ويتشر",
+      "سحر"
+    ],
+    "tone": "balanced",
+    "pages": 340,
+    "fame": 93,
+    "desc": "حكايات جيرالت من ريفيا في عالم مليء بالوحوش والصراعات الأخلاقية الغامضة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 374
+  },
+  {
+    "id": "cur_scifi_verne_20k_ar",
+    "title": "عشرون ألف فرسخ تحت الماء",
+    "author": "جول فيرن",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "عشرون ألف فرسخ تحت الماء جول فيرن",
+    "tags": [
+      "جول فيرن",
+      "مغامرة",
+      "كلاسيك"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "جول فيرن",
+      "مغامرة",
+      "كلاسيك"
+    ],
+    "tone": "light",
+    "pages": 390,
+    "fame": 93,
+    "desc": "رحلة الكابتن نيمو الأسطورية في غواصة نوتيلوس عبر أعماق المحيطات.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 429
+  },
+  {
+    "id": "cur_scifi_verne_center_ar",
+    "title": "رحلة إلى مركز الأرض",
+    "author": "جول فيرن",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "query": "رحلة إلى مركز الأرض جول فيرن",
+    "tags": [
+      "مغامرة",
+      "جيولوجيا",
+      "كلاسيك"
+    ],
+    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "microTags": [
+      "مغامرة",
+      "جيولوجيا",
+      "كلاسيك"
+    ],
+    "tone": "light",
+    "pages": 260,
+    "fame": 91,
+    "desc": "بعثة البروفيسور ليدنبروك لاكتشاف عوالم مدهشة تحت سطح الأرض.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 286
+  },
+  {
+    "id": "cur_scifi_name_of_wind_en",
+    "title": "The Name of the Wind (Kingkiller Chronicle #1)",
+    "author": "Patrick Rothfuss",
+    "lang": "en",
+    "cat": "scifi_fantasy",
+    "query": "The Name of the Wind (Kingkiller Chronicle #1) Patrick Rothfuss",
+    "tags": [
+      "Epic Fantasy",
+      "Magic",
+      "Adventure"
+    ],
+    "subCat": "الفانتازيا والعوالم الملحمية",
+    "microTags": [
+      "Epic Fantasy",
+      "Magic",
+      "Adventure"
+    ],
+    "tone": "deep",
+    "pages": 662,
+    "fame": 94,
+    "desc": "Kvothe recounts his life from traveling troupe orphan to legendary arcanist.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 728
+  },
+  {
+    "id": "cur_sci_grand_design_ar",
+    "title": "التصميم العظيم (The Grand Design)",
+    "author": "ستيفن هوكينج — ليونارد ملودينوف",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "التصميم العظيم (The Grand Design) ستيفن هوكينج — ليونارد ملودينوف",
+    "tags": [
+      "فيزياء",
+      "هوكينج",
+      "الكون"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "فيزياء",
+      "هوكينج",
+      "الكون"
+    ],
+    "tone": "balanced",
+    "pages": 240,
+    "fame": 94,
+    "desc": "رحلة في الفيزياء النظرية ونظرية الأوتار وتساؤلات نشأة الكون وقوانينه.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 264
+  },
+  {
+    "id": "cur_sci_elegant_univ_ar",
+    "title": "الكون الأنيق — نظرية الأوتار الفائقة",
+    "author": "براين غرين",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "الكون الأنيق — نظرية الأوتار الفائقة براين غرين",
+    "tags": [
+      "نسبية",
+      "كم",
+      "أوتار"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "نسبية",
+      "كم",
+      "أوتار"
+    ],
+    "tone": "deep",
+    "pages": 490,
+    "fame": 94,
+    "desc": "تبسيط بديع لأعمق أفكار النسبية وميكانيكا الكم والسعي لنظرية كل شيء.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 539
+  },
+  {
+    "id": "cur_sci_heisenberg_ar",
+    "title": "الفيزياء والفلسفة (ثورة العلم الحديث)",
+    "author": "فيرنر هايزنبرغ",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "الفيزياء والفلسفة (ثورة العلم الحديث) فيرنر هايزنبرغ",
+    "tags": [
+      "ميكانيكا الكم",
+      "فلسفة العلم",
+      "فيزياء"
+    ],
+    "subCat": "تاريخ العلم وسير العلماء",
+    "microTags": [
+      "ميكانيكا الكم",
+      "فلسفة العلم",
+      "فيزياء"
+    ],
+    "tone": "deep",
+    "pages": 230,
+    "fame": 91,
+    "desc": "شهادة أحد مؤسسي ميكانيكا الكم حول تأثير الفيزياء الذرية في مفهوم الواقع.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 253
+  },
+  {
+    "id": "cur_sci_pale_blue_dot_ar",
+    "title": "نقطة زرقاء باهتة (رؤية لمستقبل الإنسان في الفضاء)",
+    "author": "كارل ساجان",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "نقطة زرقاء باهتة (رؤية لمستقبل الإنسان في الفضاء) كارل ساجان",
+    "tags": [
+      "كارل ساجان",
+      "فضاء",
+      "فلك"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "كارل ساجان",
+      "فضاء",
+      "فلك"
+    ],
+    "tone": "balanced",
+    "pages": 380,
+    "fame": 95,
+    "desc": "تأمل علمي وإنساني ملهم حول كوكبنا الأرض ومستقبل استكشاف المجموعة الشمسية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 418
+  },
+  {
+    "id": "cur_sci_nearly_everything_ar",
+    "title": "تاريخ موجز لكل شيء تقريباً",
+    "author": "بيل برايسون",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "تاريخ موجز لكل شيء تقريباً بيل برايسون",
+    "tags": [
+      "تاريخ العلم",
+      "تبسيط علوم",
+      "معرفة"
+    ],
+    "subCat": "تبسيط علوم وموسوعات",
+    "microTags": [
+      "تاريخ العلم",
+      "تبسيط علوم",
+      "معرفة"
+    ],
+    "tone": "light",
+    "pages": 560,
+    "fame": 96,
+    "desc": "جولة ممتعة ومشوقة عبر علوم الكيمياء والجيولوجيا والأحياء والكون بلغة شائقة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 616
+  },
+  {
+    "id": "cur_sci_gene_ar",
+    "title": "الجين: تاريخ حميم",
+    "author": "سيدهارتا موخيرجي",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "الجين: تاريخ حميم سيدهارتا موخيرجي",
+    "tags": [
+      "وراثة",
+      "جينا",
+      "بيولوجيا"
+    ],
+    "subCat": "علوم الحياة والتطور وتبسيط العلوم",
+    "microTags": [
+      "وراثة",
+      "جينا",
+      "بيولوجيا"
+    ],
+    "tone": "deep",
+    "pages": 620,
+    "fame": 94,
+    "desc": "سرد ملحمي لاكتشاف أسرار الوراثة والحمض النووي ومستقبل الهندسة الجينية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 682
+  },
+  {
+    "id": "cur_sci_selfish_gene_ar",
+    "title": "الجين الأناني (The Selfish Gene)",
+    "author": "ريتشارد دوكينز",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "الجين الأناني (The Selfish Gene) ريتشارد دوكينز",
+    "tags": [
+      "بيولوجيا",
+      "تطور",
+      "علوم الحياة"
+    ],
+    "subCat": "علوم الحياة والتطور وتبسيط العلوم",
+    "microTags": [
+      "بيولوجيا",
+      "تطور",
+      "علوم الحياة"
+    ],
+    "tone": "deep",
+    "pages": 410,
+    "fame": 92,
+    "desc": "عرض كلاسيكي لنظريات التطور والانتخاب الطبيعي من منظور الوراثة الجينية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 451
+  },
+  {
+    "id": "cur_sci_what_if_ar",
+    "title": "ماذا لو؟ إجابات علمية جادة لأسئلة افتراضية عبثية",
+    "author": "راندال مونرو",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "ماذا لو؟ إجابات علمية جادة لأسئلة افتراضية عبثية راندال مونرو",
+    "tags": [
+      "تبسيط علوم",
+      "فيزياء",
+      "متعة"
+    ],
+    "subCat": "علوم الحياة والتطور وتبسيط العلوم",
+    "microTags": [
+      "تبسيط علوم",
+      "فيزياء",
+      "متعة"
+    ],
+    "tone": "light",
+    "pages": 320,
+    "fame": 93,
+    "desc": "عالم فيزياء ومبرمج ناسا السابق يجيب بالمعادلات عن أغرب الأسئلة الطريفة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 352
+  },
+  {
+    "id": "cur_sci_kaku_impossible_ar",
+    "title": "فيزياء المستحيل",
+    "author": "ميتشيو كاكو",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "فيزياء المستحيل ميتشيو كاكو",
+    "tags": [
+      "ميتشيو كاكو",
+      "فيزياء",
+      "مستقبل"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "ميتشيو كاكو",
+      "فيزياء",
+      "مستقبل"
+    ],
+    "tone": "light",
+    "pages": 350,
+    "fame": 93,
+    "desc": "كيف تقرأ الفيزياء الحديثة تقنيات مثل الاختفاء والسفر عبر الزمن والانتقال الآني؟",
+    "toneLabel": "Balanced",
+    "avgMinutes": 385
+  },
+  {
+    "id": "cur_sci_einstein_inf_ar",
+    "title": "تطور الأفكار في الفيزياء",
+    "author": "ألبرت أينشتاين — ليوبولد إنفلد",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "تطور الأفكار في الفيزياء ألبرت أينشتاين — ليوبولد إنفلد",
+    "tags": [
+      "أينشتاين",
+      "فيزياء",
+      "نسبية"
+    ],
+    "subCat": "تاريخ العلم وسير العلماء",
+    "microTags": [
+      "أينشتاين",
+      "فيزياء",
+      "نسبية"
+    ],
+    "tone": "balanced",
+    "pages": 310,
+    "fame": 94,
+    "desc": "رحلة من ميكانيكا نيوتن إلى النسبية والكم كتبها أينشتاين لغير المتخصصين.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 341
+  },
+  {
+    "id": "cur_sci_tyson_astrophysics",
+    "title": "Astrophysics for People in a Hurry",
+    "author": "Neil deGrasse Tyson",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "Astrophysics for People in a Hurry Neil deGrasse Tyson",
+    "tags": [
+      "Astrophysics",
+      "Space",
+      "Cosmos"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "Astrophysics",
+      "Space",
+      "Cosmos"
+    ],
+    "tone": "light",
+    "pages": 224,
+    "fame": 96,
+    "desc": "Bite-sized, witty guide to the Big Bang, black holes, dark matter, and cosmos.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 246
+  },
+  {
+    "id": "cur_sci_bryson_nearly_everything",
+    "title": "A Short History of Nearly Everything",
+    "author": "Bill Bryson",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "A Short History of Nearly Everything Bill Bryson",
+    "tags": [
+      "Science History",
+      "Popular Science",
+      "Physics"
+    ],
+    "subCat": "تاريخ العلم وسير العلماء",
+    "microTags": [
+      "Science History",
+      "Popular Science",
+      "Physics"
+    ],
+    "tone": "light",
+    "pages": 544,
+    "fame": 97,
+    "desc": "How scientists uncovered the age of the Earth, the atom, and life itself.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 598
+  },
+  {
+    "id": "cur_sci_greene_elegant",
+    "title": "The Elegant Universe",
+    "author": "Brian Greene",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "The Elegant Universe Brian Greene",
+    "tags": [
+      "String Theory",
+      "Quantum",
+      "Relativity"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "String Theory",
+      "Quantum",
+      "Relativity"
+    ],
+    "tone": "deep",
+    "pages": 448,
+    "fame": 95,
+    "desc": "A lucid explanation of quantum mechanics, general relativity, and string theory.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 492
+  },
+  {
+    "id": "cur_sci_feynman_six_easy",
+    "title": "Six Easy Pieces: Essentials of Physics",
+    "author": "Richard P. Feynman",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "Six Easy Pieces: Essentials of Physics Richard P. Feynman",
+    "tags": [
+      "Feynman",
+      "Physics",
+      "Lectures"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "Feynman",
+      "Physics",
+      "Lectures"
+    ],
+    "tone": "balanced",
+    "pages": 146,
+    "fame": 96,
+    "desc": "Feynman's clearest foundational lectures on atoms, energy, quantum behavior, and gravity.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 160
+  },
+  {
+    "id": "cur_sci_feynman_joking",
+    "title": "Surely You're Joking, Mr. Feynman!",
+    "author": "Richard P. Feynman",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "Surely You're Joking, Mr. Feynman! Richard P. Feynman",
+    "tags": [
+      "Biography",
+      "Physics",
+      "Memoir"
+    ],
+    "subCat": "تاريخ العلم وسير العلماء",
+    "microTags": [
+      "Biography",
+      "Physics",
+      "Memoir"
+    ],
+    "tone": "light",
+    "pages": 350,
+    "fame": 97,
+    "desc": "Witty, curious adventures of Nobel physicist Richard Feynman.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 385
+  },
+  {
+    "id": "cur_sci_sagan_pale_blue",
+    "title": "Pale Blue Dot: A Vision of the Human Future in Space",
+    "author": "Carl Sagan",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "Pale Blue Dot: A Vision of the Human Future in Space Carl Sagan",
+    "tags": [
+      "Astronomy",
+      "Space",
+      "Carl Sagan"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "Astronomy",
+      "Space",
+      "Carl Sagan"
+    ],
+    "tone": "balanced",
+    "pages": 429,
+    "fame": 96,
+    "desc": "Carl Sagan's poetic reflection on Earth as seen from Voyager and space exploration.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 471
+  },
+  {
+    "id": "cur_sci_hawking_big_q",
+    "title": "Brief Answers to the Big Questions",
+    "author": "Stephen Hawking",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "Brief Answers to the Big Questions Stephen Hawking",
+    "tags": [
+      "Hawking",
+      "Cosmos",
+      "AI"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "Hawking",
+      "Cosmos",
+      "AI"
+    ],
+    "tone": "light",
+    "pages": 256,
+    "fame": 95,
+    "desc": "Hawking's final book tackling black holes, time travel, AI, and humanity's future.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 281
+  },
+  {
+    "id": "cur_sci_darwin_origin",
+    "title": "On the Origin of Species",
+    "author": "Charles Darwin",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "On the Origin of Species Charles Darwin",
+    "tags": [
+      "Biology",
+      "Evolution",
+      "Science Classic"
+    ],
+    "subCat": "علوم الحياة والتطور وتبسيط العلوم",
+    "microTags": [
+      "Biology",
+      "Evolution",
+      "Science Classic"
+    ],
+    "tone": "deep",
+    "pages": 502,
+    "fame": 94,
+    "desc": "The foundational text of evolutionary biology and natural selection.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 552
+  },
+  {
+    "id": "cur_sci_einstein_relativity",
+    "title": "Relativity: The Special and the General Theory",
+    "author": "Albert Einstein",
+    "lang": "en",
+    "cat": "science_cosmos",
+    "query": "Relativity: The Special and the General Theory Albert Einstein",
+    "tags": [
+      "Relativity",
+      "Einstein",
+      "Physics"
+    ],
+    "subCat": "الفيزياء والكون والفضاء",
+    "microTags": [
+      "Relativity",
+      "Einstein",
+      "Physics"
+    ],
+    "tone": "deep",
+    "pages": 168,
+    "fame": 95,
+    "desc": "Albert Einstein's own accessible explanation of special and general relativity.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 184
+  },
+  {
+    "id": "cur_sci_kaku_future_mind_ar",
+    "title": "مستقبل العقل (The Future of the Mind)",
+    "author": "ميتشيو كاكو",
+    "lang": "ar",
+    "cat": "science_cosmos",
+    "query": "مستقبل العقل (The Future of the Mind) ميتشيو كاكو",
+    "tags": [
+      "عقل",
+      "أعصاب",
+      "مستقبل التقنية"
+    ],
+    "subCat": "علوم الحياة والتطور وتبسيط العلوم",
+    "microTags": [
+      "عقل",
+      "أعصاب",
+      "مستقبل التقنية"
+    ],
+    "tone": "balanced",
+    "pages": 410,
+    "fame": 92,
+    "desc": "استكشاف علمي لأسرار الوعي والذاكرة وتخاطر الدماغ والذكاء الاصطناعي.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 451
+  },
+  {
+    "id": "cur_phil_plato_republic_ar",
+    "title": "الجمهورية — أفلاطون",
+    "author": "أفلاطون",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "الجمهورية — أفلاطون أفلاطون",
+    "tags": [
+      "أفلاطون",
+      "فلسفة يونانية",
+      "العدالة"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "أفلاطون",
+      "فلسفة يونانية",
+      "العدالة"
+    ],
+    "tone": "deep",
+    "pages": 410,
+    "fame": 97,
+    "desc": "الحوار الفلسفي الأبرز في التاريخ حول العدالة والدولة الفاضلة والمثل العليا.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 451
+  },
+  {
+    "id": "cur_phil_plato_republic_en",
+    "title": "The Republic",
+    "author": "Plato",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "The Republic Plato",
+    "tags": [
+      "Plato",
+      "Philosophy",
+      "Ethics"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "Plato",
+      "Philosophy",
+      "Ethics"
+    ],
+    "tone": "deep",
+    "pages": 416,
+    "fame": 97,
+    "desc": "Plato's foundational Socratic dialogue on justice, truth, and the ideal city.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 457
+  },
+  {
+    "id": "cur_phil_aristotle_ethics_ar",
+    "title": "الأخلاق إلى نيقوماخوس",
+    "author": "أرسطو طاليس",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "الأخلاق إلى نيقوماخوس أرسطو طاليس",
+    "tags": [
+      "أرسطو",
+      "أخلاق",
+      "سعادة"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "أرسطو",
+      "أخلاق",
+      "سعادة"
+    ],
+    "tone": "deep",
+    "pages": 380,
+    "fame": 94,
+    "desc": "دراسة أرسطو الكلاسيكية في الفضيلة والحكمة العملية وطريق السعادة الإنسانية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 418
+  },
+  {
+    "id": "cur_phil_ghazali_tahafut",
+    "title": "تهافت الفلاسفة",
+    "author": "أبو حامد الغزالي",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "تهافت الفلاسفة أبو حامد الغزالي",
+    "tags": [
+      "الغزالي",
+      "فلسفة إسلامية",
+      "منطق"
+    ],
+    "subCat": "الفلسفة الإسلامية والفكر العربي",
+    "microTags": [
+      "الغزالي",
+      "فلسفة إسلامية",
+      "منطق"
+    ],
+    "tone": "deep",
+    "pages": 320,
+    "fame": 95,
+    "desc": "النقد الفلسفي والمنطقي الشهير الذي أحدث تحولاً تاريخياً في الفكر والفلسفة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 352
+  },
+  {
+    "id": "cur_phil_ibn_rushd_fasl",
+    "title": "فصل المقال وتهافت التهافت (مختارات)",
+    "author": "ابن رشد (أفيروس)",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "فصل المقال وتهافت التهافت (مختارات) ابن رشد (أفيروس)",
+    "tags": [
+      "ابن رشد",
+      "عقل",
+      "فكر أندلسي"
+    ],
+    "subCat": "الفلسفة الإسلامية والفكر العربي",
+    "microTags": [
+      "ابن رشد",
+      "عقل",
+      "فكر أندلسي"
+    ],
+    "tone": "deep",
+    "pages": 240,
+    "fame": 96,
+    "desc": "رسالة ابن رشد الخالدة في التوفيق بين البرهان العقلي والنص الديني.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 264
+  },
+  {
+    "id": "cur_phil_seneca_letters_ar",
+    "title": "رسائل من رواقي (Letters from a Stoic)",
+    "author": "لوسيوس سينيكا",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "رسائل من رواقي (Letters from a Stoic) لوسيوس سينيكا",
+    "tags": [
+      "الرواقية",
+      "حكمة",
+      "سينيكا"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "الرواقية",
+      "حكمة",
+      "سينيكا"
+    ],
+    "tone": "balanced",
+    "pages": 290,
+    "fame": 96,
+    "desc": "رسائل خالدة في مواجهة الخوف وإدارة الوقت وحرية النفس والاتزان الداخلي.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 319
+  },
+  {
+    "id": "cur_phil_seneca_letters_en",
+    "title": "Letters from a Stoic",
+    "author": "Seneca",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "Letters from a Stoic Seneca",
+    "tags": [
+      "Stoicism",
+      "Seneca",
+      "Wisdom"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "Stoicism",
+      "Seneca",
+      "Wisdom"
+    ],
+    "tone": "balanced",
+    "pages": 256,
+    "fame": 96,
+    "desc": "Timeless Roman stoic wisdom on resilience, simplicity, friendship, and mortality.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 281
+  },
+  {
+    "id": "cur_phil_debotton_consolations_ar",
+    "title": "عزاءات الفلسفة (The Consolations of Philosophy)",
+    "author": "آلان دو بوتون",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "عزاءات الفلسفة (The Consolations of Philosophy) آلان دو بوتون",
+    "tags": [
+      "فلسفة",
+      "تطبيق عملي",
+      "حكمة"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "فلسفة",
+      "تطبيق عملي",
+      "حكمة"
+    ],
+    "tone": "light",
+    "pages": 280,
+    "fame": 94,
+    "desc": "كيف يساعدنا سقراط وإبيقور وسينيكا ونيتشه على تجاوز أزمات الحياة اليومية؟",
+    "toneLabel": "Balanced",
+    "avgMinutes": 308
+  },
+  {
+    "id": "cur_phil_nietzsche_zarathustra_ar",
+    "title": "هكذا تكلم زرادشت",
+    "author": "فريدريك نيتشه",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "هكذا تكلم زرادشت فريدريك نيتشه",
+    "tags": [
+      "نيتشه",
+      "فلسفة",
+      "تأمل"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "نيتشه",
+      "فلسفة",
+      "تأمل"
+    ],
+    "tone": "deep",
+    "pages": 350,
+    "fame": 94,
+    "desc": "العمل الفلسفي والأدبي الأشهر لنيتشه حول القيم والإرادة وتجاوز الذات.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 385
+  },
+  {
+    "id": "cur_phil_nietzsche_zarathustra_en",
+    "title": "Thus Spoke Zarathustra",
+    "author": "Friedrich Nietzsche",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "Thus Spoke Zarathustra Friedrich Nietzsche",
+    "tags": [
+      "Nietzsche",
+      "Philosophy",
+      "Classic"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "Nietzsche",
+      "Philosophy",
+      "Classic"
+    ],
+    "tone": "deep",
+    "pages": 352,
+    "fame": 94,
+    "desc": "Nietzsche's philosophical novel on values, creativity, and self-overcoming.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 387
+  },
+  {
+    "id": "cur_phil_durant_story_ar",
+    "title": "قصة الفلسفة",
+    "author": "ويل ديورانت",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "قصة الفلسفة ويل ديورانت",
+    "tags": [
+      "تاريخ الفلسفة",
+      "فكر",
+      "ثقافة عامة"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "تاريخ الفلسفة",
+      "فكر",
+      "ثقافة عامة"
+    ],
+    "tone": "balanced",
+    "pages": 640,
+    "fame": 96,
+    "desc": "أمتع مدخل شامل إلى حياة وأفكار فلاسفة العالم من سقراط حتى العصر الحديث.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 704
+  },
+  {
+    "id": "cur_phil_durant_story_en",
+    "title": "The Story of Philosophy",
+    "author": "Will Durant",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "The Story of Philosophy Will Durant",
+    "tags": [
+      "Philosophy History",
+      "Will Durant",
+      "Ideas"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "Philosophy History",
+      "Will Durant",
+      "Ideas"
+    ],
+    "tone": "balanced",
+    "pages": 704,
+    "fame": 95,
+    "desc": "Accessible narrative portrait of the greatest Western thinkers and their ideas.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 774
+  },
+  {
+    "id": "cur_phil_descartes_method_ar",
+    "title": "مقال في المنهج (Discourse on the Method)",
+    "author": "رينيه ديكارت",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "مقال في المنهج (Discourse on the Method) رينيه ديكارت",
+    "tags": [
+      "منطق",
+      "ديكارت",
+      "منهج علمي"
+    ],
+    "subCat": "المنطق ونظرية المعرفة والاجتماع",
+    "microTags": [
+      "منطق",
+      "ديكارت",
+      "منهج علمي"
+    ],
+    "tone": "deep",
+    "pages": 160,
+    "fame": 93,
+    "desc": "النص المؤسس للفلسفة الحديثة والشك المنهجي وقواعد التفكير الواضح.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 176
+  },
+  {
+    "id": "cur_phil_rousseau_contract_ar",
+    "title": "في العقد الاجتماعي (أو مبادئ الحقوق السياسية)",
+    "author": "جان جاك روسو",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "في العقد الاجتماعي (أو مبادئ الحقوق السياسية) جان جاك روسو",
+    "tags": [
+      "فكر سياسي",
+      "اجتماع",
+      "روسو"
+    ],
+    "subCat": "المنطق ونظرية المعرفة والاجتماع",
+    "microTags": [
+      "فكر سياسي",
+      "اجتماع",
+      "روسو"
+    ],
+    "tone": "deep",
+    "pages": 210,
+    "fame": 92,
+    "desc": "من أهم كتب الفلسفة السياسية الحديثة حول الإرادة العامة وحقوق المواطنة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 231
+  },
+  {
+    "id": "cur_phil_kant_critique_ar",
+    "title": "نقد العقل العملي ومدخل إلى الميتافيزيقا",
+    "author": "إيمانويل كانط",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "نقد العقل العملي ومدخل إلى الميتافيزيقا إيمانويل كانط",
+    "tags": [
+      "كانط",
+      "أخلاق",
+      "فلسفة"
+    ],
+    "subCat": "المنطق ونظرية المعرفة والاجتماع",
+    "microTags": [
+      "كانط",
+      "أخلاق",
+      "فلسفة"
+    ],
+    "tone": "deep",
+    "pages": 280,
+    "fame": 91,
+    "desc": "بحث في الأساس العقلي للواجب الأخلاقي والحرية الإرادية عند الإنسان.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 308
+  },
+  {
+    "id": "cur_phil_zaki_naguib_positivism",
+    "title": "نحو فلسفة علمية",
+    "author": "د. زكي نجيب محمود",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "نحو فلسفة علمية د. زكي نجيب محمود",
+    "tags": [
+      "فكر عربي",
+      "منطق",
+      "زكي نجيب محمود"
+    ],
+    "subCat": "الفلسفة الإسلامية والفكر العربي",
+    "microTags": [
+      "فكر عربي",
+      "منطق",
+      "زكي نجيب محمود"
+    ],
+    "tone": "balanced",
+    "pages": 340,
+    "fame": 91,
+    "desc": "مشروع فيلسوف الفكر العربي المعاصر لبناء لغة علمية واضحة ودقيقة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 374
+  },
+  {
+    "id": "cur_phil_ibn_tufayl_hayy",
+    "title": "حي بن يقظان (في أسرار الحكمة المشرقية)",
+    "author": "ابن طفيل الأندلسي",
+    "lang": "ar",
+    "cat": "philosophy_wisdom",
+    "query": "حي بن يقظان (في أسرار الحكمة المشرقية) ابن طفيل الأندلسي",
+    "tags": [
+      "فلسفة أندلسية",
+      "أدب فلسفي",
+      "تراث"
+    ],
+    "subCat": "الفلسفة الإسلامية والفكر العربي",
+    "microTags": [
+      "فلسفة أندلسية",
+      "أدب فلسفي",
+      "تراث"
+    ],
+    "tone": "balanced",
+    "pages": 180,
+    "fame": 96,
+    "desc": "الرواية الفلسفية العربية الخالدة عن الإنسان الذي يدرك الحقيقة بعقله وتأمله.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 198
+  },
+  {
+    "id": "cur_phil_camus_sisyphus",
+    "title": "The Myth of Sisyphus",
+    "author": "Albert Camus",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "The Myth of Sisyphus Albert Camus",
+    "tags": [
+      "Existentialism",
+      "Camus",
+      "Philosophy"
+    ],
+    "subCat": "المنطق ونظرية المعرفة والاجتماع",
+    "microTags": [
+      "Existentialism",
+      "Camus",
+      "Philosophy"
+    ],
+    "tone": "deep",
+    "pages": 212,
+    "fame": 95,
+    "desc": "Camus's classic philosophical essay on absurdity, meaning, and resilience.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 233
+  },
+  {
+    "id": "cur_phil_epictetus_discourses",
+    "title": "Discourses and Selected Writings",
+    "author": "Epictetus",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "Discourses and Selected Writings Epictetus",
+    "tags": [
+      "Stoicism",
+      "Epictetus",
+      "Wisdom"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "Stoicism",
+      "Epictetus",
+      "Wisdom"
+    ],
+    "tone": "balanced",
+    "pages": 304,
+    "fame": 94,
+    "desc": "Practical Greek Stoic guide distinguishing what is within our control from what is not.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 334
+  },
+  {
+    "id": "cur_phil_aurelius_en",
+    "title": "Meditations (Gregory Hays Translation)",
+    "author": "Marcus Aurelius",
+    "lang": "en",
+    "cat": "philosophy_wisdom",
+    "query": "Meditations (Gregory Hays Translation) Marcus Aurelius",
+    "tags": [
+      "Stoicism",
+      "Marcus Aurelius",
+      "Classic"
+    ],
+    "subCat": "الفلسفة الكلاسيكية والرواقية",
+    "microTags": [
+      "Stoicism",
+      "Marcus Aurelius",
+      "Classic"
+    ],
+    "tone": "balanced",
+    "pages": 254,
+    "fame": 98,
+    "desc": "Private journals of the Roman Emperor on duty, calm, and rational self-mastery.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 279
+  },
+  {
+    "id": "cur_poet_mutanabbi_diwan",
+    "title": "ديوان المتنبي (بشرح العكبري أو البرقوقي)",
+    "author": "أبو الطيب المتنبي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "ديوان المتنبي (بشرح العكبري أو البرقوقي) أبو الطيب المتنبي",
+    "tags": [
+      "المتنبي",
+      "شعر عربي",
+      "تراث"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "المتنبي",
+      "شعر عربي",
+      "تراث"
+    ],
+    "tone": "deep",
+    "pages": 620,
+    "fame": 99,
+    "desc": "قمة الشعر العربي في الحكمة والفخر والوصف مع شروح الألفاظ والمعاني.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 682
+  },
+  {
+    "id": "cur_poet_muallaqat_zawzani",
+    "title": "شرح المعلقات السبع (أو العشر)",
+    "author": "الحسين بن أحمد الزوزني",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "شرح المعلقات السبع (أو العشر) الحسين بن أحمد الزوزني",
+    "tags": [
+      "المعلقات",
+      "شعر جاهلي",
+      "تراث"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "المعلقات",
+      "شعر جاهلي",
+      "تراث"
+    ],
+    "tone": "deep",
+    "pages": 360,
+    "fame": 97,
+    "desc": "عيون الشعر الجاهلي بشرح الزوزني الدقيق للغة والصورة الشعرية.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 396
+  },
+  {
+    "id": "cur_poet_antara_diwan",
+    "title": "ديوان عنترة بن شداد",
+    "author": "عنترة بن شداد",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "ديوان عنترة بن شداد عنترة بن شداد",
+    "tags": [
+      "شعر جاهلي",
+      "فروسية",
+      "غزل عفيف"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "شعر جاهلي",
+      "فروسية",
+      "غزل عفيف"
+    ],
+    "tone": "balanced",
+    "pages": 240,
+    "fame": 93,
+    "desc": "قصائد الفروسية والأنفة والحب الخالدة من أرقى ديوان الشعر العربي.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 264
+  },
+  {
+    "id": "cur_poet_imru_qais",
+    "title": "ديوان امرئ القيس",
+    "author": "امرؤ القيس الكندي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "ديوان امرئ القيس امرؤ القيس الكندي",
+    "tags": [
+      "شعر عربي",
+      "جاهلي",
+      "بلاغة"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "شعر عربي",
+      "جاهلي",
+      "بلاغة"
+    ],
+    "tone": "deep",
+    "pages": 260,
+    "fame": 94,
+    "desc": "ديوان الملك الضليل رائد التصوير الشعري العربي الأول.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 286
+  },
+  {
+    "id": "cur_poet_darwish_complete",
+    "title": "الأعمال الشعرية الكاملة — محمود درويش",
+    "author": "محمود درويش",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الأعمال الشعرية الكاملة — محمود درويش محمود درويش",
+    "tags": [
+      "محمود درويش",
+      "شعر حديث",
+      "أدب"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "محمود درويش",
+      "شعر حديث",
+      "أدب"
+    ],
+    "tone": "balanced",
+    "pages": 740,
+    "fame": 97,
+    "desc": "أبرز دواوين الشاعر العربي الكبير في الهوية والوطن والحنين والإنسان.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 814
+  },
+  {
+    "id": "cur_poet_darwish_jidariya",
+    "title": "جدارية محمود درويش",
+    "author": "محمود درويش",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "جدارية محمود درويش محمود درويش",
+    "tags": [
+      "جدارية",
+      "شعر معاصر",
+      "روائع"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "جدارية",
+      "شعر معاصر",
+      "روائع"
+    ],
+    "tone": "deep",
+    "pages": 120,
+    "fame": 94,
+    "desc": "القصيدة الملحمية الطويلة التي كتبها درويش على تخوم الحياة والذاكرة واللغة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 132
+  },
+  {
+    "id": "cur_poet_qabbani_diwan",
+    "title": "الأعمال الشعرية الكاملة — نزار قباني",
+    "author": "نزار قباني",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الأعمال الشعرية الكاملة — نزار قباني نزار قباني",
+    "tags": [
+      "نزار قباني",
+      "شعر",
+      "أدب عربي"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "نزار قباني",
+      "شعر",
+      "أدب عربي"
+    ],
+    "tone": "light",
+    "pages": 680,
+    "fame": 95,
+    "desc": "نصوص شعرية سلسة ومؤثرة جددت لغة القصيدة العربية المعاصرة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 748
+  },
+  {
+    "id": "cur_poet_shawqi_diwan",
+    "title": "الشوقيات — ديوان أحمد شوقي",
+    "author": "أحمد شوقي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الشوقيات — ديوان أحمد شوقي أحمد شوقي",
+    "tags": [
+      "أمير الشعراء",
+      "تاريخ",
+      "قصائد"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "أمير الشعراء",
+      "تاريخ",
+      "قصائد"
+    ],
+    "tone": "balanced",
+    "pages": 760,
+    "fame": 96,
+    "desc": "ديوان أمير الشعراء الذي يجمع روائع الوطنيات والتاريخ والأناشيد.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 836
+  },
+  {
+    "id": "cur_poet_shabi_diwan",
+    "title": "أغاني الحياة — ديوان أبي القاسم الشابي",
+    "author": "أبو القاسم الشابي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "أغاني الحياة — ديوان أبي القاسم الشابي أبو القاسم الشابي",
+    "tags": [
+      "الشابي",
+      "رومانسية",
+      "شعر"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "الشابي",
+      "رومانسية",
+      "شعر"
+    ],
+    "tone": "light",
+    "pages": 280,
+    "fame": 95,
+    "desc": "ديوان إرادة الحياة والأمل والحرية لأحد أصفى شعراء العربية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 308
+  },
+  {
+    "id": "cur_poet_abi_madi_khamail",
+    "title": "الجداول والخمائل — ديوان إيليا أبو ماضي",
+    "author": "إيليا أبو ماضي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الجداول والخمائل — ديوان إيليا أبو ماضي إيليا أبو ماضي",
+    "tags": [
+      "شعر مهجري",
+      "فلسفة الحياة",
+      "جمال"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "شعر مهجري",
+      "فلسفة الحياة",
+      "جمال"
+    ],
+    "tone": "light",
+    "pages": 260,
+    "fame": 93,
+    "desc": "تأملات شعرية متفائلة في الجمال والطبيعة والتسامح والأمل.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 286
+  },
+  {
+    "id": "cur_poet_kalila_wa_dimna",
+    "title": "كليلة ودمنة",
+    "author": "عبد الله بن المقفع",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "كليلة ودمنة عبد الله بن المقفع",
+    "tags": [
+      "نثر عربي",
+      "حكمة",
+      "ابن المقفع"
+    ],
+    "subCat": "البلاغة والنقد والبيان العربي",
+    "microTags": [
+      "نثر عربي",
+      "حكمة",
+      "ابن المقفع"
+    ],
+    "tone": "balanced",
+    "pages": 340,
+    "fame": 98,
+    "desc": "أشهر كتاب في الحكايات الرمزية والأمثال السياسية والأخلاقية بالنثر العربي.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 374
+  },
+  {
+    "id": "cur_poet_adab_saghir_kabir",
+    "title": "الأدب الصغير والأدب الكبير",
+    "author": "عبد الله بن المقفع",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الأدب الصغير والأدب الكبير عبد الله بن المقفع",
+    "tags": [
+      "حكمة",
+      "أدب",
+      "نثر"
+    ],
+    "subCat": "البلاغة والنقد والبيان العربي",
+    "microTags": [
+      "حكمة",
+      "أدب",
+      "نثر"
+    ],
+    "tone": "light",
+    "pages": 150,
+    "fame": 94,
+    "desc": "خلاصة الآداب السلطانية والاجتماعية وأخلاق الصداقة والحوار في النثر العربي.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 165
+  },
+  {
+    "id": "cur_poet_aghani_isfahani",
+    "title": "الأغاني (مختارات أبي الفرج الأصفهاني)",
+    "author": "أبو الفرج الأصفهاني",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الأغاني (مختارات أبي الفرج الأصفهاني) أبو الفرج الأصفهاني",
+    "tags": [
+      "تراث أدبي",
+      "شعر وموسيقى",
+      "موسوعة"
+    ],
+    "subCat": "البلاغة والنقد والبيان العربي",
+    "microTags": [
+      "تراث أدبي",
+      "شعر وموسيقى",
+      "موسوعة"
+    ],
+    "tone": "deep",
+    "pages": 650,
+    "fame": 93,
+    "desc": "الموسوعة الكبرى لأخبار الشعراء والمغنين وطرائف الأدب العربي القديم.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 715
+  },
+  {
+    "id": "cur_poet_amali_qali",
+    "title": "الأمالي في الأدب واللغة",
+    "author": "أبو علي القالي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "الأمالي في الأدب واللغة أبو علي القالي",
+    "tags": [
+      "نقد",
+      "شعر",
+      "لغة"
+    ],
+    "subCat": "البلاغة والنقد والبيان العربي",
+    "microTags": [
+      "نقد",
+      "شعر",
+      "لغة"
+    ],
+    "tone": "deep",
+    "pages": 520,
+    "fame": 91,
+    "desc": "أحد الأركان الأربعة لعلم الأدب العربي بما يضمه من شعر ونوادر وحكم.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 572
+  },
+  {
+    "id": "cur_poet_khayyam_rubaiyat",
+    "title": "رباعيات عمر الخيام (ترجمة أحمد رامي)",
+    "author": "عمر الخيام — أحمد رامي",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "رباعيات عمر الخيام (ترجمة أحمد رامي) عمر الخيام — أحمد رامي",
+    "tags": [
+      "رباعيات",
+      "تأمل",
+      "ترجمة شعرية"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "رباعيات",
+      "تأمل",
+      "ترجمة شعرية"
+    ],
+    "tone": "light",
+    "pages": 140,
+    "fame": 95,
+    "desc": "الرباعيات الفلسفية والوجدانية الخالدة في أبدع صياغة شعرية عربية.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 154
+  },
+  {
+    "id": "cur_poet_gibran_prophet_ar",
+    "title": "النبي — The Prophet",
+    "author": "جبران خليل جبران",
+    "lang": "ar",
+    "cat": "poetry_arts",
+    "query": "النبي — The Prophet جبران خليل جبران",
+    "tags": [
+      "جبران",
+      "حكمة",
+      "أدب"
+    ],
+    "subCat": "دواوين الشعر العربي الكلاسيكي والحديث",
+    "microTags": [
+      "جبران",
+      "حكمة",
+      "أدب"
+    ],
+    "tone": "light",
+    "pages": 136,
+    "fame": 97,
+    "desc": "المقطوعات النثرية الشعرية الأشهر عالمياً في الحب والعمل والحرية والروح.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 149
+  },
+  {
+    "id": "cur_poet_gibran_prophet_en",
+    "title": "The Prophet",
+    "author": "Kahlil Gibran",
+    "lang": "en",
+    "cat": "poetry_arts",
+    "query": "The Prophet Kahlil Gibran",
+    "tags": [
+      "Poetry",
+      "Wisdom",
+      "Classic"
+    ],
+    "subCat": "الشعر والفن العالمي",
+    "microTags": [
+      "Poetry",
+      "Wisdom",
+      "Classic"
+    ],
+    "tone": "light",
+    "pages": 128,
+    "fame": 97,
+    "desc": "Kahlil Gibran's poetic essays on love, sorrow, work, and the human spirit.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 140
+  },
+  {
+    "id": "cur_poet_whitman_leaves",
+    "title": "Leaves of Grass",
+    "author": "Walt Whitman",
+    "lang": "en",
+    "cat": "poetry_arts",
+    "query": "Leaves of Grass Walt Whitman",
+    "tags": [
+      "American Poetry",
+      "Classic",
+      "Verse"
+    ],
+    "subCat": "الشعر والفن العالمي",
+    "microTags": [
+      "American Poetry",
+      "Classic",
+      "Verse"
+    ],
+    "tone": "deep",
+    "pages": 462,
+    "fame": 94,
+    "desc": "Walt Whitman's celebrated collection of free-verse poetry on nature and life.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 508
+  },
+  {
+    "id": "cur_poet_kleon_steal_artist",
+    "title": "Steal Like an Artist: 10 Things Nobody Told You About Being Creative",
+    "author": "Austin Kleon",
+    "lang": "en",
+    "cat": "poetry_arts",
+    "query": "Steal Like an Artist: 10 Things Nobody Told You About Being Creative Austin Kleon",
+    "tags": [
+      "Creativity",
+      "Art",
+      "Design"
+    ],
+    "subCat": "الشعر والفن العالمي",
+    "microTags": [
+      "Creativity",
+      "Art",
+      "Design"
+    ],
+    "tone": "light",
+    "pages": 160,
+    "fame": 93,
+    "desc": "A sharp, visual manifesto on creative influence, craft, and daily artistic habits.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 176
+  },
+  {
+    "id": "cur_poet_berger_ways_seeing",
+    "title": "Ways of Seeing",
+    "author": "John Berger",
+    "lang": "en",
+    "cat": "poetry_arts",
+    "query": "Ways of Seeing John Berger",
+    "tags": [
+      "Art Criticism",
+      "Visual Culture",
+      "Design"
+    ],
+    "subCat": "الشعر والفن العالمي",
+    "microTags": [
+      "Art Criticism",
+      "Visual Culture",
+      "Design"
+    ],
+    "tone": "balanced",
+    "pages": 176,
+    "fame": 93,
+    "desc": "John Berger's influential classic on how images, art, and perspective shape meaning.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 193
+  },
+  {
+    "id": "cur_isl_tajrid_sarih",
+    "title": "مختصر صحيح البخاري (التجريد الصريح لأحاديث الجامع الصحيح)",
+    "author": "الإمام الزبيدي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "مختصر صحيح البخاري التجريد الصريح الزبيدي",
+    "tags": [
+      "صحيح البخاري",
+      "حديث شريف",
+      "تراث"
+    ],
+    "subCat": "التفسير وعلوم القرآن والحديث",
+    "microTags": [
+      "صحيح البخاري",
+      "حديث شريف",
+      "تراث"
+    ],
+    "tone": "balanced",
+    "pages": 560,
+    "fame": 97,
+    "desc": "تجريد ميسر لأحاديث الجامع الصحيح دون الأسانيد وتكرار المتون لتيسير القراءة والمراجعة.",
+    "toneLabel": "Balanced",
+    "avgMinutes": 616
+  },
+  {
+    "id": "cur_isl_munqidh_min_dalal",
+    "title": "المنقذ من الضلال والموصل إلى ذي العزة والجلال",
+    "author": "أبو حامد الغزالي",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "query": "المنقذ من الضلال أبو حامد الغزالي",
+    "tags": [
+      "الغزالي",
+      "سيرة فكرية",
+      "تراث إسلامي"
+    ],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": [
+      "الغزالي",
+      "سيرة فكرية",
+      "تراث إسلامي"
+    ],
+    "tone": "deep",
+    "pages": 160,
+    "fame": 95,
+    "desc": "السيرة الفكرية والروحية الخالدة للإمام الغزالي في بحثه عن اليقين والمعرفة.",
+    "toneLabel": "Deep & Classic",
+    "avgMinutes": 176
   }
 ];
 
@@ -5533,6 +9308,38 @@
   "tech_ai": [
     "البرمجة والذكاء - الذكاء الاصطناعي",
     "البرمجة والذكاء - هندسة برمجيات"
+  ],
+  "comics_manga": [
+    "كوميكس عربي - مارفل ودي سي",
+    "مجلات كلاسيكية - ميكي وتان تان",
+    "مانجا يابانية مترجمة",
+    "روايات مصورة عالمية - Graphic Novels"
+  ],
+  "islamic_heritage": [
+    "السيرة النبوية والتاريخ الإسلامي",
+    "التفسير وعلوم القرآن والحديث",
+    "التزكية والأخلاق والفكر الإسلامي",
+    "كتب إسلامية بالإنجليزية"
+  ],
+  "scifi_fantasy": [
+    "ملاحم الخيال العلمي - Sci-Fi",
+    "الفانتازيا والعوالم الملحمية",
+    "ديستوبيا ومستقبل الإنسان"
+  ],
+  "science_cosmos": [
+    "الفيزياء والكون والفضاء",
+    "علوم الحياة والتطور وتبسيط العلوم",
+    "تاريخ العلم وسير العلماء"
+  ],
+  "philosophy_wisdom": [
+    "الفلسفة الإسلامية والفكر العربي",
+    "الفلسفة الكلاسيكية والرواقية",
+    "المنطق ونظرية المعرفة والاجتماع"
+  ],
+  "poetry_arts": [
+    "دواوين الشعر العربي الكلاسيكي والحديث",
+    "البلاغة والنقد والبيان العربي",
+    "الشعر والفن العالمي"
   ]
 };
 
@@ -5692,6 +9499,114 @@
         "فلسفة"
       ],
       "reason": "تبسيط علوم الفيزياء وفلسفة المعرفة"
+    }
+  ],
+  "comics_manga": [
+    {
+      "targetCat": "scifi_fantasy",
+      "targetTags": [
+        "خيال علمي",
+        "فانتازيا"
+      ],
+      "reason": "ملاحم الخيال العلمي والفانتازيا المصورة والروائية"
+    },
+    {
+      "targetCat": "mystery_classics",
+      "targetTags": [
+        "تشويق",
+        "غموض"
+      ],
+      "reason": "قصص التحقيق والغموض الدرامي"
+    }
+  ],
+  "islamic_heritage": [
+    {
+      "targetCat": "history_thought",
+      "targetTags": [
+        "تاريخ",
+        "سير"
+      ],
+      "reason": "تاريخ الحضارات والتراجم والسير الفكرية"
+    },
+    {
+      "targetCat": "philosophy_wisdom",
+      "targetTags": [
+        "حكمة",
+        "أخلاق"
+      ],
+      "reason": "الفلسفة الإسلامية والمنطق والأخلاق"
+    }
+  ],
+  "scifi_fantasy": [
+    {
+      "targetCat": "science_cosmos",
+      "targetTags": [
+        "فيزياء",
+        "فضاء"
+      ],
+      "reason": "علوم الفضاء والفيزياء وراء الخيال العلمي"
+    },
+    {
+      "targetCat": "mystery_classics",
+      "targetTags": [
+        "تشويق",
+        "ديستوبيا"
+      ],
+      "reason": "أدب الديستوبيا والتشويق الفلسفي"
+    }
+  ],
+  "science_cosmos": [
+    {
+      "targetCat": "scifi_fantasy",
+      "targetTags": [
+        "فضاء",
+        "مستقبل"
+      ],
+      "reason": "عوالم الخيال العلمي المبني على الفيزياء"
+    },
+    {
+      "targetCat": "medicine_neuro",
+      "targetTags": [
+        "علم الأعصاب",
+        "أحياء"
+      ],
+      "reason": "علوم الدماغ والأحياء والطب"
+    }
+  ],
+  "philosophy_wisdom": [
+    {
+      "targetCat": "psychology_habits",
+      "targetTags": [
+        "وعي",
+        "تطوير الذات"
+      ],
+      "reason": "تطبيقات الحكمة والرواقية في السلوك اليومي"
+    },
+    {
+      "targetCat": "islamic_heritage",
+      "targetTags": [
+        "فكر إسلامي",
+        "أخلاق"
+      ],
+      "reason": "الفكر الإسلامي ومناهج التزكية والاجتماع"
+    }
+  ],
+  "poetry_arts": [
+    {
+      "targetCat": "arabic_novels",
+      "targetTags": [
+        "أدب عربي",
+        "سرد"
+      ],
+      "reason": "روائع الرواية والنثر العربي الحديث"
+    },
+    {
+      "targetCat": "languages_skills",
+      "targetTags": [
+        "بلاغة",
+        "نحو"
+      ],
+      "reason": "علوم البلاغة وفقه اللغة العربية"
     }
   ]
 };

@@ -19,6 +19,11 @@
     scroll: '<svg class="ic" viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/></svg>',
     code: '<svg class="ic" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
     comics: '<svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>',
+    moonBook: '<svg class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    rocket: '<svg class="ic" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+    atom: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg>',
+    columns: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><polygon points="12 2 20 7 4 7"/></svg>',
+    quill: '<svg class="ic" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
     heart: '<svg class="ic sm" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
     heartFill: '<svg class="ic sm filled" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
     bookOpen: '<svg class="ic sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
@@ -236,6 +241,11 @@
         languages_skills: [['#1e4234', '#0c1e17'], ['#23395b', '#0d1829']],
         tech_ai: [['#17324d', '#091626'], ['#1b434b', '#0b2025']],
         comics_manga: [['#4f1d34', '#1e0b16'], ['#1f3359', '#0c162b']],
+        islamic_heritage: [['#0e4a38', '#051f18'], ['#3a3216', '#171408']],
+        scifi_fantasy: [['#1d2452', '#0a0d24'], ['#341c4a', '#14091f']],
+        science_cosmos: [['#0f3554', '#061526'], ['#163b4d', '#081822']],
+        philosophy_wisdom: [['#3c2b21', '#1a120d'], ['#2c3047', '#11131e']],
+        poetry_arts: [['#4d1f36', '#210b17'], ['#38284a', '#160f21']],
       };
       const choices = catPalettes[cat] || [['#0e4f44', '#082124'], ['#4a251d', '#1e0e0b'], ['#192a4c', '#0c1428']];
       let h = 0;
@@ -1981,7 +1991,7 @@
         if (cat.enSubject) tasks.push(S.subjectOpenLibrary(cat.enSubject).catch(() => []));
         if (cat.enQuery) {
           tasks.push(S.searchOpenLibrary(cat.enQuery).catch(() => []));
-          if (catId === 'medicine_neuro' || catId === 'tech_ai') {
+          if (catId === 'medicine_neuro' || catId === 'tech_ai' || catId === 'science_cosmos') {
             tasks.push(S.searchArxiv(cat.enQuery).catch(() => []));
           }
         }
@@ -2013,11 +2023,27 @@
   }
 
   function renderHomePills() {
-    $('homeCatPills').innerHTML = CATS.CATEGORIES.map(c =>
-      '<button class="chip ' + (state.homeCat === c.id ? 'on' : '') + '" data-hcat="' + c.id + '">'
-      + catIcon(c.iconKey) + '<span>' + esc(c.name) + '</span></button>'
-    ).join('');
-    $('homeCatPills').querySelectorAll('button').forEach(btn => {
+    const totalContentCats = CATS.CATEGORIES.filter(c => c.id !== 'all').length;
+    const pillsHtml = CATS.CATEGORIES.map((c, idx) => {
+      const btn = '<button class="chip ' + (state.homeCat === c.id ? 'on' : '') + '" data-hcat="' + c.id + '">'
+        + catIcon(c.iconKey) + '<span>' + esc(c.name) + '</span></button>';
+      if (idx === 0) {
+        return btn
+          + '<button type="button" id="btnHomeJumpDiscover" class="chip cat-jump-chip">'
+          + SVG.compass + '<span>كل التصنيفات (' + totalContentCats + ') ←</span></button>';
+      }
+      return btn;
+    }).join('');
+    $('homeCatPills').innerHTML = pillsHtml;
+    const jumpBtn = $('btnHomeJumpDiscover');
+    if (jumpBtn) {
+      jumpBtn.onclick = () => {
+        switchTab('discover');
+        const mainScroll = $('mainScroll');
+        if (mainScroll) mainScroll.scrollTop = 0;
+      };
+    }
+    $('homeCatPills').querySelectorAll('button[data-hcat]').forEach(btn => {
       btn.onclick = () => {
         const nextCat = btn.dataset.hcat;
         state.homeCat = (nextCat === state.homeCat && nextCat !== 'all') ? 'all' : nextCat;
@@ -2448,7 +2474,10 @@
     statusBar.classList.remove('hidden');
 
     const sc = state.searchScope;
-    const cacheKey = (!onlyCf ? (sc + '|' + q.toLowerCase()) : '');
+    const sLang = state.searchLang || '';
+    const isGenericComic = !!(S && typeof S.isGenericComicQuery === 'function' && S.isGenericComicQuery(q));
+    const isComicQ = sc === 'comics' || isGenericComic || !!(S && typeof S.isComicQuery === 'function' && S.isComicQuery(q));
+    const cacheKey = (!onlyCf ? (sc + '|' + sLang + '|' + q.toLowerCase()) : '');
     const cached = cacheKey ? searchQueryCache.get(cacheKey) : null;
     if (cached && (Date.now() - cached.at) < 3 * 60 * 1000 && cached.results.length) {
       state.searchSeq++;
@@ -2471,6 +2500,7 @@
     const loosePool = [];
     const looseSeen = new Set();
     const qIsArabic = /[\u0600-\u06FF]/.test(q);
+    const preferArabicRank = sLang === 'ar' ? true : (sLang === 'en' ? false : qIsArabic);
 
     if (!onlyCf) {
       covQueue.length = 0;
@@ -2490,12 +2520,43 @@
       });
     }
 
+    let comicTerms = { arQuery: qIsArabic ? q : '', enQuery: !qIsArabic ? q : '', isGeneric: isGenericComic };
+    if (isComicQ && S && typeof S.resolveComicSearchTerms === 'function') {
+      try {
+        const resolved = await S.resolveComicSearchTerms(q);
+        if (state.searchSeq !== mySeq) return;
+        if (resolved) comicTerms = resolved;
+      } catch (_) { }
+    }
+
+    function scoreItemRel(nb) {
+      if (!nb) return 0;
+      if (isGenericComic && (nb.isComic || nb.cat === 'comics_manga')) {
+        if (nb.sourceId === 'yskcomics' || nb.sourceId === 'getcomics') return 220;
+        return 160;
+      }
+      if (!(S && typeof S.scoreSearchRelevance === 'function')) {
+        const hay = ((nb.title || '') + ' ' + (nb.author || '')).toLowerCase();
+        return hay.includes(q.toLowerCase()) ? 100 : 0;
+      }
+      let rel = S.scoreSearchRelevance(q, nb, { broadSearch: true });
+      if (isComicQ && comicTerms) {
+        if (comicTerms.arQuery && comicTerms.arQuery !== q) {
+          rel = Math.max(rel, S.scoreSearchRelevance(comicTerms.arQuery, nb, { broadSearch: true }));
+        }
+        if (comicTerms.enQuery && comicTerms.enQuery !== q) {
+          rel = Math.max(rel, S.scoreSearchRelevance(comicTerms.enQuery, nb, { broadSearch: true }));
+        }
+      }
+      return rel;
+    }
+
     // Coalesce rapid chunks via rAF & keep searchGrid grouped by book and ranked by quality
     let renderPending = false;
     function flushSortedGrid() {
       renderPending = false;
       if (state.searchSeq !== mySeq) return;
-      state.searchResults = groupAndRankSearchResults(rawSearchPool, qIsArabic);
+      state.searchResults = groupAndRankSearchResults(rawSearchPool, preferArabicRank);
       refilterSearchGrid();
     }
 
@@ -2506,9 +2567,7 @@
         if (S && typeof S.isGenuineBookItem === 'function' && !S.isGenuineBookItem(raw)) continue;
         const nb = registerBook(raw);
         if (!isValidDisplayBook(nb)) continue;
-        const rel = (S && typeof S.scoreSearchRelevance === 'function')
-          ? S.scoreSearchRelevance(q, nb, { broadSearch: true })
-          : 100;
+        const rel = scoreItemRel(nb);
         const k = normSearchKey(nb);
         if (rel > 0) {
           if (seenKeys.has(k)) continue;
@@ -2534,11 +2593,7 @@
 
     // Instant curated match check
     if (!onlyCf) {
-      const localMatches = CATS.CURATED.filter(b =>
-        (S && typeof S.scoreSearchRelevance === 'function')
-          ? S.scoreSearchRelevance(q, b, { broadSearch: true }) > 0
-          : (b.title + ' ' + b.author).toLowerCase().includes(q.toLowerCase())
-      );
+      const localMatches = CATS.CURATED.filter(b => scoreItemRel(b) > 0);
       if (localMatches.length) pushChunk(localMatches);
     }
 
@@ -2574,8 +2629,40 @@
 
     let pushedArchive = false;
     let pushedScribd = false;
+    const arComicQ = (comicTerms && comicTerms.arQuery) || q;
+    const enComicQ = (comicTerms && comicTerms.enQuery) || q;
+    const wantArComics = sLang !== 'en' && sc !== 'global';
+    const wantEnComics = sLang !== 'ar' && sc !== 'arabic';
 
-    if (sc === 'arabic' || (sc === 'all' && qIsArabic)) {
+    function pushComicJobs(fullMode) {
+      if (wantArComics) {
+        if (typeof S.searchYskComics === 'function') {
+          jobs.push(track('YSK Comics عربي', S.searchYskComics(arComicQ, { lang: 'ar', arQuery: arComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchArchiveComicsAr === 'function') {
+          jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(arComicQ, { rows: fullMode ? 14 : 10 })));
+        }
+        if (typeof S.searchComicsTelegram === 'function') {
+          jobs.push(track('تيليجرام كوميكس', S.searchComicsTelegram(arComicQ, { tag: 'search' })));
+        }
+      }
+      if (wantEnComics) {
+        if (typeof S.searchYskComics === 'function') {
+          jobs.push(track('YSK Comics', S.searchYskComics(enComicQ, { lang: 'en', enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchGetComics === 'function') {
+          jobs.push(track('GetComics', S.searchGetComics(enComicQ, { enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchArchiveComicsEn === 'function') {
+          jobs.push(track('Archive Comics', S.searchArchiveComicsEn(enComicQ, { rows: fullMode ? 14 : 10 })));
+        }
+        if (typeof S.searchLibgenComics === 'function') {
+          jobs.push(track('LibGen Comics', S.searchLibgenComics(isGenericComic ? 'batman' : enComicQ, { tag: 'search' })));
+        }
+      }
+    }
+
+    if (!isGenericComic && (sc === 'arabic' || (sc === 'all' && qIsArabic && sLang !== 'en'))) {
       jobs.push(track('فولة بوك', S.searchFoulabook(q)));
       if (typeof S.search8gharb === 'function') jobs.push(track('قهوة 8 غرب', S.search8gharb(q)));
       jobs.push(track('مجلة العرب', S.searchAlarabimag(q)));
@@ -2602,57 +2689,36 @@
       jobs.push(track('هنداوي (أرشيف)', S.searchHindawiHttp(q), 7000));
     }
     if (sc === 'comics') {
-      if (typeof S.searchYskComics === 'function') {
-        const yskLang = state.searchLang === 'ar' ? 'ar' : (state.searchLang === 'en' ? 'en' : 'both');
-        jobs.push(track('YSK Comics', S.searchYskComics(q, { lang: yskLang, tag: 'search' })));
-      }
-      if (typeof S.searchGetComics === 'function' && state.searchLang !== 'ar') {
-        jobs.push(track('GetComics', S.searchGetComics(q, { tag: 'search' })));
-      }
-      if (typeof S.searchArchiveComicsAr === 'function' && state.searchLang !== 'en') {
-        jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(q, { rows: 12 })));
-      }
-      if (typeof S.searchArchiveComicsEn === 'function' && state.searchLang !== 'ar' && !qIsArabic) {
-        jobs.push(track('Archive Comics', S.searchArchiveComicsEn(q, { rows: 12 })));
-      }
-      if (typeof S.searchLibgenComics === 'function' && state.searchLang !== 'ar' && !qIsArabic) {
-        jobs.push(track('LibGen Comics', S.searchLibgenComics(q, { tag: 'search' })));
-      }
-      if (typeof S.searchComicsTelegram === 'function' && state.searchLang !== 'en') {
-        jobs.push(track('تيليجرام كوميكس', S.searchComicsTelegram(q, { tag: 'search' })));
-      }
+      pushComicJobs(true);
     }
     if (sc === 'all' || sc === 'global') {
-      jobs.push(track('OpenLibrary', S.searchOpenLibrary(q)));
-      if (!pushedArchive) jobs.push(track('Archive', S.searchArchive(q, { arabicOnly: false, rows: 16 })));
-      jobs.push(track('Gutenberg', S.searchGutenberg(q)));
-      if (typeof S.searchGutendex === 'function') jobs.push(track('Gutendex', S.searchGutendex(q)));
-      jobs.push(track('StandardEbooks', S.searchStandardEbooks(q)));
-      if (typeof S.searchDoab === 'function') jobs.push(track('DOAB', S.searchDoab(q)));
-      jobs.push(track('LibGen', S.searchLibgen(q)));
-      if (S.isComicQuery && S.isComicQuery(q)) {
-        if (typeof S.searchYskComics === 'function') jobs.push(track('YSK Comics', S.searchYskComics(q, { lang: qIsArabic ? 'ar' : 'both', tag: 'search' })));
-        if (typeof S.searchGetComics === 'function' && !qIsArabic) jobs.push(track('GetComics', S.searchGetComics(q, { tag: 'search' })));
-        if (typeof S.searchArchiveComicsAr === 'function' && qIsArabic) jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(q, { rows: 8 })));
-        if (typeof S.searchArchiveComicsEn === 'function' && !qIsArabic) jobs.push(track('Archive Comics', S.searchArchiveComicsEn(q, { rows: 8 })));
-        if (typeof S.searchLibgenComics === 'function' && !qIsArabic) jobs.push(track('LibGen Comics', S.searchLibgenComics(q, { tag: 'search' })));
+      if (!isGenericComic && sLang !== 'ar') {
+        jobs.push(track('OpenLibrary', S.searchOpenLibrary(enComicQ)));
+        if (!pushedArchive) jobs.push(track('Archive', S.searchArchive(q, { arabicOnly: false, rows: 16 })));
+        jobs.push(track('Gutenberg', S.searchGutenberg(q)));
+        if (typeof S.searchGutendex === 'function') jobs.push(track('Gutendex', S.searchGutendex(q)));
+        jobs.push(track('StandardEbooks', S.searchStandardEbooks(q)));
+        if (typeof S.searchDoab === 'function') jobs.push(track('DOAB', S.searchDoab(q)));
+        jobs.push(track('LibGen', S.searchLibgen(q)));
       }
-      if (!pushedScribd && typeof S.searchScribd === 'function') {
+      if (isComicQ) {
+        pushComicJobs(false);
+      }
+      if (!pushedScribd && typeof S.searchScribd === 'function' && !isGenericComic) {
         jobs.push(track('Scribd', S.searchScribd(q)));
         pushedScribd = true;
       }
-      if (sc === 'all' && !qIsArabic) {
+      if (sc === 'all' && !qIsArabic && !isComicQ) {
         jobs.push(track('تيليجرام', S.searchTelegramChannels(q, { maxChannels: 4, limitPerCh: 3 })));
         if (typeof S.searchTelegramMtproto === 'function' && S.getMtprotoConfig && S.getMtprotoConfig().url) {
           jobs.push(track('تيليجرام MTProto', S.searchTelegramMtproto(q, { format: getPreferredFormat() }), 18000));
         }
       }
     }
-    if (sc === 'arabic' && S.isComicQuery && S.isComicQuery(q)) {
-      if (typeof S.searchYskComics === 'function') jobs.push(track('YSK Comics عربي', S.searchYskComics(q, { lang: 'ar', tag: 'search' })));
-      if (typeof S.searchArchiveComicsAr === 'function') jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(q, { rows: 8 })));
+    if (sc === 'arabic' && isComicQ) {
+      pushComicJobs(false);
     }
-    if (sc === 'all' || sc === 'academic') {
+    if ((sc === 'all' && !isGenericComic && sLang !== 'ar') || sc === 'academic') {
       jobs.push(track('arXiv', S.searchArxiv(q)));
       if (typeof S.searchDoab === 'function') jobs.push(track('DOAB', S.searchDoab(q)));
       if (typeof S.searchOapen === 'function') jobs.push(track('OAPEN', S.searchOapen(q)));
@@ -2678,11 +2744,12 @@
         sources: doneSources.join(' • '),
       });
     }
-    const mergedNote = rawSearchPool.length > state.searchResults.length
+    const visibleResultsCount = state.searchResults.filter(passesSearchFilter).length;
+    const mergedNote = rawSearchPool.length > visibleResultsCount
       ? (' (مجمعة ومرتبة حسب الجودة من ' + rawSearchPool.length + ' نسخة)')
       : '';
-    statusBar.innerHTML = state.searchResults.length
-      ? 'النتائج: <b>' + state.searchResults.length + '</b> كتاب' + mergedNote + ' — ' + esc(doneSources.join(' • '))
+    statusBar.innerHTML = visibleResultsCount
+      ? 'النتائج: <b>' + visibleResultsCount + '</b> كتاب' + mergedNote + ' — ' + esc(doneSources.join(' • '))
       : 'لم نعثر على نتائج مطابقة — جرّب «بحث في نور وكتبي والمحمية» أعلى الشاشة أو عدّل العنوان';
   }
 
@@ -2735,21 +2802,31 @@
     if ($('tasteProfileModal')) $('tasteProfileModal').classList.remove('hidden');
   }
 
-  function renderDiscover() {
-    $('catCards').innerHTML = CATS.CATEGORIES.filter(c => c.id !== 'all').map(c =>
-      '<div class="cat-tile ' + (state.discCat === c.id ? 'on' : '') + '" data-dcat="' + c.id + '">'
-      + '<div class="cat-tile-ic">' + catIcon(c.iconKey) + '</div>'
-      + '<div class="cat-tile-body"><strong>' + esc(c.name) + '</strong></div>'
-      + '</div>'
-    ).join('');
+  function renderDiscover(scrollToList) {
+    $('catCards').innerHTML = CATS.CATEGORIES.filter(c => c.id !== 'all').map(c => {
+      const cnt = CATS.CURATED.filter(b => b.cat === c.id && matchesPrefLang(b)).length;
+      const badgeTxt = cnt ? (cnt + ' كتاب') : 'متنوع';
+      return '<div class="cat-tile ' + (state.discCat === c.id ? 'on' : '') + '" data-dcat="' + c.id + '">'
+        + '<div class="cat-tile-ic">' + catIcon(c.iconKey) + '</div>'
+        + '<div class="cat-tile-body">'
+        + '<div class="cat-tile-top"><strong>' + esc(c.name) + '</strong><span class="cat-tile-cnt">' + esc(badgeTxt) + '</span></div>'
+        + (c.sub ? '<small class="cat-tile-sub">' + esc(c.sub) + '</small>' : '')
+        + '</div>'
+        + '</div>';
+    }).join('');
     $('catCards').querySelectorAll('.cat-tile').forEach(el => {
       el.onclick = () => {
         state.discCat = el.dataset.dcat;
         state.discSubCat = 'all';
-        renderDiscover();
+        renderDiscover(true);
         fetchCategoryLiveBooks(state.discCat);
       };
     });
+    if (scrollToList && $('discTitle')) {
+      setTimeout(() => {
+        try { $('discTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { }
+      }, 40);
+    }
 
     if ($('tasteProfileModal') && !$('tasteProfileModal').classList.contains('hidden')) {
       renderTasteProfileContent();
@@ -8147,9 +8224,24 @@
     });
     $('langFilter').querySelectorAll('button').forEach(b => {
       b.onclick = () => {
+        const nextLang = b.dataset.lang || '';
+        const prevLang = state.searchLang || '';
         $('langFilter').querySelectorAll('button').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
-        state.searchLang = b.dataset.lang;
+        state.searchLang = nextLang;
+        if (state.searchQuery && nextLang !== prevLang) {
+          const isComicQNow = state.searchScope === 'comics'
+            || (S && typeof S.isComicQuery === 'function' && S.isComicQuery(state.searchQuery));
+          const qIsArNow = /[\u0600-\u06FF]/.test(state.searchQuery);
+          const needsCrossLangFetch = isComicQNow
+            || (nextLang === 'ar' && !qIsArNow)
+            || (nextLang === 'en' && qIsArNow)
+            || (nextLang === '' && prevLang !== '');
+          if (needsCrossLangFetch) {
+            runSearch(state.searchQuery);
+            return;
+          }
+        }
         refilterSearchGrid();
       };
     });

@@ -2875,21 +2875,167 @@ window.KOTOB_SOURCES = (function () {
   }
 
   // ------------------------------------------------------------------ Comics Libraries (Arabic & Foreign: YSK Comics, GetComics, Archive Comics, LibGen Comics, Telegram)
-  const COMIC_QUERY_RE = /(?:كوميكس|كوميك|قصص\s*مصورة|مجلة\s*(?:ميكي|ماجد|سمير|باسم|تان)|ميكي|تان\s*تان|باتمان|سوبرمان|سبايدر\s*مان|مارفل|دي\s*سي|مانجا|جوكر|ون\s*بيس|ناروتو|comics?|comic\s*book|graphic\s*novel|batman|spider[-\s]*man|superman|marvel|dc\s*comics|x-?men|avengers|joker|daredevil|deadpool|justice\s*league|tintin|spawn|wolverine|manga|cbz|cbr)/i;
+  const COMIC_QUERY_RE = /(?:كوميكس|كوميك|قصص\s*مصورة|مجلة\s*(?:ميكي|ماجد|سمير|باسم|تان|لولو)|ميكي|بطوط|تان\s*تان|سمير|أستريكس|باتمان|سوبرمان|سبايدر\s*مان|أيرون\s*مان|الرجل\s*الحديدي|ثور|هالك|كابتن\s*أمريكا|وندر\s*وومان|أكوامان|فلاش|جرين\s*لانترن|نايت\s*وينج|روبن|جوكر|هارلي\s*كوين|ديدبول|فينوم|وولفرين|فارس\s*القمر|دكتور\s*سترينج|أفنجرز|المنتقمون|فرقة\s*العدالة|بلاك\s*بانثر|إكس\s*من|مارفل|دي\s*سي|هيل\s*بوي|واتشمن|ساندمان|انفنسبل|مانجا|ون\s*بيس|ناروتو|هجوم\s*العمالقة|دراغون\s*بول|ديث\s*نوت|بليتش|قاتل\s*الشياطين|جوجوتسو|بيرسيرك|مونستر|كونان|comics?|comic\s*book|graphic\s*novel|batman|spider[-\s]*man|superman|iron\s*man|captain\s*america|wonder\s*woman|aquaman|flash|green\s*lantern|nightwing|harley\s*quinn|venom|moon\s*knight|doctor\s*strange|black\s*panther|marvel|dc\s*comics|x-?men|avengers|joker|daredevil|deadpool|justice\s*league|tintin|asterix|mickey\s*mouse|donald\s*duck|scrooge|hellboy|watchmen|sandman|invincible|spawn|wolverine|one\s*piece|naruto|attack\s*on\s*titan|dragon\s*ball|death\s*note|bleach|demon\s*slayer|jujutsu|berserk|manga|cbz|cbr)/i;
+
+  const GENERIC_COMIC_RE = /^(?:كوميكس|كوميك|قصص\s*مصورة|مجلات\s*مصورة|مانجا|كتب\s*مصورة|الكوميكس|comics?|comic\s*books?|graphic\s*novels?|manga|cbz|cbr)$/i;
+
+  const COMIC_AR_TO_EN = [
+    [/كوميكس|قصص\s*مصورة|كوميك/i, 'comics'],
+    [/مانجا/i, 'manga'],
+    [/باتمان|الرجل\s*الوطواط/i, 'batman'],
+    [/سبايدر\s*مان|سبايدرمان|الرجل\s*العنكبوت/i, 'spider-man'],
+    [/سوبر\s*مان|سوبرمان/i, 'superman'],
+    [/أيرون\s*مان|ايرون\s*مان|الرجل\s*الحديدي/i, 'iron man'],
+    [/كابتن\s*أمريكا/i, 'captain america'],
+    [/وندر\s*وومان|المرأة\s*الخارقة/i, 'wonder woman'],
+    [/أكوامان|اكوامان/i, 'aquaman'],
+    [/فلاش|البرق/i, 'flash'],
+    [/نايت\s*وينج|نايتوينج/i, 'nightwing'],
+    [/جوكر|الجوكر/i, 'joker'],
+    [/هارلي\s*كوين/i, 'harley quinn'],
+    [/فينوم/i, 'venom'],
+    [/ديد\s*بول|ديدبول/i, 'deadpool'],
+    [/وولفرين|ولفرين/i, 'wolverine'],
+    [/دير\s*ديفيل|ديرديفيل/i, 'daredevil'],
+    [/فارس\s*القمر|مون\s*نايت/i, 'moon knight'],
+    [/دكتور\s*سترينج/i, 'doctor strange'],
+    [/ثور/i, 'thor'],
+    [/هالك|الرجل\s*الأخضر/i, 'hulk'],
+    [/بلاك\s*بانثر|النمر\s*الأسود/i, 'black panther'],
+    [/جرين\s*لانترن|الفانوس\s*الأخضر/i, 'green lantern'],
+    [/أفنجرز|المنتقمون/i, 'avengers'],
+    [/فرقة\s*العدالة|جاستس\s*ليج/i, 'justice league'],
+    [/إكس\s*من|اكس\s*من|رجال\s*اكس/i, 'x-men'],
+    [/مارفل/i, 'marvel'],
+    [/دي\s*سي/i, 'dc comics'],
+    [/تان\s*تان/i, 'tintin'],
+    [/أستريكس|استريكس/i, 'asterix'],
+    [/ميكي\s*ماوس|مجلة\s*ميكي|ميكي/i, 'mickey mouse'],
+    [/بطوط|عم\s*دهب|العم\s*دهب/i, 'donald duck'],
+    [/هيل\s*بوي/i, 'hellboy'],
+    [/واتشمن|المراقبون/i, 'watchmen'],
+    [/ساندمان/i, 'sandman'],
+    [/انفنسبل|إنفينسيبل/i, 'invincible'],
+    [/سباون/i, 'spawn'],
+    [/ون\s*بيس/i, 'one piece'],
+    [/ناروتو/i, 'naruto'],
+    [/هجوم\s*العمالقة/i, 'attack on titan'],
+    [/دراغون\s*بول|دراجون\s*بول/i, 'dragon ball'],
+    [/ديث\s*نوت|مذكرة\s*الموت/i, 'death note'],
+    [/بليتش/i, 'bleach'],
+    [/قاتل\s*الشياطين/i, 'demon slayer'],
+    [/جوجوتسو\s*كايسن|جوجوتسو/i, 'jujutsu kaisen'],
+    [/بيرسيرك/i, 'berserk'],
+    [/المحقق\s*كونان|كونان/i, 'detective conan'],
+  ];
+
+  const COMIC_EN_TO_AR = [
+    [/\bcomics?\b|\bcomic\s*books?\b|\bgraphic\s*novels?\b/i, 'كوميكس'],
+    [/\bmanga\b/i, 'مانجا'],
+    [/\bbatman\b/i, 'باتمان'],
+    [/\bspider[-\s]*man\b/i, 'سبايدرمان'],
+    [/\bsuperman\b/i, 'سوبرمان'],
+    [/\biron[-\s]*man\b/i, 'أيرون مان'],
+    [/\bcaptain\s*america\b/i, 'كابتن أمريكا'],
+    [/\bwonder\s*woman\b/i, 'وندر وومان'],
+    [/\baquaman\b/i, 'أكوامان'],
+    [/\b(?:the\s+)?flash\b/i, 'فلاش'],
+    [/\bnightwing\b/i, 'نايت وينج'],
+    [/\bjoker\b/i, 'جوكر'],
+    [/\bharley\s*quinn\b/i, 'هارلي كوين'],
+    [/\bvenom\b/i, 'فينوم'],
+    [/\bdeadpool\b/i, 'ديدبول'],
+    [/\bwolverine\b/i, 'وولفرين'],
+    [/\bdaredevil\b/i, 'ديرديفيل'],
+    [/\bmoon\s*knight\b/i, 'فارس القمر'],
+    [/\bdoctor\s*strange\b/i, 'دكتور سترينج'],
+    [/\bthor\b/i, 'ثور'],
+    [/\bhulk\b/i, 'هالك'],
+    [/\bblack\s*panther\b/i, 'بلاك بانثر'],
+    [/\bgreen\s*lantern\b/i, 'جرين لانترن'],
+    [/\bavengers\b/i, 'المنتقمون'],
+    [/\bjustice\s*league\b/i, 'فرقة العدالة'],
+    [/\bx-?men\b/i, 'اكس من'],
+    [/\bmarvel\b/i, 'مارفل'],
+    [/\bdc\s*comics?\b/i, 'دي سي'],
+    [/\btintin\b/i, 'تان تان'],
+    [/\basterix\b/i, 'أستريكس'],
+    [/\bmickey(\s*mouse)?\b/i, 'ميكي'],
+    [/\bdonald\s*duck\b|\buncle\s*scrooge\b/i, 'بطوط'],
+    [/\bhellboy\b/i, 'هيل بوي'],
+    [/\bwatchmen\b/i, 'واتشمن'],
+    [/\bsandman\b/i, 'ساندمان'],
+    [/\binvincible\b/i, 'انفنسبل'],
+    [/\bspawn\b/i, 'سباون'],
+    [/\bone\s*piece\b/i, 'ون بيس'],
+    [/\bnaruto\b/i, 'ناروتو'],
+    [/\battack\s*on\s*titan\b/i, 'هجوم العمالقة'],
+    [/\bdragon\s*ball\b/i, 'دراغون بول'],
+    [/\bdeath\s*note\b/i, 'ديث نوت'],
+    [/\bbleach\b/i, 'بليتش'],
+    [/\bdemon\s*slayer\b/i, 'قاتل الشياطين'],
+    [/\bjujutsu\s*kaisen\b/i, 'جوجوتسو'],
+    [/\bberserk\b/i, 'بيرسيرك'],
+    [/\bconan\b/i, 'كونان'],
+  ];
 
   function isComicQuery(q) {
     return COMIC_QUERY_RE.test(String(q || '').trim());
   }
 
+  function isGenericComicQuery(q) {
+    return GENERIC_COMIC_RE.test(String(q || '').trim());
+  }
+
+  async function resolveComicSearchTerms(q) {
+    const raw = String(q || '').trim();
+    if (!raw) return { arQuery: '', enQuery: '', isGeneric: false };
+    const isGeneric = isGenericComicQuery(raw);
+    if (isGeneric) {
+      return { arQuery: 'كوميكس', enQuery: 'comics', isGeneric: true };
+    }
+    const qIsAr = isArabicText(raw);
+    let arQuery = qIsAr ? raw : '';
+    let enQuery = qIsAr ? '' : raw;
+    if (qIsAr) {
+      for (const [re, en] of COMIC_AR_TO_EN) {
+        if (re.test(raw)) { enQuery = en; break; }
+      }
+      if (!enQuery) {
+        try {
+          const tr = await translateTextQuick(raw, 'en');
+          if (tr && !isArabicText(tr)) enQuery = tr.trim();
+        } catch (_) { }
+      }
+    } else {
+      for (const [re, ar] of COMIC_EN_TO_AR) {
+        if (re.test(raw)) { arQuery = ar; break; }
+      }
+      if (!arQuery) {
+        try {
+          const tr = await translateTextQuick(raw, 'ar');
+          if (tr && isArabicText(tr)) arQuery = tr.trim();
+        } catch (_) { }
+      }
+    }
+    return { arQuery: arQuery || raw, enQuery: enQuery || raw, isGeneric: false };
+  }
+
   async function searchYskComics(q, opts) {
     const o = opts || {};
-    const query = cleanSearchTitle(q) || String(q || '').trim();
-    if (!query) return [];
+    const rawInput = String(q || '').trim();
+    const query = cleanSearchTitle(rawInput) || rawInput;
+    const arQuery = String(o.arQuery || (isArabicText(query) ? query : '')).trim() || query;
+    const enQuery = String(o.enQuery || (!isArabicText(query) ? query : '')).trim() || query;
     const wantAr = o.lang === 'ar' || (!o.lang && isArabicText(query)) || o.lang === 'both';
     const wantEn = o.lang === 'en' || (!o.lang && !isArabicText(query)) || o.lang === 'both';
 
     async function fetchLocale(loc) {
-      const searchUrl = 'https://www.ysk-comics.com/' + loc + '/search?q=' + encodeURIComponent(query);
+      const locQ = loc === 'ar' ? arQuery : enQuery;
+      const generic = isGenericComicQuery(rawInput) || isGenericComicQuery(locQ) || !!o.browseHome;
+      const searchUrl = generic
+        ? ('https://www.ysk-comics.com/' + loc)
+        : ('https://www.ysk-comics.com/' + loc + '/search?q=' + encodeURIComponent(locQ));
       const r = await withTimeout(KTB.http(searchUrl, {
         headers: { Referer: 'https://www.ysk-comics.com/' + loc },
         signal: o.signal,
@@ -2963,14 +3109,14 @@ window.KOTOB_SOURCES = (function () {
           extra: { slug, comicLang: loc },
         }));
       });
-      return out.slice(0, 14);
+      return out.slice(0, generic ? 18 : 14);
     }
 
     const jobs = [];
     if (wantAr) jobs.push(fetchLocale('ar'));
     if (wantEn) jobs.push(fetchLocale('en'));
     const chunks = await Promise.all(jobs);
-    return [].concat(...chunks).slice(0, 20);
+    return [].concat(...chunks).slice(0, 28);
   }
 
   async function resolveYskComic(book) {
@@ -3032,9 +3178,13 @@ window.KOTOB_SOURCES = (function () {
 
   async function searchGetComics(q, opts) {
     const o = opts || {};
-    const query = cleanSearchTitle(q) || String(q || '').trim();
-    if (!query || isArabicText(query)) return [];
-    const u = 'https://getcomics.org/?s=' + encodeURIComponent(query);
+    const rawQ = String(o.enQuery || q || '').trim();
+    const query = cleanSearchTitle(rawQ) || rawQ;
+    const generic = isGenericComicQuery(q) || isGenericComicQuery(query) || !!o.browseHome;
+    if (!generic && (!query || isArabicText(query))) return [];
+    const u = generic
+      ? 'https://getcomics.org/'
+      : ('https://getcomics.org/?s=' + encodeURIComponent(query));
     const r = await withTimeout(KTB.http(u, {
       headers: { Referer: 'https://getcomics.org/' },
       signal: o.signal,
@@ -3051,6 +3201,7 @@ window.KOTOB_SOURCES = (function () {
       const href = absUrl('https://getcomics.org', a.getAttribute('href'));
       const title = stripTags(a.textContent).trim();
       if (!href || !title || seen.has(href)) return;
+      if (/^(?:discord\s*channel|how\s*to\s*download|announcement)/i.test(title) || /\/discord-channel/i.test(href)) return;
       seen.add(href);
 
       const img = art.querySelector('img');
@@ -3145,7 +3296,7 @@ window.KOTOB_SOURCES = (function () {
     const o = opts || {};
     const query = cleanSearchTitle(q) || String(q || '').trim();
     const arTerms = '(subject:(comics OR "comic books" OR "كوميكس" OR "قصص مصورة") OR title:(ميكي OR "تان تان" OR ماجد OR سمير OR باسم OR سوبرمان OR باتمان OR لولو OR كوميكس OR مجلة))';
-    const rawQ = query && !/^(?:كوميكس|comics?)$/i.test(query)
+    const rawQ = query && !isGenericComicQuery(query)
       ? ('mediatype:texts AND ' + arTerms + ' AND (' + query + ')')
       : ('mediatype:texts AND ' + arTerms + ' AND (ميكي OR تان OR ماجد OR كوميكس)');
     const list = await searchArchive(query || 'كوميكس', Object.assign({}, o, {
@@ -3156,15 +3307,17 @@ window.KOTOB_SOURCES = (function () {
     return list.map(b => Object.assign({}, b, {
       cat: 'comics_manga',
       isComic: true,
+      lang: b.lang || 'ar',
       extra: Object.assign({}, b.extra || {}, { preferCbz: true }),
     }));
   }
 
   async function searchArchiveComicsEn(q, opts) {
     const o = opts || {};
-    const query = cleanSearchTitle(q) || String(q || '').trim() || 'batman';
-    const rawQ = 'mediatype:texts AND (collection:comics OR collection:comic_books OR subject:comics) AND (' + query + ')';
-    const list = await searchArchive(query, Object.assign({}, o, {
+    const rawQueryStr = cleanSearchTitle(q) || String(q || '').trim();
+    const effectiveQ = (!rawQueryStr || isGenericComicQuery(rawQueryStr)) ? '(batman OR spider OR marvel OR comics)' : rawQueryStr;
+    const rawQ = 'mediatype:texts AND (collection:comics OR collection:comic_books OR subject:comics) AND (' + effectiveQ + ')';
+    const list = await searchArchive(rawQueryStr || 'comics', Object.assign({}, o, {
       rawQuery: rawQ,
       label: 'Archive Comics',
       rows: o.rows || 14,
@@ -3173,6 +3326,7 @@ window.KOTOB_SOURCES = (function () {
       cat: 'comics_manga',
       isComic: true,
       format: 'cbz',
+      lang: b.lang || 'en',
       extra: Object.assign({}, b.extra || {}, { preferCbz: true }),
     }));
   }
@@ -3185,27 +3339,28 @@ window.KOTOB_SOURCES = (function () {
       if (!ex) return false;
       if (ex.docName) return true;
       return Array.isArray(ex.extLinks) && ex.extLinks.some(u => /(?:drive\.google|mediafire|mega\.nz|archive\.org|disk\.yandex|dropbox|pixeldrain|\.(?:pdf|cbz|cbr|epub)(?:\?|#|$))/i.test(String(u || '')));
-    });
+    }).map(b => Object.assign({}, b, { cat: 'comics_manga', isComic: true }));
   }
 
   async function searchAllComics(q, opts) {
     const o = opts || {};
     const query = String(q || '').trim();
     const langPref = o.lang || '';
-    const isArQ = isArabicText(query);
+    const terms = await resolveComicSearchTerms(query);
+    const arQ = terms.arQuery || query;
+    const enQ = terms.enQuery || o.altEng || query;
     const jobs = [];
     if (langPref !== 'en') {
-      jobs.push(withTimeout(searchYskComics(query, { lang: 'ar', signal: o.signal, tag: o.tag }), 6500, []));
-      jobs.push(withTimeout(searchArchiveComicsAr(query, { signal: o.signal, tag: o.tag }), 6500, []));
-      jobs.push(withTimeout(searchComicsTelegram(query, { signal: o.signal, tag: o.tag }), 6000, []));
+      jobs.push(withTimeout(searchYskComics(arQ, { lang: 'ar', arQuery: arQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchArchiveComicsAr(arQ, { signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchComicsTelegram(arQ, { signal: o.signal, tag: o.tag }), 6000, []));
     }
     if (langPref !== 'ar') {
-      const enQ = isArQ ? (o.altEng || '') : query;
       if (enQ) {
-        jobs.push(withTimeout(searchYskComics(enQ, { lang: 'en', signal: o.signal, tag: o.tag }), 6500, []));
-        jobs.push(withTimeout(searchGetComics(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchYskComics(enQ, { lang: 'en', enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchGetComics(enQ, { enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
         jobs.push(withTimeout(searchArchiveComicsEn(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
-        jobs.push(withTimeout(searchLibgenComics(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchLibgenComics(terms.isGeneric ? 'batman' : enQ, { signal: o.signal, tag: o.tag }), 6500, []));
       }
     }
     const chunks = await Promise.all(jobs);
@@ -3316,6 +3471,11 @@ window.KOTOB_SOURCES = (function () {
     history_thought: 'التاريخ والفكر والحضارة',
     tech_ai: 'التقنية والبرمجة والذكاء الاصطناعي',
     comics_manga: 'الكوميكس والقصص المصورة',
+    islamic_heritage: 'التراث والفكر الإسلامي',
+    scifi_fantasy: 'الخيال العلمي والفانتازيا',
+    science_cosmos: 'العلوم والفضاء والمعرفة',
+    philosophy_wisdom: 'الفلسفة والمنطق والاجتماع',
+    poetry_arts: 'الشعر والبلاغة والأدب',
   };
 
   function isArabicBookObj(book) {
@@ -5509,6 +5669,8 @@ window.KOTOB_SOURCES = (function () {
     searchLibgen,
     searchLibgenComics,
     isComicQuery,
+    isGenericComicQuery,
+    resolveComicSearchTerms,
     searchYskComics,
     resolveYskComic,
     searchGetComics,

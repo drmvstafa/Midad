@@ -125,13 +125,19 @@
 
     let cat = book.cat || '';
     if (!cat || cat === 'all') {
-      if (/مخ|دماغ|neuro|anatomy|طب|سريري|فيزيولوجيا|pharma|ecg/.test(blob)) cat = 'medicine_neuro';
+      if (book.isComic || /كوميكس|كوميك|مانجا|باتمان|سبايدرمان|comic|manga|batman|spider/i.test(blob)) cat = 'comics_manga';
+      else if (/تفسير|سيرة نبوية|صحيح|قرآن|تزكية|ابن القيم|ابن كثير|نووي|islam|prophet|seerah/.test(blob)) cat = 'islamic_heritage';
+      else if (/مخ|دماغ|neuro|anatomy|طب|سريري|فيزيولوجيا|pharma|ecg/.test(blob)) cat = 'medicine_neuro';
       else if (/عادات|نفس|إنتاجية|habit|psychology|تطوير الذات|سلوك|إقناع|وقت/.test(blob)) cat = 'psychology_habits';
       else if (/تسويق|إدارة|مال|marketing|strategy|business|قيادة|غني/.test(blob)) cat = 'marketing_strategy';
       else if (/أجاثا|هولمز|جريمة|غموض|mystery|detective|شيرلوك|دوستويفسكي/.test(blob)) cat = 'mystery_classics';
       else if (/بايثون|برمجة|خوارزم|ذكاء|python|code|linux|sql|software|algorithm/.test(blob)) cat = 'tech_ai';
       else if (/ألمانية|german|deutsch|نحو|بلاغة|إنجليزية|grammar/.test(blob)) cat = 'languages_skills';
-      else if (/تاريخ|أندلس|فلسفة|حضارة|مؤرخ|سيرة|تبسيط|كون|فيزياء|history|philosophy|cosmos/.test(blob)) cat = 'history_thought';
+      else if (/كثيب|خيال علمي|فانتازيا|هوبيت|مؤسسة|dune|sci-fi|fantasy|hobbit|martian/.test(blob)) cat = 'scifi_fantasy';
+      else if (/فيزياء|كون|فضاء|أحياء|تطور|فلك|cosmos|astrophysics|quantum|relativity|physics/.test(blob)) cat = 'science_cosmos';
+      else if (/فلسفة|منطق|رواق|أفلاطون|أرسطو|نيتشه|كانط|philosophy|stoic|plato/.test(blob)) cat = 'philosophy_wisdom';
+      else if (/شعر|ديوان|المتنبي|درويش|قباني|معلقات|poetry|poem|whitman/.test(blob)) cat = 'poetry_arts';
+      else if (/تاريخ|أندلس|حضارة|مؤرخ|سيرة|history|andalus/.test(blob)) cat = 'history_thought';
       else if (/[\u0600-\u06FF]/.test(title)) cat = 'arabic_novels';
       else cat = 'mystery_classics';
     }
@@ -192,6 +198,12 @@
       arabic_novels: 'الأدب العربي - رواية وأدب كلاسيكي',
       languages_skills: 'اللغات والمهارات - مهارات لغوية',
       tech_ai: 'البرمجة والذكاء - هندسة برمجيات',
+      comics_manga: 'كوميكس ومصورة - قصص مصورة',
+      islamic_heritage: 'التراث والفكر الإسلامي',
+      scifi_fantasy: 'الخيال العلمي والفانتازيا',
+      science_cosmos: 'العلوم والفضاء والمعرفة',
+      philosophy_wisdom: 'الفلسفة والمنطق والاجتماع',
+      poetry_arts: 'الشعر والبلاغة والأدب',
     };
     if (!subCat) subCat = SUBCAT_FALLBACK[cat] || 'ثقافة عامة - معرفة منوعة';
     if (!micro.length) micro.push(cat === 'arabic_novels' ? 'أدب عربي' : 'ثقافة عامة');
