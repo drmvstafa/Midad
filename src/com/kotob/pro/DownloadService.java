@@ -18,6 +18,7 @@ import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -33,6 +34,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Foreground download service with persistent job queue, progress streaming,
@@ -479,6 +482,128 @@ public class DownloadService extends Service {
         }
     }
 
+    private AttemptResult downloadCbzBundle(String id, JSONObject job, String title, String referer, String headersJson) {
+        AttemptResult res = new AttemptResult();
+        BookStorage.Target target = null;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        try {
+            String effectiveHeaders = headersJson;
+            if ((effectiveHeaders == null || effectiveHeaders.isEmpty()) && referer != null && !referer.isEmpty()) {
+                effectiveHeaders = new JSONObject().put("Referer", referer).toString();
+            }
+            JSONArray imgs = job.optJSONArray("imageUrls");
+            if (imgs == null || imgs.length() == 0) {
+                String apiUrl = job.optString("imagesApiUrl", job.optString("url", ""));
+                if (apiUrl.isEmpty()) throw new Exception("لا توجد روابط صفحات للكوميكس");
+                Http.Resp apiResp = Http.request("GET", apiUrl, null, effectiveHeaders);
+                if (apiResp.code < 200 || apiResp.code >= 400 || apiResp.body == null || apiResp.body.isEmpty()) {
+                    throw new Exception("تعذر جلب قائمة صفحات الكوميكس (" + apiResp.code + ")");
+                }
+                JSONObject json = new JSONObject(apiResp.body);
+                imgs = json.optJSONArray("data");
+            }
+            if (imgs == null || imgs.length() == 0) {
+                throw new Exception("قائمة صفحات الكوميكس فارغة");
+            }
+
+            String cleanName = BookStorage.sanitizeFilename(title, ".cbz");
+            target = BookStorage.createTarget(this, cleanName);
+            ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(target.out, 131072));
+            int total = imgs.length();
+            long written = 0;
+            int savedPages = 0;
+            long lastUiPush = 0;
+            long lastNotifPush = 0;
+            byte[] buf = new byte[32768];
+
+            try {
+                for (int i = 0; i < total; i++) {
+                    if (cancelledIds.contains(id)) {
+                        throw new InterruptedException("cancelled");
+                    }
+                    String imgUrl = imgs.optString(i, "").trim();
+                    if (imgUrl.isEmpty()) continue;
+
+                    HttpURLConnection conn = null;
+                    try {
+                        conn = Http.openForStream(imgUrl, effectiveHeaders);
+                        int code = conn.getResponseCode();
+                        if (code < 200 || code >= 400) continue;
+                        String ctype = conn.getContentType() != null ? conn.getContentType().toLowerCase() : "";
+                        if (ctype.contains("text/html")) continue;
+
+                        ByteArrayOutputStream pageBytes = new ByteArrayOutputStream(65536);
+                        try (InputStream in = new BufferedInputStream(conn.getInputStream(), 32768)) {
+                            int n;
+                            while ((n = in.read(buf)) != -1) {
+                                if (cancelledIds.contains(id)) throw new InterruptedException("cancelled");
+                                pageBytes.write(buf, 0, n);
+                            }
+                        }
+                        byte[] raw = pageBytes.toByteArray();
+                        if (raw.length < 128) continue;
+
+                        String ext = ".jpg";
+                        String lowU = imgUrl.toLowerCase(java.util.Locale.ROOT);
+                        if (lowU.contains(".png") || ctype.contains("png")) ext = ".png";
+                        else if (lowU.contains(".webp") || ctype.contains("webp")) ext = ".webp";
+
+                        String entryName = String.format(java.util.Locale.US, "%04d%s", i + 1, ext);
+                        ZipEntry entry = new ZipEntry(entryName);
+                        entry.setSize(raw.length);
+                        zos.putNextEntry(entry);
+                        zos.write(raw);
+                        zos.closeEntry();
+
+                        written += raw.length;
+                        savedPages++;
+                    } finally {
+                        if (conn != null) conn.disconnect();
+                    }
+
+                    int pct = Math.max(1, Math.min(99, ((i + 1) * 99) / total));
+                    long now = System.currentTimeMillis();
+                    if (now - lastUiPush >= 300 || i == total - 1) {
+                        lastUiPush = now;
+                        notifyProgressInMemory(this, id, i + 1, total, pct);
+                    }
+                    if (now - lastNotifPush >= 900) {
+                        lastNotifPush = now;
+                        nm.notify(NID, buildNotif(title, pct + "% • صفحة " + (i + 1) + " / " + total, pct, CH_PROG, null, null));
+                    }
+                }
+                if (savedPages == 0) {
+                    throw new Exception("تعذر تنزيل أي صفحة من هذا العدد");
+                }
+                zos.finish();
+                zos.flush();
+            } finally {
+                try { zos.close(); } catch (Exception ignored) { }
+            }
+
+            notifyProgressInMemory(this, id, total, total, 100);
+            BookStorage.finalizeTarget(this, target, true);
+            res.ok = true;
+            res.bytes = written;
+            res.fileName = target.displayName;
+            res.uriStr = target.contentUri != null ? target.contentUri.toString() : "";
+            String mediaPath = target.file != null
+                    ? target.file.getAbsolutePath()
+                    : BookStorage.queryMediaPath(this, target.contentUri);
+            res.localPath = mediaPath != null ? mediaPath : "";
+            return res;
+        } catch (InterruptedException ignored) {
+            BookStorage.finalizeTarget(this, target, false);
+            res.cancelled = true;
+            res.error = "تم إلغاء التحميل";
+            return res;
+        } catch (Throwable e) {
+            BookStorage.finalizeTarget(this, target, false);
+            res.error = e.getMessage() != null ? e.getMessage() : "تعذر تجهيز ملف الكوميكس";
+            return res;
+        }
+    }
+
     private void runJob(String id) {
         JSONObject job = findJob(this, id);
         if (job == null) return;
@@ -487,6 +612,7 @@ public class DownloadService extends Service {
         String primaryUrl = job.optString("url");
         String title = job.optString("title", "Book");
         String format = job.optString("format", "pdf").toLowerCase();
+        String kind = job.optString("kind", "");
         String referer = job.optString("referer", "");
         String headersJson = "";
         JSONObject headersObj = job.optJSONObject("headers");
@@ -512,14 +638,18 @@ public class DownloadService extends Service {
 
         AttemptResult finalRes = new AttemptResult();
         try {
-            for (int idx = 0; idx < candidates.size(); idx++) {
-                String[] cand = candidates.get(idx);
-                if (cancelledIds.contains(id)) {
-                    finalRes.cancelled = true;
-                    break;
+            if ("cbz_images".equals(kind)) {
+                finalRes = downloadCbzBundle(id, job, title, referer, headersJson);
+            } else {
+                for (int idx = 0; idx < candidates.size(); idx++) {
+                    String[] cand = candidates.get(idx);
+                    if (cancelledIds.contains(id)) {
+                        finalRes.cancelled = true;
+                        break;
+                    }
+                    finalRes = downloadSingleAttempt(id, cand[0], cand[1], headersJson, title, format, idx == 0);
+                    if (finalRes.ok || finalRes.cancelled) break;
                 }
-                finalRes = downloadSingleAttempt(id, cand[0], cand[1], headersJson, title, format, idx == 0);
-                if (finalRes.ok || finalRes.cancelled) break;
             }
             liveProgress.remove(id);
 
@@ -581,7 +711,7 @@ public class DownloadService extends Service {
             return ".m4a";
         }
         if (len >= 2 && b[0] == 'P' && b[1] == 'K') {
-            if (disp != null && disp.toLowerCase().contains(".cbz")) return ".cbz";
+            if ((disp != null && disp.toLowerCase().contains(".cbz")) || "cbz".equalsIgnoreCase(fallback)) return ".cbz";
             return ".epub";
         }
         String fb = fallback == null ? "" : fallback.toLowerCase(java.util.Locale.ROOT);
@@ -590,6 +720,7 @@ public class DownloadService extends Service {
         if (ctype.contains("audio/ogg")) return ".ogg";
         if (ctype.contains("audio/aac")) return ".aac";
         if (ctype.contains("audio/opus")) return ".opus";
+        if (ctype.contains("comicbook+zip")) return ".cbz";
         if (ctype.contains("epub")) return ".epub";
         if (ctype.contains("pdf")) return ".pdf";
         if (ctype.contains("mobipocket") || (disp != null && disp.toLowerCase().contains(".mobi"))) return ".mobi";
@@ -601,6 +732,7 @@ public class DownloadService extends Service {
         if (fn.endsWith(".aac")) return ".aac";
         if (fn.endsWith(".opus")) return ".opus";
         if (fn.endsWith(".wav")) return ".wav";
+        if (fn.endsWith(".cbz")) return ".cbz";
         if (fn.endsWith(".epub")) return ".epub";
         if (fn.endsWith(".pdf")) return ".pdf";
         if (fn.endsWith(".mobi")) return ".mobi";
@@ -609,6 +741,7 @@ public class DownloadService extends Service {
         if (fb.contains("m4b")) return ".m4b";
         if (fb.contains("m4a")) return ".m4a";
         if (fb.contains("ogg")) return ".ogg";
+        if (fb.contains("cbz")) return ".cbz";
         if (fb.contains("epub")) return ".epub";
         if (fb.contains("mobi")) return ".mobi";
         return ".pdf";

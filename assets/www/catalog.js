@@ -99,6 +99,17 @@
     "enSubject": "computer_science",
     "enQuery": "Clean Code Python",
     "foulaSlug": "technology"
+  },
+  {
+    "id": "comics_manga",
+    "name": "كوميكس ومصورة",
+    "sub": "قصص مصورة، ميكي، مارفل ودي سي",
+    "iconKey": "comics",
+    "query": "comics batman spider-man",
+    "arQuery": "ميكي تان تان باتمان",
+    "enSubject": "comic_books",
+    "enQuery": "batman spider-man",
+    "foulaSlug": ""
   }
 ];
 
@@ -142,7 +153,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/11/cd/f8/11cdf853-8931-76e9-e4e3-68a93c023c63/9780679603856.d.jpg/600x600bb.jpg",
     "query": "قوة العادات تشارلز دويج The Power of Habit",
     "tags": [
       "habits",
@@ -174,7 +185,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication60/v4/8d/f3/41/8df34116-a814-8f6d-b5bf-e35ffb28ad8e/9781429992312.jpg/600x600bb.jpg",
     "query": "إخلاص المشتبه س كيجو هيغاشينو Devotion of Suspect X",
     "tags": [
       "mystery",
@@ -203,7 +214,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf",
-    "cover": "https://archive.org/services/img/elshandawily5516",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/d1/79/83/d179835e-a7ad-12fd-3edd-464d77c4c374/cover.jpg/600x600bb.jpg",
     "query": "مقتل روجر أكرويد أجاثا كريستي",
     "tags": [
       "mystery",
@@ -232,7 +243,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/kutub-pdf.net_202010",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/7a/1a/8b7a1ad8-bf54-7125-3875-3260b43ae1ec/9781250301710.jpg/600x600bb.jpg",
     "query": "المريضة الصامتة Silent Patient Alex Michaelides",
     "tags": [
       "mystery",
@@ -260,7 +271,7 @@
     "lang": "en",
     "cat": "mystery_classics",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/olid/OL24364628M-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication125/v4/11/93/3e/11933ef8-8a03-deaf-baae-d0feedd81ca8/1034524528.jpg/600x600bb.jpg",
     "query": "The Hound of the Baskervilles Arthur Conan Doyle كلب آل باسكرفيل",
     "tags": [
       "mystery",
@@ -288,7 +299,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/07/db/97/07db9797-d9be-2651-1773-eb246c9f1c97/1046246839.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/07/db/97/07db9797-d9be-2651-1773-eb246c9f1c97/1046246839.jpg/600x600bb.jpg",
     "query": "الإخوة كارامازوف دوستويفسكي",
     "tags": [
       "classic",
@@ -317,7 +328,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/elshandawily4147",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5d/3d/7e/5d3d7ed2-2dc5-f1f8-c41d-0cc106f16304/1058039742.jpg/600x600bb.jpg",
     "query": "عالم جديد شجاع ألدوس هكسلي Brave New World",
     "tags": [
       "dystopia",
@@ -345,7 +356,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/d9/d2/d7/d9d2d72e-73fa-829d-927a-364c59f35f34/1048937849.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/d9/d2/d7/d9d2d72e-73fa-829d-927a-364c59f35f34/1048937849.jpg/600x600bb.jpg",
     "query": "مزرعة الحيوان جورج أورويل Animal Farm",
     "tags": [
       "dystopia",
@@ -372,7 +383,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/bc/9e/82/bc9e8252-4ee8-3418-057d-c863be85b4ec/1046248421.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/bc/9e/82/bc9e8252-4ee8-3418-057d-c863be85b4ec/1046248421.jpg/600x600bb.jpg",
     "query": "المحاكمة فرانتس كافكا The Trial",
     "tags": [
       "classic",
@@ -400,7 +411,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/elshandawily4502",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/b1/4e/48/b14e4885-0415-3e4b-32b1-e69dace9c908/9781101147061.jpg/600x600bb.jpg",
     "query": "ظل الريح كارلوس زافون",
     "tags": [
       "mystery",
@@ -427,7 +438,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication112/v4/bd/0e/a2/bd0ea207-d88b-1ed0-364f-f41c034c8a65/9780316451383.jpg/600x600bb.jpg",
     "query": "Noise Daniel Kahneman ضجيج كانمان",
     "tags": [
       "psychology",
@@ -456,7 +467,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/d9/36/9c/d9369cf8-bfee-682c-65a8-e6f6ba6419db/1063251902.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/d9/36/9c/d9369cf8-bfee-682c-65a8-e6f6ba6419db/1063251902.jpg/600x600bb.jpg",
     "query": "العادات الذرية Atomic Habits James Clear",
     "tags": [
       "psychology",
@@ -485,7 +496,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication49/v4/b7/ba/69/b7ba69c6-d187-0fb8-e823-7d7641feb40c/9780062407818_marketingimage.jpg/600x600bb.jpg",
     "query": "Never Split the Difference Chris Voss لا تساوم ابدا",
     "tags": [
       "persuasion",
@@ -514,7 +525,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/27/86/59/2786595b-2f1a-4c25-b70b-2c3497dc150e/1060213178.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/27/86/59/2786595b-2f1a-4c25-b70b-2c3497dc150e/1060213178.jpg/600x600bb.jpg",
     "query": "The Laws of Human Nature Robert Greene قوانين الطبيعة البشرية",
     "tags": [
       "psychology",
@@ -543,7 +554,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/61/cb/52/61cb525e-00a2-b6af-e2b1-b1361f62da32/1042053049.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/61/cb/52/61cb525e-00a2-b6af-e2b1-b1361f62da32/1042053049.jpg/600x600bb.jpg",
     "query": "الرجل الذي حسب زوجته قبعة أوليفر ساكس",
     "tags": [
       "neuroscience",
@@ -572,7 +583,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781501144318-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/d1/9d/4c/d19d4c34-2927-a349-878c-0dec2672134f/9781501144332.jpg/600x600bb.jpg",
     "query": "Why We Sleep Matthew Walker",
     "tags": [
       "medicine",
@@ -601,7 +612,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780912912066-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication115/v4/cf/88/e1/cf88e1db-a619-c160-9472-c300842c6b74/9780429627903.jpg/600x600bb.jpg",
     "query": "Rapid Interpretation of EKGs Dale Dubin ECG",
     "tags": [
       "medicine",
@@ -629,7 +640,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780323597128-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/28/52/15/2852158b-514c-5b60-d385-c31b4807de9f/1049788118.jpg/600x600bb.jpg",
     "query": "Guyton Hall Medical Physiology",
     "tags": [
       "medicine",
@@ -658,7 +669,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/67/52/cd/6752cdf4-f858-2fd0-754a-12542d923d2f/9781627790550.jpg/600x600bb.jpg",
     "query": "Being Mortal Atul Gawande الطب والموت",
     "tags": [
       "medicine",
@@ -687,7 +698,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/d6/22/71/d6227198-baa0-7ac7-48a8-c23a85a2066b/9780812988413.jpg/600x600bb.jpg",
     "query": "When Breath Becomes Air عندما يصير النفس هواء",
     "tags": [
       "medicine",
@@ -716,7 +727,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780323393225-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/f2/03/e1/f203e1b6-9a83-c1ef-99ba-8275ddbe16bb/9780323793759.jpg/600x600bb.jpg",
     "query": "Atlas of Human Anatomy Frank Netter",
     "tags": [
       "medicine",
@@ -743,7 +754,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/e6/9e/05/e69e051a-3fb5-7e23-87ef-bf02e27efa9a/yutubya.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/e6/9e/05/e69e051a-3fb5-7e23-87ef-bf02e27efa9a/yutubya.jpg/600x600bb.jpg",
     "query": "يوتوبيا أحمد خالد توفيق",
     "tags": [
       "dystopia",
@@ -771,7 +782,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf",
-    "cover": "https://archive.org/services/img/contact_ikra_20190528",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1516985982i/37911553.jpg",
     "query": "شآبيب أحمد خالد توفيق",
     "tags": [
       "arabic",
@@ -798,7 +809,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf",
-    "cover": "https://archive.org/services/img/20200916_20200916_2024",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1314481218i/8239301.jpg",
     "query": "الطنطورية رضوى عاشور",
     "tags": [
       "arabic",
@@ -826,7 +837,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/92/47/f3/9247f3f8-bf10-19ed-1b1b-9e53be3eeda3/1044323234.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/92/47/f3/9247f3f8-bf10-19ed-1b1b-9e53be3eeda3/1044323234.jpg/600x600bb.jpg",
     "query": "ملحمة الحرافيش نجيب محفوظ",
     "tags": [
       "arabic",
@@ -854,7 +865,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/b7/e3/e0/b7e3e058-43cf-0b4c-4b48-ef3a4ab266b2/0002831842.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/b7/e3/e0/b7e3e058-43cf-0b4c-4b48-ef3a4ab266b2/0002831842.jpg/600x600bb.jpg",
     "query": "Zero to One Peter Thiel من الصفر إلى الواحد",
     "tags": [
       "marketing",
@@ -883,7 +894,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/1_20240325_20240325_1701",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication49/v4/7c/47/e9/7c47e92d-4798-0caf-023d-203f5548b91b/9781785672644.jpg/600x600bb.jpg",
     "query": "Purple Cow Seth Godin البقرة الأرجوانية",
     "tags": [
       "marketing",
@@ -912,7 +923,7 @@
     "lang": "en",
     "cat": "marketing_strategy",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781501139154-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/32/aa/cf/32aacf4a-6b80-377b-6882-44f8f0ad7d7b/9781501139178.jpg/600x600bb.jpg",
     "query": "Leonardo da Vinci Walter Isaacson",
     "tags": [
       "biography",
@@ -941,7 +952,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/68/6f/08/686f083e-6b92-c29a-c89c-eb1fd8d8c2ab/1045337217.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/68/6f/08/686f083e-6b92-c29a-c89c-eb1fd8d8c2ab/1045337217.jpg/600x600bb.jpg",
     "query": "عالم صوفي جوستاين غاردر",
     "tags": [
       "philosophy",
@@ -969,7 +980,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/hsEM3XIsk9yatqSz9Z3ZNstvzkAxoIXTRzyVNJ1E-32lfejVJgL9B2V2bnVX8qIGcQ8Ruyxony2xaPjGMyorWSnDCglYQ-zVDYFOiYKazHpBLDizwcl2A4g0PLmTpyIIFSnMuWaKm3NC4qx_fUsIJAxRqyWTHxa8J_lTPzFmaX_n42m1tp8r0gc5-lOrIqVgbiM2tiF1suwCXmOcaHfELcjmxCTZotfM4ZXmgSQzCxDEExQWftYy95PNUeKgwNZQNCPsSSXP29QUKd04ht_uyoOQD_llteqpODMYCkTZaQ3fMVG2djxwQnzr1b3nR0jtTjNJS-r2wp-wFk8zTVjSSQ.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1704465594i/44166688.jpg",
     "query": "Sapiens Yuval Noah Harari العاقل",
     "tags": [
       "history",
@@ -998,7 +1009,7 @@
     "lang": "de",
     "cat": "languages_skills",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/9a/e0/f4/9ae0f466-952e-1289-a9ae-d34749422ba3/1039550007.jpg/600x600bb.jpg",
     "query": "Grammatik aktiv A1 B1 Cornelsen Deutsch",
     "tags": [
       "language",
@@ -1025,7 +1036,7 @@
     "lang": "en",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781449373320-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/fc/84/ca/fc84ca89-4afb-14d1-f9f3-567cfd0c8768/9781098119027.jpg/600x600bb.jpg",
     "query": "Designing Data Intensive Applications Kleppmann",
     "tags": [
       "tech",
@@ -1052,7 +1063,7 @@
     "lang": "en",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780132350884-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/3b/e5/c4/3be5c448-78d3-7bc4-e3d5-e471803eb028/9780135398548.jpg/600x600bb.jpg",
     "query": "Clean Code Robert Martin",
     "tags": [
       "tech",
@@ -1079,7 +1090,7 @@
     "lang": "en",
     "cat": "mystery_classics",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781250035608-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication6/v4/24/db/7a/24db7af1-e54d-0881-204c-98e702e21b09/9781250035615.jpg/600x600bb.jpg",
     "query": "Malice Keigo Higashino حقد كيجو هيغاشينو",
     "tags": [
       "mystery",
@@ -1107,7 +1118,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/dd/b9/c0/ddb9c0e5-29b5-9bcd-f493-17e6ce7db051/Hum-Books-Cover.jpg/600x600bb.jpg",
     "query": "البيت المائل أجاثا كريستي Crooked House",
     "tags": [
       "mystery",
@@ -1135,7 +1146,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/55/66/e4/5566e4b9-547d-08bf-d7af-862b08c50dd3/1048938003.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/55/66/e4/5566e4b9-547d-08bf-d7af-862b08c50dd3/1048938003.jpg/600x600bb.jpg",
     "query": "الأبله دوستويفسكي",
     "tags": [
       "classic",
@@ -1163,7 +1174,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/ahdgfx_hotmail_451",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/db/81/85/db8185ce-8eb8-c9b6-7874-3c654326c07e/9781068859632.jpg/600x600bb.jpg",
     "query": "فهرنهايت 451 راي برادبري Fahrenheit 451",
     "tags": [
       "dystopia",
@@ -1190,7 +1201,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/Www.jadidpdf.com_20180930",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8e/42/a7/8e42a79c-a6ac-fe9e-eceb-b96611715e0f/9781400044818.d.jpg/600x600bb.jpg",
     "query": "كافكا على الشاطئ هاروكي موراكامي",
     "tags": [
       "mystery",
@@ -1218,7 +1229,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication6/v4/b0/bd/35/b0bd35f5-fbc6-925f-7662-69f899f18436/9781785671463.jpg/600x600bb.jpg",
     "query": "Predictably Irrational Dan Ariely لا عقلاني بشكل متوقع",
     "tags": [
       "psychology",
@@ -1247,7 +1258,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/58/f7/10/58f7105e-a645-b1e4-9786-e9d8c4918e76/1042973923.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/58/f7/10/58f7105e-a645-b1e4-9786-e9d8c4918e76/1042973923.jpg/600x600bb.jpg",
     "query": "Deep Work Cal Newport العمل العميق",
     "tags": [
       "psychology",
@@ -1276,7 +1287,7 @@
     "lang": "en",
     "cat": "psychology_habits",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781594205071-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication71/v4/4e/5f/d4/4e5fd473-c854-9812-1e77-3aca9bdda4ff/9780735222786.jpg/600x600bb.jpg",
     "query": "Behave Robert Sapolsky",
     "tags": [
       "neuroscience",
@@ -1305,7 +1316,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/0c/06/fc/0c06fc72-8182-d92d-ef73-d149fda9b013/1042020915.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/0c/06/fc/0c06fc72-8182-d92d-ef73-d149fda9b013/1042020915.jpg/600x600bb.jpg",
     "query": "Essentialism Greg McKeown الجوهرية",
     "tags": [
       "habits",
@@ -1334,7 +1345,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780702083471-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/80/f7/2e80f7f8-264f-42c0-28e8-5ba9529ac7fc/1049771544.jpg/600x600bb.jpg",
     "query": "Davidson Principles Practice of Medicine",
     "tags": [
       "medicine",
@@ -1361,7 +1372,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781260452310-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/6c/fb/06/6cfb064f-4f80-1934-ac25-7cd6f0eedc62/9781259641169.jpg/600x600bb.jpg",
     "query": "Basic Clinical Pharmacology Katzung",
     "tags": [
       "medicine",
@@ -1388,7 +1399,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781496346759-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/45/dd/67/45dd6724-a2dd-84d0-d387-74c67ea19d75/9781975195953.jpg/600x600bb.jpg",
     "query": "Snell Clinical Neuroanatomy",
     "tags": [
       "medicine",
@@ -1416,7 +1427,7 @@
     "lang": "en",
     "cat": "medicine_neuro",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781439170915-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/93/97/47/9397474b-f6f8-ce6b-e81f-fecf5354f931/9781439181713.jpg/600x600bb.jpg",
     "query": "The Emperor of All Maladies Mukherjee",
     "tags": [
       "medicine",
@@ -1498,7 +1509,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/65/b2/3b/65b23b29-ae0a-865a-5d8e-65e0421c854b/1047531189.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/65/b2/3b/65b23b29-ae0a-865a-5d8e-65e0421c854b/1047531189.jpg/600x600bb.jpg",
     "query": "رجال في الشمس غسان كنفاني",
     "tags": [
       "arabic",
@@ -1525,7 +1536,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf",
-    "cover": "https://archive.org/services/img/elshandawily8384",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1503755688i/3438000.jpg",
     "query": "ثلاثية غرناطة رضوى عاشور",
     "tags": [
       "arabic",
@@ -1553,7 +1564,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/af/93/9b/af939bd0-2d45-0616-3774-4518a50144e2/0001146507.jpg/600x600bb.jpg",
     "query": "The Lean Startup Eric Ries",
     "tags": [
       "business",
@@ -1582,7 +1593,7 @@
     "lang": "en",
     "cat": "marketing_strategy",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780062273208-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/00/9e/f8/009ef80b-082d-4a91-deea-cad3dd56085f/9782100787975-001-X.jpeg/600x600bb.jpg",
     "query": "The Hard Thing About Hard Things Ben Horowitz",
     "tags": [
       "business",
@@ -1610,7 +1621,7 @@
     "lang": "en",
     "cat": "marketing_strategy",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780743264747-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/eb/09/e4/eb09e4db-af4c-a6bd-41b9-8d60abca3523/9788499926407.jpg/600x600bb.jpg",
     "query": "Einstein His Life and Universe Walter Isaacson",
     "tags": [
       "biography",
@@ -1638,7 +1649,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/13/51/37/135137ff-a1f1-761d-279c-52cd99ec68d4/1042348753.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/13/51/37/135137ff-a1f1-761d-279c-52cd99ec68d4/1042348753.jpg/600x600bb.jpg",
     "query": "التأملات ماركوس أوريليوس Meditations",
     "tags": [
       "philosophy",
@@ -1666,7 +1677,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/97/2f/9d/972f9d17-ae81-9aad-4afe-6b45f84e660c/1041782614.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/97/2f/9d/972f9d17-ae81-9aad-4afe-6b45f84e660c/1041782614.jpg/600x600bb.jpg",
     "query": "مقدمة ابن خلدون",
     "tags": [
       "history",
@@ -1694,7 +1705,7 @@
     "lang": "de",
     "cat": "languages_skills",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1778058192i/251881036.jpg",
     "query": "Hueber Deutsch B1 B2 Wortschatz Grammatik",
     "tags": [
       "language",
@@ -1721,7 +1732,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388178978i/608211.jpg",
     "query": "تخطيط القلب الكهربائي ECG بالعربية",
     "tags": [
       "medicine",
@@ -1749,7 +1760,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication/v4/17/2d/6a/172d6aa2-3dfb-e7f3-9cee-906f649384bb/177590009.jpg/600x600bb.jpg",
     "query": "علم الأدوية السريرية بالعربي Pharmacology",
     "tags": [
       "medicine",
@@ -1777,7 +1788,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1527535135i/31151257.jpg",
     "query": "علم التشريح السريري والأعصاب",
     "tags": [
       "medicine",
@@ -1806,7 +1817,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1444115323i/26873826.jpg",
     "query": "قواعد اللغة الألمانية للمبتدئين بالعربية",
     "tags": [
       "language",
@@ -1834,7 +1845,7 @@
     "lang": "en",
     "cat": "languages_skills",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9781473683372-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/d9/1e/f2/d91ef2cb-4c5d-c721-3090-540d4c006f24/9781473683389.jpg/600x600bb.jpg",
     "query": "Short Stories in German Olly Richards",
     "tags": [
       "language",
@@ -1861,7 +1872,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1418768948i/22514127.jpg",
     "query": "البرمجة بلغة بايثون حسوب",
     "tags": [
       "tech",
@@ -1889,7 +1900,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/01/42/70/014270c6-d160-37e4-e5cf-5f98603a9535/1067821858.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/01/42/70/014270c6-d160-37e4-e5cf-5f98603a9535/1067821858.jpg/600x600bb.jpg",
     "query": "Grokking Algorithms مدخل الى الخوارزميات",
     "tags": [
       "tech",
@@ -1917,7 +1928,7 @@
     "lang": "en",
     "cat": "history_thought",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780192854230-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/48/17/66/48176644-dd21-c53e-5563-21dcd8f62686/cover.jpg/600x600bb.jpg",
     "query": "The Problems of Philosophy Bertrand Russell",
     "tags": [
       "philosophy",
@@ -1944,7 +1955,7 @@
     "lang": "en",
     "cat": "history_thought",
     "format": "epub / pdf",
-    "cover": "https://covers.openlibrary.org/b/isbn/9780300143324-M.jpg?default=false",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/d2/8c/c3/d28cc3e4-7c49-eaf4-cad5-672538dc3805/9780300132076.jpg/600x600bb.jpg",
     "query": "A Little History of the World Gombrich",
     "tags": [
       "history",
@@ -1971,7 +1982,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/18/f2/d1/18f2d179-fefb-a156-8bd9-2e218bd6ef8d/cover.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/18/f2/d1/18f2d179-fefb-a156-8bd9-2e218bd6ef8d/cover.jpg/600x600bb.jpg",
     "query": "بين القصرين نجيب محفوظ",
     "tags": [
       "arabic",
@@ -2000,7 +2011,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/b0/f8/29/b0f829a2-3509-fd51-cf1d-583e7323f6df/1044806196.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/b0/f8/29/b0f829a2-3509-fd51-cf1d-583e7323f6df/1044806196.jpg/600x600bb.jpg",
     "query": "قصر الشوق نجيب محفوظ",
     "tags": [
       "arabic",
@@ -2028,7 +2039,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/bb/a7/ca/bba7caa2-dc69-5b28-781a-9ca9efc270a7/1044806022.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/bb/a7/ca/bba7caa2-dc69-5b28-781a-9ca9efc270a7/1044806022.jpg/600x600bb.jpg",
     "query": "اللص والكلاب نجيب محفوظ",
     "tags": [
       "arabic",
@@ -2057,7 +2068,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/56/5a/43/565a43fa-c9b2-8048-f1f5-3fc266c9647b/1044323283.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/56/5a/43/565a43fa-c9b2-8048-f1f5-3fc266c9647b/1044323283.jpg/600x600bb.jpg",
     "query": "زقاق المدق نجيب محفوظ",
     "tags": [
       "arabic",
@@ -2085,7 +2096,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/df/34/56/df345659-5d19-0000-735f-c21b90ab2656/1044806089.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/df/34/56/df345659-5d19-0000-735f-c21b90ab2656/1044806089.jpg/600x600bb.jpg",
     "query": "ثرثرة فوق النيل نجيب محفوظ",
     "tags": [
       "arabic",
@@ -2113,7 +2124,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/ad/7a/61/ad7a6132-4d80-e52a-b902-8c59b4e346b2/1041766856.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/ad/7a/61/ad7a6132-4d80-e52a-b902-8c59b4e346b2/1041766856.jpg/600x600bb.jpg",
     "query": "الأيام طه حسين",
     "tags": [
       "arabic",
@@ -2141,7 +2152,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/51/f5/4b/51f54b3e-30db-25f0-5a86-b5f468c48fd4/1047530751.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/51/f5/4b/51f54b3e-30db-25f0-5a86-b5f468c48fd4/1047530751.jpg/600x600bb.jpg",
     "query": "دعاء الكروان طه حسين",
     "tags": [
       "arabic",
@@ -2197,7 +2208,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1542769278i/42073133.jpg",
     "query": "عودة الروح توفيق الحكيم",
     "tags": [
       "arabic",
@@ -2225,7 +2236,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/d7/27/3c/d7273cb0-0d11-4c93-cf85-21ad79441467/1041927201.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/d7/27/3c/d7273cb0-0d11-4c93-cf85-21ad79441467/1041927201.jpg/600x600bb.jpg",
     "query": "الحرام يوسف إدريس",
     "tags": [
       "arabic",
@@ -2253,7 +2264,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/65/b2/3b/65b23b29-ae0a-865a-5d8e-65e0421c854b/1047531189.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/65/b2/3b/65b23b29-ae0a-865a-5d8e-65e0421c854b/1047531189.jpg/600x600bb.jpg",
     "query": "رجال في الشمس غسان كنفاني",
     "tags": [
       "arabic",
@@ -2281,7 +2292,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dc/01/f1/dc01f1e0-bf64-187e-ddfb-24abd460d8d0/1047531205.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dc/01/f1/dc01f1e0-bf64-187e-ddfb-24abd460d8d0/1047531205.jpg/600x600bb.jpg",
     "query": "عائد إلى حيفا غسان كنفاني",
     "tags": [
       "arabic",
@@ -2309,7 +2320,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/dodylonging_gmail_20161205_2037",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/63/8f/bb/638fbb8a-88de-587e-9803-4f5da3b4fabb/cover.jpg/600x600bb.jpg",
     "query": "موسم الهجرة إلى الشمال الطيب صالح",
     "tags": [
       "arabic",
@@ -2337,7 +2348,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/dNpVGqWEBfpW5kCgme9Dv7JhygrcmSnzG-aq_w9ljHPNVbnCHRrWv5f8LYcA_71WcaqClEfYZOneDCchpkthh3SkT6sud5oT-m-xJG0cKxOIcUMjmBohvD1FP_GMJtjOm0igQDHor_sWwnbCfagMcfFaUrgRHyuq-fTsrOKhakI-6WtxNex4JkqIboa71iHbkGPqXd9ONgGvrH8HVAD4KyQLf2KPkkNULPbkFGXpcOTxnMDuN4UlKPOiZODZTDSGne429twYq3scWSpJ_wltAc3tfU7rnmDAlhiAAz9W3gEU-jI_3_Mgn5Is6WfevDB8yFlNk0eD6jK2zxGdrSChjQ.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1336743682i/13637412.jpg",
     "query": "ساق البامبو سعود السنعوسي",
     "tags": [
       "arabic",
@@ -2392,7 +2403,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/ahisis19_gmail_1",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1350916209i/16102159.jpg",
     "query": "يسمعون حسيسها أيمن العتوم",
     "tags": [
       "arabic",
@@ -2420,7 +2431,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/pdf_20250120",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1465906318i/30612235.jpg",
     "query": "في ممر الفئران أحمد خالد توفيق",
     "tags": [
       "arabic",
@@ -2448,7 +2459,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/amgadcenter_hotmail_20160225_0907",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1293877585i/10088913.jpg",
     "query": "مخطوطة بن إسحاق حسن الجندي",
     "tags": [
       "arabic",
@@ -2503,7 +2514,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/20200416_20200416_1406",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1485793018i/34068331.jpg",
     "query": "إيكادولي حنان لاشين",
     "tags": [
       "arabic",
@@ -2531,7 +2542,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/TISh7YPd-q7CAPK0BpMLpK56Op69JgDI-ZqoIgKPU2QuAbfaeGWaI_WL4xPjC9sKlp2MEur7tRJG687iVxtiHqAiPoK3lBIkcuHUYKdcBvr2tfTk8_BnyT3G56xhzR2AP7rpUNyNHWTmfuWJ2gVhs54CBTOummYS0CVSlfvIthvH9_WWLdXaiN6yp70TvOMi6rjG2sev1-CzyA0e0VgXuZo33Ksoh7fVA2Ns2F6qmgwZQBFgwsHoBtVkmpqQ4zgZmvk0rXuA4Nc9D8R_9E4Dp9hNjqOSaGaYqOZtQzZtelWwREcvQnUgkUQgZFzE7JFNcLybIaeLXAOf9LGmT3VQtg.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1663359200i/53009768.jpg",
     "query": "ليطمئن قلبي أدهم شرقاوي",
     "tags": [
       "arabic",
@@ -2559,7 +2570,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ac/4b/bf/ac4bbf4e-df0f-149b-06a6-be27e775e1ab/1069036489.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ac/4b/bf/ac4bbf4e-df0f-149b-06a6-be27e775e1ab/1069036489.jpg/600x600bb.jpg",
     "query": "عزازيل يوسف زيدان",
     "tags": [
       "arabic",
@@ -2615,7 +2626,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1389106924i/17185260.jpg",
     "query": "العبرات مصطفى لطفي المنفلوطي",
     "tags": [
       "arabic",
@@ -2643,7 +2654,7 @@
     "lang": "ar",
     "cat": "arabic_novels",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/b7/83/95/b7839574-ebce-cec1-830a-55749c2c6f7f/cover.jpg/600x600bb.jpg",
     "query": "وحي القلم مصطفى صادق الرافعي",
     "tags": [
       "arabic",
@@ -2671,7 +2682,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1636410084i/59573034.jpg",
     "query": "جريمة في قطار الشرق السريع أجاثا كريستي",
     "tags": [
       "mystery",
@@ -2700,7 +2711,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1791591293i/260816653.jpg",
     "query": "ثم لم يبق أحد أجاثا كريستي",
     "tags": [
       "mystery",
@@ -2729,7 +2740,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1415854240i/11552437.jpg",
     "query": "موت على النيل أجاثا كريستي",
     "tags": [
       "mystery",
@@ -2758,7 +2769,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1338199605i/14625225.jpg",
     "query": "مغامرات شيرلوك هولمز آرثر كونان دويل",
     "tags": [
       "mystery",
@@ -2786,7 +2797,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/arabicbooks_book_20260503_fe1558",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/3e/8f/7c/3e8f7ccb-0974-086f-0c68-2e5a58be0d7f/1045715578.jpg/600x600bb.jpg",
     "query": "كلب آل باسكرفيل آرثر كونان دويل",
     "tags": [
       "mystery",
@@ -2815,7 +2826,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/06/1b/b7/061bb739-56a7-ffbd-712d-3d24dc58a4d2/1048938029.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/06/1b/b7/061bb739-56a7-ffbd-712d-3d24dc58a4d2/1048938029.jpg/600x600bb.jpg",
     "query": "الجريمة والعقاب دوستويفسكي",
     "tags": [
       "classic",
@@ -2844,7 +2855,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/78/66/dc/7866dc2c-8704-ba11-19ac-80310091f9b2/1044145637.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/78/66/dc/7866dc2c-8704-ba11-19ac-80310091f9b2/1044145637.jpg/600x600bb.jpg",
     "query": "الليالي البيضاء دوستويفسكي",
     "tags": [
       "classic",
@@ -2872,7 +2883,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/noor-book.com-7-2",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1778832437i/252243937.jpg",
     "query": "المقامر دوستويفسكي",
     "tags": [
       "classic",
@@ -2900,7 +2911,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/84/4d/53/844d532d-e803-7280-0792-200771d0b08f/cover.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/84/4d/53/844d532d-e803-7280-0792-200771d0b08f/cover.jpg/600x600bb.jpg",
     "query": "البؤساء فيكتور هوجو",
     "tags": [
       "classic",
@@ -2956,7 +2967,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/dalilalshahed1029",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1322318973i/2318863.jpg",
     "query": "شيفرة دافنشي دان براون",
     "tags": [
       "mystery",
@@ -3042,7 +3053,7 @@
     "lang": "ar",
     "cat": "mystery_classics",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/contact_ikra_20190610_2150",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1650529254i/60855179.jpg",
     "query": "مئة عام من العزلة ماركيز",
     "tags": [
       "classic",
@@ -3070,7 +3081,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/J3-dwV1mJnxuUY7gCiVvzdaMLQNl_awmHWAN-nUT14JpNdUIfBiJXjOdhsTyGnmzRlY-20K05W1c9ezh7_s4Ht6OK5MwdaK5zj5I2Q3N7a-6besnrfpeiYFj110eUXOu6Wf80bwqeYNEDmtM1yvwL9LIYiYe0tW34IeJlMDZ2bCRLdhn9tI8Nui5VgvATBpyDKFOQ7zeq8jAQ-isY2a03MMpaR0FxeAbntLvTi4_HH9N9iCeKOvBs5UWw_zyPWlqjCQ4dFnwfyjSx9R5da8OcrRAqDaKobPryjl1-0DPsyEgobldg3qQAfcWrh_Msr-agMaMQGxBemSofbE7YSbdlQ.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1520569183i/39087747.jpg",
     "query": "علاقات خطرة محمد طه",
     "tags": [
       "psychology",
@@ -3098,7 +3109,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/NwEPypjTsvdMgwcy1bBu7AFy8bY97MWI6RJoeOltYZwNO-P4dIlGTKYiYuv2U3BSxF58gf7Ip4h4TY34EcFs3OWURVofHP_7-ho2VRVqh36bQcWuRl1mz2i6KvbgzzqPZOZ_9a4t22Q4d5TIbYlnUx3DgzW_YZ-9F9PV6sn8ncrbXTVVnRjQcH2R3SsZFfR-DGv9pvDpoWD_k1VkXMj8ESs9PgjHt5Q6LqC9zAeUD7NW1h4Jg-ngMO--Zhd4f7EgScRR5QSApXHLzoF-JqbH2q7OPjTucdat-kFkFVifvnIFuYXZhExDiq8N29Ud82niM63K62Ak2yZY1S-WWNHQQA.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1454879090i/28952411.jpg",
     "query": "الخروج عن النص محمد طه",
     "tags": [
       "psychology",
@@ -3127,7 +3138,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://covers.openlibrary.org/b/id/10859875-M.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1547415363i/43444947.jpg",
     "query": "لأ بطعم الفلامنكو محمد طه",
     "tags": [
       "psychology",
@@ -3155,7 +3166,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/freebookar_20230920",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1718265226i/78671406.jpg",
     "query": "ممتلئ بالفراغ عماد رشاد عثمان",
     "tags": [
       "psychology",
@@ -3184,7 +3195,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/DmnxwueeUgTnZPKgShNArj7Hd4jSoVjCXgVJSLNh2hbW_8RAqNV70jyat75yIrUG7h24jTDlwGtFxXW2WNzEp7zNRGf12_9RYMx25OWnd-H--s2a_DRZZu39RbXE7mljj4JeS9EPmRWG40BwbIqHLEsV2ean1CwCbwCHvGfBtFQpAo87mDzaDRw8VifEpRdUG6Z4CEmpm9XlsNyXNkwWTZkSK4PxXY5WdsbI56UPy1ScIyOgLuInlVj6q6jaQdMDe0H_Iy9Lsm9XUnF7GCKc7ytrpqhkE-RaK5I7ubqa4pNpiuDUbYDD5EvqMSaAOTMcUOV0EHf7KNmYLYTERTnMWg.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1580500755i/50641625.jpg",
     "query": "أبي الذي أكره عماد رشاد عثمان",
     "tags": [
       "psychology",
@@ -3212,7 +3223,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/E4FVrxdg87qsDNUmh3gRnrkSAfnxANeXSEiAFUpTsjnItNT1VeH-48rBq0l2llB7Bnl_nHa44_TQMs3w93FhzyE-DPS0jRy9SvbtSOhTIjhE16ApYiusMV3HuFMkLcbpmxTphmUqp7T0qM2hCiQYw_ZwvGpewAtPfDQ_oPZ_uGYzMAq97Xmdo9CfeIsC2KSUJ8c16G1bbQ4gjHO0ceSiV022moy8_RZzT3SDAAspe7rwhPeUbzZjJdJJDYtyf-4GrEf4HiKjFYV0tZzewrZzcLTCGlJx7OTIGIFSw5LMzMsSJZji2GPWmPpJ1cjL6sgGUKPUKKZszg1ivCBDQupDpw.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1489735107i/34611830.jpg",
     "query": "الشخصية القوية ياسر الحزيمي",
     "tags": [
       "psychology",
@@ -3241,7 +3252,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/jamal6565_googlemail_8_20140623",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1346018455i/15850972.jpg",
     "query": "قوة التحكم في الذات إبراهيم الفقي",
     "tags": [
       "psychology",
@@ -3270,7 +3281,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "https://archive.org/services/img/AAlexandrina-017590",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1390995685i/6136509.jpg",
     "query": "خوارق اللاشعور علي الوردي",
     "tags": [
       "psychology",
@@ -3298,7 +3309,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1521252502i/13121358.jpg",
     "query": "الإنسان يبحث عن المعنى فيكتور فرانكل",
     "tags": [
       "psychology",
@@ -3327,7 +3338,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1793728790i/263150411.jpg",
     "query": "كيف تكسب الأصدقاء وتؤثر في الناس ديل كارنيجي",
     "tags": [
       "psychology",
@@ -3356,7 +3367,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1382172100i/18688076.jpg",
     "query": "العادات السبع للناس الأكثر فعالية ستيفن كوفي",
     "tags": [
       "psychology",
@@ -3385,7 +3396,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1741271435i/228818974.jpg",
     "query": "التأثير علم نفس الإقناع روبرت سيالديني",
     "tags": [
       "psychology",
@@ -3414,7 +3425,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1544569080i/43199844.jpg",
     "query": "التفكير السريع والبطيء دانيال كانمان",
     "tags": [
       "psychology",
@@ -3443,7 +3454,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1652255240i/61072928.jpg",
     "query": "48 قانونا للقوة روبرت غرين",
     "tags": [
       "psychology",
@@ -3472,7 +3483,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1657456735i/61418683.jpg",
     "query": "أطلس تشريح جسم الإنسان بالعربية PDF",
     "tags": [
       "medicine",
@@ -3501,7 +3512,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1522855262i/39717373.jpg",
     "query": "علم وظائف الأعضاء فيزيولوجيا طبية عربي PDF",
     "tags": [
       "medicine",
@@ -3528,7 +3539,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1181987628i/1219715.jpg",
     "query": "قراءة تخطيط القلب ECG بالعربية PDF",
     "tags": [
       "medicine",
@@ -3556,7 +3567,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1696233917i/156689044.jpg",
     "query": "علم الأدوية الفارماكولوجي بالعربية PDF",
     "tags": [
       "medicine",
@@ -3583,7 +3594,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1348339554i/6171667.jpg",
     "query": "الإسعافات الأولية والطوارئ الطبية PDF",
     "tags": [
       "medicine",
@@ -3611,7 +3622,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1326463138i/3660324.jpg",
     "query": "لغز الموت مصطفى محمود",
     "tags": [
       "medicine",
@@ -3640,7 +3651,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1631001036i/58941958.jpg",
     "query": "القانون في الطب ابن سينا PDF",
     "tags": [
       "medicine",
@@ -3668,7 +3679,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388202012i/334792.jpg",
     "query": "علم الأعصاب والدماغ بالعربية PDF",
     "tags": [
       "medicine",
@@ -3697,7 +3708,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/e7ogz91OyRe8eSNvzsc8txKDM9YQml343K1SnnxVvslFuIUYLOMLEUBbPlRJCZ7IqREDoG0AV9LAs6uuWW9WX7BlvV2VMjxzZzNRw0awhf6IDT7tIZpC3CQ2Z8Vqd8M_AJFXa96gZ1EPVMNZxPEOH0O4kwj-TlXi2see_Sqbml8aM-PBXeCKI8CH93oyTfYcRyD8IakdTKFbXk1_lurYkhmG2_vXN5NJlGXJNWFSAQQ3S6aygw8e4MgY6tKTXKT6Ciq0ixrMwuEXgobQlfw83jie3-NWrN8EhqPlLYHi7JVSlIaNZivI5HeGzsO30DJoxDZPpXaw7gwXiKtC2b2mzQ.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1466682460i/2422577.jpg",
     "query": "الأب الغني والأب الفقير روبرت كيوساكي",
     "tags": [
       "finance",
@@ -3725,7 +3736,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/jjUgzJyyC-fbpJy4C9lnzNJN190fIgbV9JbyQa-uth9Il0pakavWNwl_2dFRdp8xCtf-q22JGXTIbyrhGkGej_k52WdNvrbhLTED6tk1gQWACh2CUFCNSDs0wsXCkNXHnB5tv1LHnwxidK03yZ7cGMQmlXWW2MUeDPEBO1reWc9gV389e28CJxZ9Ml3tARr9uGDs0Dw9yCGUYbRggJlyQaaXJfTLuK6Jg7ynO2YRt8G5GIo7_V9VmEoGKa8e3QLXQb6ATqX_j9sZB576I09chuJj91ObttefwEOY3dX5F2udblgYWR_bIm0Be9Ls7KzfEOozu1Qa7Q51G7LtQgGmdg.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1269272837i/3217314.jpg",
     "query": "أغنى رجل في بابل جورج كلاسون",
     "tags": [
       "finance",
@@ -3753,7 +3764,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/Mc6ysi313gojr5gsW_OlO3PjGsyxZxM5j4-jcLExOe7oKA8NnMwJhpmRd1XtQ6Q0xZChmGmXiGgusIAUjZ7WdRNkj896Re-MrbCMkKDsc_hxl-5meA9388hUrBQAZewV6o5XRZwb1MWlmEkKd7VflZRGXr75ssKbpbOoG8xjo-fmsgmPueuyWiYtvrGQvyrwMWPl6oXwKRHm7L8aplv2JDl5RXg7uI8UXoE94qzx9Vlu8epNS5NFP9ipKfyJMGRWD1lXZyzYcenRwTHM_EDlIFwANRB944Ju1D6bQr2UhBwMz8WMMLFC4AsnX9DegFySOJYXXAeKv6jeeWNhbVnmew.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1273293197i/8151187.jpg",
     "query": "فكر تصبح غنيا نابليون هيل",
     "tags": [
       "business",
@@ -3781,7 +3792,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/vj51VT4uVUkJf1Rpm4kFDKWJ8tidQ3u7n0eOE6O0oFFWi8lHrc1N-QrcomIYte6lDX_Vc1umAp4DTEppqkxPg_NxZJ_nvhh_TRmWE9f8yTnhKDGkC6nSSx7OQXKfHy-NXQ_uBCfmzBGFkGHZ562I5mq3qA0KBSA9ErOIKLrtJSXy8W5fb07MmCg3YdgBZMZPMlUuoD3eybghJU5AglEcHBLFReCe-XsbwfVjr7-_bN1CUm5fov3Zmg5kh_xPh7Zd4eNm2MZ1GX614a4sxCX5kDLk9OBQnJJ07XhT_2s6_WcqPdoyn1u-8mw-vqiHdcS0dmIIW3nBLbHnH06Ye8tHeA.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1258092549i/6886613.jpg",
     "query": "صناعة القائد طارق السويدان",
     "tags": [
       "leadership",
@@ -3810,7 +3821,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1784353091i/34465816.jpg",
     "query": "استراتيجية المحيط الأزرق بالعربية PDF",
     "tags": [
       "marketing",
@@ -3839,7 +3850,7 @@
     "lang": "ar",
     "cat": "marketing_strategy",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1614352781i/33123736.jpg",
     "query": "فن الحرب سون تزو PDF",
     "tags": [
       "strategy",
@@ -3868,7 +3879,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/97/2f/9d/972f9d17-ae81-9aad-4afe-6b45f84e660c/1041782614.jpg/400x400bb.jpg",
+    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/97/2f/9d/972f9d17-ae81-9aad-4afe-6b45f84e660c/1041782614.jpg/600x600bb.jpg",
     "query": "مقدمة ابن خلدون PDF",
     "tags": [
       "history",
@@ -3897,7 +3908,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1355776811i/17134365.jpg",
     "query": "طوق الحمامة ابن حزم",
     "tags": [
       "arabic",
@@ -3925,7 +3936,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1305901069i/11363140.jpg",
     "query": "شروط النهضة مالك بن نبي",
     "tags": [
       "thought",
@@ -3953,7 +3964,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "https://cdn4.telesco.pe/file/ByL3yRj73DEC7VpfQeeKtN6O5OBQu56jQCHzVi_Om6ul6SyC0pQIefKxbK74-HZZO0hCS0EhWsmPlAuqtFjQ4ulWspa43Db6O_BfCxDkmasZohI7oYPBb2YSOCL7X_cr7WujDflO73e06IHrizc8Lzvl6Wb2oNSGDHuGI4iD9Fi-UHxKiAmStk34dDSRQiCXKTvTtbVZZwX7Sqpu1aB6O7e2E9vT6txiXK9NmP1f3y711gBLXxkQfgxRxWOXenfZfQYxKTUUjJNmkW3dYeuz-ruJ8N3fdb723G_vDXRI2c29tZxbYY7wOJQrHE921U3nw-gCfyBG6iEJSHgDd-LTmg.jpg",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1515658411i/6092250.jpg",
     "query": "الإسلام بين الشرق والغرب علي عزت بيجوفيتش",
     "tags": [
       "philosophy",
@@ -3981,7 +3992,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1234710628i/3831344.jpg",
     "query": "رحلتي الفكرية عبد الوهاب المسيري",
     "tags": [
       "philosophy",
@@ -4009,7 +4020,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1787663025i/257473002.jpg",
     "query": "عبقرية عمر عباس محمود العقاد",
     "tags": [
       "history",
@@ -4037,7 +4048,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1320939609i/3335314.jpg",
     "query": "التفكير فريضة إسلامية العقاد",
     "tags": [
       "philosophy",
@@ -4064,7 +4075,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1514576297i/37768402.jpg",
     "query": "المنقذ من الضلال الغزالي",
     "tags": [
       "philosophy",
@@ -4092,7 +4103,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1295035637i/10222594.jpg",
     "query": "جدد حياتك محمد الغزالي",
     "tags": [
       "thought",
@@ -4120,7 +4131,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1318926619i/12366539.jpg",
     "query": "قصة الأندلس راغب السرجاني",
     "tags": [
       "history",
@@ -4147,7 +4158,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1343174413i/15768695.jpg",
     "query": "النحو الواضح علي الجارم ومصطفى أمين",
     "tags": [
       "arabic",
@@ -4175,7 +4186,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1553812852i/6868758.jpg",
     "query": "البلاغة الواضحة علي الجارم",
     "tags": [
       "arabic",
@@ -4203,7 +4214,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1484436029i/33859033.jpg",
     "query": "فقه اللغة وسر العربية الثعالبي",
     "tags": [
       "arabic",
@@ -4230,7 +4241,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1392823975i/6657370.jpg",
     "query": "البيان والتبيين الجاحظ",
     "tags": [
       "arabic",
@@ -4258,7 +4269,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1622853713i/58262254.jpg",
     "query": "تعلم اللغة الألمانية للمبتدئين بالعربية PDF",
     "tags": [
       "german",
@@ -4286,7 +4297,7 @@
     "lang": "ar",
     "cat": "languages_skills",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1387702957i/1623567.jpg",
     "query": "قواعد اللغة الإنجليزية بالشرح العربي PDF",
     "tags": [
       "english",
@@ -4314,7 +4325,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1418765169i/23241059.jpg",
     "query": "البرمجة بلغة بايثون حسوب PDF",
     "tags": [
       "programming",
@@ -4342,7 +4353,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1308260856i/8910666.jpg",
     "query": "تعلم جافاسكربت بالعربية حسوب PDF",
     "tags": [
       "programming",
@@ -4370,7 +4381,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1344692678i/11724436.jpg",
     "query": "سطر أوامر لينكس بالعربية PDF",
     "tags": [
       "linux",
@@ -4398,7 +4409,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1478536137i/32899495.jpg",
     "query": "مقدمة الذكاء الاصطناعي وتعلم الآلة بالعربية PDF",
     "tags": [
       "ai",
@@ -4426,7 +4437,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1694953661i/138613341.jpg",
     "query": "قواعد البيانات SQL بالعربية حسوب PDF",
     "tags": [
       "sql",
@@ -4454,7 +4465,7 @@
     "lang": "ar",
     "cat": "tech_ai",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1347415849i/1914619.jpg",
     "query": "أساسيات الأمن السيبراني بالعربية PDF",
     "tags": [
       "security",
@@ -4483,7 +4494,7 @@
     "cat": "mystery_classics",
     "format": "pdf / epub",
     "fame": 100,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1731402004i/221448301.jpg",
     "query": "الكونت دي مونت كريستو ألكسندر دوما",
     "tags": [
       "classic",
@@ -4511,7 +4522,7 @@
     "cat": "mystery_classics",
     "format": "pdf / epub",
     "fame": 99,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1646444605i/485894.jpg",
     "query": "رواية المسخ فرانس كافكا",
     "tags": [
       "classic",
@@ -4539,7 +4550,7 @@
     "cat": "mystery_classics",
     "format": "pdf / epub",
     "fame": 99,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1748803752i/5999226.jpg",
     "query": "رواية الغريب ألبير كامو",
     "tags": [
       "classic",
@@ -4567,7 +4578,7 @@
     "cat": "mystery_classics",
     "format": "pdf / epub",
     "fame": 98,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1605907620i/55967450.jpg",
     "query": "صورة دوريان غراي أوسكار وايلد",
     "tags": [
       "classic",
@@ -4595,7 +4606,7 @@
     "cat": "arabic_novels",
     "format": "pdf / epub",
     "fame": 98,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1505513568i/5935144.jpg",
     "query": "رواية خان الخليلي نجيب محفوظ",
     "tags": [
       "arabic",
@@ -4623,7 +4634,7 @@
     "cat": "arabic_novels",
     "format": "pdf / epub",
     "fame": 99,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1265525892i/7704143.jpg",
     "query": "رواية تراب الماس أحمد مراد",
     "tags": [
       "arabic",
@@ -4651,7 +4662,7 @@
     "cat": "arabic_novels",
     "format": "pdf / epub",
     "fame": 98,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1696917724i/145202155.jpg",
     "query": "المعذبون في الأرض طه حسين هنداوي",
     "tags": [
       "arabic",
@@ -4679,7 +4690,7 @@
     "cat": "arabic_novels",
     "format": "pdf",
     "fame": 97,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1403045796i/20317106.jpg",
     "query": "رواية هيبتا محمد صادق",
     "tags": [
       "arabic",
@@ -4707,7 +4718,7 @@
     "cat": "psychology_habits",
     "format": "pdf / epub",
     "fame": 100,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1694742793i/58557356.jpg",
     "query": "عقدك النفسية سجنك الأبدي يوسف الحسني",
     "tags": [
       "psychology",
@@ -4735,7 +4746,7 @@
     "cat": "psychology_habits",
     "format": "pdf / epub",
     "fame": 98,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1305433310i/11371058.jpg",
     "query": "كتاب قوة الآن إيكهارت تول بالعربية",
     "tags": [
       "psychology",
@@ -4764,7 +4775,7 @@
     "cat": "psychology_habits",
     "format": "pdf / epub",
     "fame": 99,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1594559067i/18693771.jpg",
     "query": "الجسد يتذكر كل شيء بيسل فان دير كولك",
     "tags": [
       "psychology",
@@ -4793,7 +4804,7 @@
     "cat": "history_thought",
     "format": "pdf / epub",
     "fame": 99,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1327747042i/13432392.jpg",
     "query": "طبائع الاستبداد عبد الرحمن الكواكبي",
     "tags": [
       "history",
@@ -4821,7 +4832,7 @@
     "cat": "history_thought",
     "format": "pdf / epub",
     "fame": 100,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1745919711i/214499094.jpg",
     "query": "قصة الحضارة ول ديورانت بالعربية",
     "tags": [
       "history",
@@ -4849,7 +4860,7 @@
     "cat": "marketing_strategy",
     "format": "pdf / epub",
     "fame": 97,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1616322597i/57476813.jpg",
     "query": "ابدأ بلماذا سايمون سينك بالعربية",
     "tags": [
       "marketing",
@@ -4878,7 +4889,7 @@
     "cat": "medicine_neuro",
     "format": "pdf",
     "fame": 99,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1178682308i/821821.jpg",
     "query": "Grays Anatomy for Students Drake PDF",
     "tags": [
       "medicine",
@@ -4906,7 +4917,7 @@
     "cat": "languages_skills",
     "format": "pdf",
     "fame": 98,
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1528148865i/24642354.jpg",
     "query": "Menschen A1 A2 B1 Deutsch كتاب",
     "tags": [
       "german",
@@ -4933,7 +4944,7 @@
     "lang": "ar",
     "cat": "medicine_neuro",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1615281612i/57357452.jpg",
     "query": "المخ الأبله دين برنيت The Idiot Brain",
     "tags": [
       "neuroscience",
@@ -4966,7 +4977,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1281217338i/8790777.jpg",
     "query": "تاريخ موجز للزمان ستيفن هوكينج Brief History of Time",
     "tags": [
       "science",
@@ -4998,7 +5009,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1518658875i/38469754.jpg",
     "query": "فن اللامبالاة مارك مانسون",
     "tags": [
       "self-help",
@@ -5030,7 +5041,7 @@
     "lang": "ar",
     "cat": "psychology_habits",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1297858261i/10478965.jpg",
     "query": "ابدأ بالأهم ولو كان صعبا براين تريسي Eat That Frog إدارة الوقت",
     "tags": [
       "productivity",
@@ -5062,7 +5073,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf / epub",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1323843925i/6905023.jpg",
     "query": "كتاب الكون كارل ساغان Cosmos",
     "tags": [
       "science",
@@ -5094,7 +5105,7 @@
     "lang": "ar",
     "cat": "history_thought",
     "format": "pdf",
-    "cover": "",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1389624636i/7872103.jpg",
     "query": "الأندلس حسين مؤنس فجر الأندلس معالم تاريخ المغرب والأندلس",
     "tags": [
       "history",
@@ -5116,6 +5127,172 @@
     "desc": "قراءة تاريخية معمّقة وممتعة في ازدهار الحضارة الأندلسية وتراثها العلمي والأدبي.",
     "toneLabel": "عميق ودسم",
     "avgMinutes": 594
+  },
+  {
+    "id": "cur_comic_mickey_ar",
+    "title": "مجلدات ميكي الكلاسيكية",
+    "author": "أرشيف الكوميكس العربي",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "pdf",
+    "cover": "https://archive.org/services/img/AlTaliaferroStories_201807",
+    "query": "ميكي مجلدات ميكي",
+    "tags": ["comics", "disney", "classic", "arabic"],
+    "subCat": "كوميكس - كلاسيكيات ديزني",
+    "microTags": ["كوميكس عربي", "كلاسيكيات", "مغامرات", "ميكي"],
+    "tone": "light",
+    "pages": 160,
+    "fame": 92,
+    "desc": "مجموعة نادرة من مغامرات ومجلدات ميكي الكلاسيكية باللغة العربية.",
+    "toneLabel": "ممتع وخفيف",
+    "avgMinutes": 75
+  },
+  {
+    "id": "cur_comic_tintin_ar",
+    "title": "مغامرات تان تان بالعربية",
+    "author": "هيرجيه",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "pdf",
+    "cover": "https://archive.org/services/img/helalhassanhelal_yahoo_18",
+    "query": "تان تان مغامرات تان تان",
+    "tags": ["comics", "adventure", "tintin", "arabic"],
+    "subCat": "كوميكس أوروبي - مغامرات",
+    "microTags": ["تان تان", "كوميكس أوروبي", "تحقيق", "مغامرة"],
+    "tone": "captivating",
+    "pages": 64,
+    "fame": 91,
+    "desc": "السلسلة الأوروبية الشهيرة «مغامرات تان تان» بترجمتها العربية الكلاسيكية.",
+    "toneLabel": "مغامرة مشوّقة",
+    "avgMinutes": 45
+  },
+  {
+    "id": "cur_comic_majid_ar",
+    "title": "أرشيف مجلة ماجد",
+    "author": "إصدارات ماجد المصورة",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "cbz",
+    "cover": "https://archive.org/services/img/majid_magazine",
+    "query": "مجلة ماجد Majid Magazine",
+    "tags": ["comics", "arabic", "classic", "heritage"],
+    "subCat": "كوميكس عربي - مجلات",
+    "microTags": ["ماجد", "قصص مصورة", "تراث عربي", "ذكريات"],
+    "tone": "light",
+    "pages": 72,
+    "fame": 89,
+    "desc": "أعداد مختارة من مجلة ماجد المصورة بصيغتي CBZ وPDF.",
+    "toneLabel": "تراث ممتع",
+    "avgMinutes": 50
+  },
+  {
+    "id": "cur_comic_batman_three_jokers_ar",
+    "title": "باتمان: ثلاثة جوكرات",
+    "author": "جيف جونز — جايسون فابوك",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "cbz",
+    "url": "https://www.ysk-comics.com/ar/comic/batman-thlath-gokrat-2020",
+    "resolverType": "yskcomics",
+    "extra": { "slug": "batman-thlath-gokrat-2020", "comicLang": "ar" },
+    "cover": "https://cdn.ysk-comics.com/comics/1184/ar/LCEbTzhje6ky19uQ.webp",
+    "query": "باتمان ثلاثة جوكرات Batman Three Jokers",
+    "tags": ["comics", "batman", "dc", "mystery", "arabic"],
+    "subCat": "كوميكس دي سي - غموض",
+    "microTags": ["باتمان", "دي سي", "غموض", "مترجم بالعربية"],
+    "tone": "dark",
+    "pages": 150,
+    "fame": 90,
+    "desc": "واحدة من أشهر قصص باتمان الحديثة المترجمة للعربية حول لغز الجوكر الثلاثي.",
+    "toneLabel": "غامض ومثير",
+    "avgMinutes": 65
+  },
+  {
+    "id": "cur_comic_batman_who_laughs_ar",
+    "title": "باتمان الذي يضحك",
+    "author": "سكوت سنايدر — جوك",
+    "lang": "ar",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "cbz",
+    "url": "https://www.ysk-comics.com/ar/comic/batman-althy-ydhk-2018",
+    "resolverType": "yskcomics",
+    "extra": { "slug": "batman-althy-ydhk-2018", "comicLang": "ar" },
+    "query": "باتمان الذي يضحك Batman Who Laughs",
+    "tags": ["comics", "batman", "dc", "thriller", "arabic"],
+    "subCat": "كوميكس دي سي - إثارة",
+    "microTags": ["باتمان", "تشويق", "دي سي", "كوميكس مترجم"],
+    "tone": "intense",
+    "pages": 180,
+    "fame": 88,
+    "desc": "مواجهة نفسية ومظلمة تجمع أعتى نسخ باتمان في عالم دي سي متعدد الأكوان.",
+    "toneLabel": "مكثف ومثير",
+    "avgMinutes": 80
+  },
+  {
+    "id": "cur_comic_spiderman_2018_en",
+    "title": "The Amazing Spider-Man",
+    "author": "Marvel Comics",
+    "lang": "en",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "cbz",
+    "url": "https://www.ysk-comics.com/en/comic/The-amazing-spider-man-2018",
+    "resolverType": "yskcomics",
+    "extra": { "slug": "The-amazing-spider-man-2018", "comicLang": "en" },
+    "query": "The Amazing Spider-Man",
+    "tags": ["comics", "spiderman", "marvel", "action"],
+    "subCat": "Marvel Comics — Action",
+    "microTags": ["Spider-Man", "Marvel", "Action", "CBZ"],
+    "tone": "captivating",
+    "pages": 120,
+    "fame": 93,
+    "desc": "Modern Spider-Man comic run from Marvel Comics with crisp full-color pages in CBZ.",
+    "toneLabel": "Fast & Dynamic",
+    "avgMinutes": 55
+  },
+  {
+    "id": "cur_comic_dark_knight_en",
+    "title": "Batman: The Dark Knight Returns",
+    "author": "Frank Miller",
+    "lang": "en",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "cbz",
+    "cover": "https://archive.org/services/img/BatmanTheDarkKnightReturns03of041986",
+    "query": "Batman The Dark Knight Returns Frank Miller",
+    "tags": ["comics", "batman", "dc", "classic", "noir"],
+    "subCat": "DC Comics — Graphic Novel",
+    "microTags": ["Batman", "Graphic Novel", "Noir", "Classic"],
+    "tone": "deep",
+    "pages": 224,
+    "fame": 95,
+    "desc": "Frank Miller's landmark dystopian Batman graphic novel that redefined superhero comics.",
+    "toneLabel": "Masterpiece",
+    "avgMinutes": 110
+  },
+  {
+    "id": "cur_comic_watchmen_en",
+    "title": "Watchmen",
+    "author": "Alan Moore — Dave Gibbons",
+    "lang": "en",
+    "cat": "comics_manga",
+    "isComic": true,
+    "format": "cbz",
+    "query": "Watchmen Alan Moore",
+    "tags": ["comics", "graphic_novel", "mystery", "dystopia"],
+    "subCat": "Graphic Novels — Mystery",
+    "microTags": ["Watchmen", "Alan Moore", "Mystery", "Dystopia"],
+    "tone": "deep",
+    "pages": 416,
+    "fame": 96,
+    "desc": "The acclaimed deconstructive mystery graphic novel by Alan Moore and Dave Gibbons.",
+    "toneLabel": "Deep & Iconic",
+    "avgMinutes": 180
   }
 ];
 
@@ -5272,6 +5449,24 @@
     "webSearch": false,
     "badge": "36K+",
     "desc": "تشكيلة واسعة من الروايات وكتب الفكر والتاريخ"
+  },
+  {
+    "handle": "Comics_AR",
+    "name": "كوميكس بالعربي — مجلات وقصص مصورة",
+    "kind": "channel",
+    "cat": "comics_manga",
+    "webSearch": true,
+    "badge": "كوميكس عربي",
+    "desc": "إصدارات كوميكس مترجمة وعربية بصيغ PDF وCBZ"
+  },
+  {
+    "handle": "arab_comics",
+    "name": "عرب كوميكس — القصص المصورة",
+    "kind": "channel",
+    "cat": "comics_manga",
+    "webSearch": true,
+    "badge": "أرشيف مصور",
+    "desc": "سلاسل مارفل ودي سي ومجلات الكوميكس الكلاسيكية"
   }
 ];
 
@@ -5290,7 +5485,10 @@
   "الخيميائي",
   "الإنسان يبحث عن المعنى",
   "Netter Anatomy",
-  "Menschen Deutsch"
+  "Menschen Deutsch",
+  "باتمان كوميكس",
+  "ميكي و تان تان",
+  "Spider-Man"
 ];
 
   const SUBCATEGORIES = {
@@ -5761,7 +5959,7 @@
       source: "أرشيف الكتب المسموعة",
       audioType: "archive",
       iaId: "EnjoyYourLife_335",
-      cover: "https://archive.org/services/img/EnjoyYourLife_335",
+      cover: "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1419527659i/24074995.jpg",
       tracksHint: "184 مقطعاً صوتياً",
       summary: "دروس وفنون التعامل مع الناس والسعادة اليومية — استماع مباشر أو تحميل للاستماع بدون إنترنت."
     },
@@ -5774,7 +5972,7 @@
       source: "مكتبة البث الصوتي العربية",
       audioType: "rss",
       feedUrl: "https://anchor.fm/s/44e9a6e4/podcast/rss",
-      cover: "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/1e/4a/a3/1e4aa3c8-8a6b-6f91-8b42-9c25b19b2d30/mza_16601609731983384579.jpg/400x400bb.jpg",
+      cover: "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded/11461633/11461633-1609002942631-e3e0a029c9457.jpg",
       tracksHint: "كتب وحلقات مسموعة",
       summary: "مجموعة مختارة من كتب فلسفة التاريخ والسير والأدب مسرودة بالعربية الفصحى بصوت واضح."
     },
@@ -5787,7 +5985,7 @@
       source: "الشرق • كتب مسموعة",
       audioType: "rss",
       feedUrl: "https://media.podeo.co/rss/MzA5ODg",
-      cover: "",
+      cover: "https://media-r2.podeo.co/podcasts/3318d80544eec02be5d2e1bdf65e8d7d72d7d9b20867138dedf04266afd50999/1703fdf86d89e8023f9140ac0de140eae955dc062a7844dffc9eba3f993e19d4/ZxHMr_watermark.jpg",
       tracksHint: "43 كتاباً مسموعاً",
       summary: "قراءات ومراجعات مسموعة لأشهر كتب القيادة والأعمال وتطوير الذات مثل المبادئ: الحياة والعمل."
     },
@@ -5826,7 +6024,7 @@
       source: "بودكاست الكتب القيمة",
       audioType: "rss",
       feedUrl: "https://anchor.fm/s/555072b0/podcast/rss",
-      cover: "",
+      cover: "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/14213356/14213356-1617468951018-2c5186343851b.jpg",
       tracksHint: "40 تسجيلاً صوتياً",
       summary: "قراءات مسموعة في التراث والفكر والأدب والرقائق العربية."
     },
@@ -5839,7 +6037,7 @@
       source: "LibriVox العالمية",
       audioType: "archive",
       iaId: "adventures_holmes",
-      cover: "https://archive.org/services/img/adventures_holmes",
+      cover: "https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/46/25/40/462540e8-e298-4abf-302d-637dbc87229e/cover.jpg/600x600bb.jpg",
       tracksHint: "12 قصة مسموعة",
       summary: "التحقيقات البوليسية الكلاسيكية الأشهر عالمياً بصوت متقن من مكتبة LibriVox المفتوحة."
     },
@@ -5852,7 +6050,7 @@
       source: "LibriVox العالمية",
       audioType: "archive",
       iaId: "art_of_war_librivox",
-      cover: "https://archive.org/services/img/art_of_war_librivox",
+      cover: "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1780613486i/253127320.jpg",
       tracksHint: "13 فصلاً مسموعاً",
       summary: "الكتاب الكلاسيكي الخالد في الاستراتيجية والقيادة والتخطيط بصيغة صوتية متكاملة."
     },
@@ -5865,7 +6063,7 @@
       source: "LibriVox العالمية",
       audioType: "archive",
       iaId: "meditations_0708_librivox",
-      cover: "https://archive.org/services/img/meditations_0708_librivox",
+      cover: "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1750554861i/233411514.jpg",
       tracksHint: "12 باباً مسموعاً",
       summary: "تأملات الإمبراطور الرواقي ماركوس أوريليوس في الاتزان النفسي والحكمة اليومية."
     },
@@ -5878,7 +6076,7 @@
       source: "LibriVox العالمية",
       audioType: "archive",
       iaId: "crime_and_punishment_0902_librivox",
-      cover: "https://archive.org/services/img/crime_and_punishment_0902_librivox",
+      cover: "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1284912947i/9346892.jpg",
       tracksHint: "أكثر من 35 فصلاً",
       summary: "الرائعة الأدبية لدوستويفسكي كاملة للاستماع الفوري أو التنزيل فصلاً بفصل."
     },
@@ -5891,7 +6089,7 @@
       source: "مكتبة البث الصوتي",
       audioType: "rss",
       feedUrl: "https://anchor.fm/s/5f9f1744/podcast/rss",
-      cover: "",
+      cover: "https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_nologo/15942617/15942617-1623623521414-21285479e7b9d.jpg",
       tracksHint: "96 كتاباً ورواية",
       summary: "روايات وكتب فكرية وأدبية عربية مسرودة بالكامل بصوت واضح للتحميل أو البث المباشر."
     },
@@ -5904,7 +6102,7 @@
       source: "مكتبة البث الصوتي",
       audioType: "rss",
       feedUrl: "https://feeds.redcircle.com/bdbe7d99-ae2e-47f1-9701-fa06933f735e",
-      cover: "",
+      cover: "https://media.redcircle.com/images/2022/10/24/9/9f0f8977-fdb0-4617-ace5-d9724ee7ceaa_02-bdfa-3cb9e20fc642_photo_2022-10-18_13-55-32.jpg",
       tracksHint: "252 مقطعاً مرتباً",
       summary: "شروح وكتب مسموعة مقسمة بأجزاء متتابعة لسهولة المتابعة والتحميل."
     },
@@ -5917,7 +6115,7 @@
       source: "المكتبة الصوتية التراثية",
       audioType: "rss",
       feedUrl: "https://mmm-91523080.podomatic.com/rss2.xml",
-      cover: "",
+      cover: "https://assets.podomatic.net/ts/e9/f7/97/mmm-91523080/1400x1400_14791864.jpg",
       tracksHint: "254 باباً مسموعاً",
       summary: "قراءة صوتية كاملة ومنظمة لأبواب كتاب رياض الصالحين مع دعم الاستماع دون اتصال."
     },
@@ -5930,7 +6128,7 @@
       source: "LibriVox العالمية",
       audioType: "archive",
       iaId: "origin_species_librivox",
-      cover: "https://archive.org/services/img/origin_species_librivox",
+      cover: "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1464504082i/7107390.jpg",
       tracksHint: "56 مقطعاً مسموعاً",
       summary: "من كلاسيكيات التاريخ الطبيعي والعلوم البيولوجية كاملة من مكتبة الملكية العامة LibriVox."
     },
@@ -5943,7 +6141,7 @@
       source: "LibriVox العالمية",
       audioType: "archive",
       iaId: "as_a_man_thinketh_mc_librivox",
-      cover: "https://archive.org/services/img/as_a_man_thinketh_mc_librivox",
+      cover: "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1422282218i/24698686.jpg",
       tracksHint: "16 فصلاً مسموعاً",
       summary: "من أشهر كلاسيكيات الفكر وتطوير الذات وبناء العادات الإيجابية بصيغة صوتية مفتوحة ومجانية."
     }

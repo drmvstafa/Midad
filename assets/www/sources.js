@@ -432,14 +432,15 @@ window.KOTOB_SOURCES = (function () {
   function isGenuineBookItem(b) {
     if (!b || !b.title) return false;
     const rawT = stripTags(b.title || '').trim();
+    const fmt = String(b.format || 'pdf').toLowerCase();
+    const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || b.sourceId === 'yskcomics' || b.sourceId === 'getcomics');
     const t = cleanDisplayBookTitle(rawT, b.author);
     if (!t || t.length < 2) return false;
     if (/^(?:بدون عنوان|untitled|document|book|unknown|null|undefined|pdf|epub|file)$/i.test(t)) return false;
     if (!/[\u0600-\u06FFa-zA-Z0-9]/.test(t)) return false;
     if (/^\d+$/.test(t) && !/^(?:1984|2001)$/.test(t)) return false;
-    const fmt = String(b.format || 'pdf').toLowerCase();
     if (/\b(?:mp3|mp4|mkv|avi|wav|exe|apk|zip|rar)\b/i.test(fmt)) return false;
-    if (NON_BOOK_RE.test(rawT) || NON_BOOK_RE.test(t)) return false;
+    if (!isComic && (NON_BOOK_RE.test(rawT) || NON_BOOK_RE.test(t))) return false;
     if (b.pages && Number(b.pages) > 0 && Number(b.pages) < 5 && fmt === 'pdf' && b.sourceId === 'scribd') return false;
     return true;
   }
@@ -449,6 +450,7 @@ window.KOTOB_SOURCES = (function () {
     const title = cleanDisplayBookTitle(b.title || 'بدون عنوان', rawAuthor) || 'كتاب';
     const author = rawAuthor;
     const fmt = String(b.format || 'pdf').toLowerCase().replace(/[^a-z0-9/ ]/g, '').trim() || 'pdf';
+    const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || b.sourceId === 'yskcomics' || b.sourceId === 'getcomics');
     return {
       id: b.id || (b.sourceId + '_' + btoa(unescape(encodeURIComponent((title + '|' + (b.url || '')).slice(0, 70)))).replace(/[^a-z0-9]/gi, '').slice(0, 18)),
       title,
@@ -469,6 +471,7 @@ window.KOTOB_SOURCES = (function () {
       resolverType: b.resolverType || '',
       summary: stripTags(b.summary || ''),
       cat: b.cat || '',
+      isComic,
       extra: b.extra || null,
     };
   }
@@ -673,9 +676,9 @@ window.KOTOB_SOURCES = (function () {
       : (opts || {});
     const expr = buildArchiveBookExpr(q);
     let queryStr = 'mediatype:texts AND (' + expr + ') AND -collection:(journals OR newspapers)';
-    if (o.collection) queryStr = 'mediatype:texts AND collection:(' + o.collection + ') AND (' + expr + ')';
+    if (o.rawQuery) queryStr = o.rawQuery;
+    else if (o.collection) queryStr = 'mediatype:texts AND collection:(' + o.collection + ') AND (' + expr + ')';
     else if (o.arabicOnly) queryStr = 'mediatype:texts AND language:(Arabic OR ara) AND (' + expr + ')';
-    else if (o.rawQuery) queryStr = o.rawQuery;
     if (!o.includeRestricted && !o.rawQuery) queryStr += ' AND -access-restricted-item:true';
 
     const u = 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(queryStr)
@@ -713,7 +716,8 @@ window.KOTOB_SOURCES = (function () {
     }).filter(isGenuineBookItem);
   }
 
-  async function resolveArchive(iaId, seedTitle) {
+  async function resolveArchive(iaId, seedTitle, opts) {
+    const o = opts || {};
     const r = await KTB.http('https://archive.org/metadata/' + encodeURIComponent(iaId) + '/files');
     if (r.code !== 200) return [];
     let files = [];
@@ -741,9 +745,11 @@ window.KOTOB_SOURCES = (function () {
       }
     }
     const prefFmt = (typeof window !== 'undefined' && window.__midadPrefFormat === 'epub') ? 'epub' : 'pdf';
-    const fmtRank = prefFmt === 'epub'
-      ? { epub: 0, azw3: 1, pdf: 2, mobi: 3, fb2: 4, cbz: 5, txt: 6 }
-      : { pdf: 0, epub: 1, azw3: 2, mobi: 3, fb2: 4, cbz: 5, txt: 6 };
+    const fmtRank = o.preferCbz
+      ? { cbz: 0, pdf: 1, epub: 2, azw3: 3, mobi: 4, fb2: 5, txt: 6 }
+      : (prefFmt === 'epub'
+        ? { epub: 0, azw3: 1, pdf: 2, mobi: 3, fb2: 4, cbz: 5, txt: 6 }
+        : { pdf: 0, epub: 1, azw3: 2, mobi: 3, fb2: 4, cbz: 5, txt: 6 });
     const scoreArchiveFile = (f) => {
       const name = String(f.name || '').toLowerCase();
       const ea = name.split('.').pop();
@@ -1205,7 +1211,7 @@ window.KOTOB_SOURCES = (function () {
       const doc = parseDoc(html);
       const out = [];
       doc.querySelectorAll('table tr').forEach((tr) => {
-        const adsA = tr.querySelector('a[href*="ads.php?md5="]');
+        const adsA = tr.querySelector('a[href*="ads.php?md5="], a[href*="get.php?md5="]');
         if (!adsA) return;
         const tds = tr.querySelectorAll('td');
         if (tds.length < 7) return;
@@ -1213,32 +1219,42 @@ window.KOTOB_SOURCES = (function () {
         if (!md5M) return;
         const md5 = md5M[1].toLowerCase();
         const titleA = tds[0].querySelector('a[href*="edition.php"], a[title], a');
-        const lBadge = tr.textContent.match(/\bl\s+(\d{4,9})\b/);
+        const lBadge = tr.textContent.match(/\b[lc]\s+(\d{4,9})\b/);
         const cover = lBadge
           ? host + '/covers/' + (Math.floor(Number(lBadge[1]) / 1000) * 1000) + '/' + md5 + '.jpg'
           : '';
         const rawTitle = (titleA ? titleA.textContent : tds[0].textContent).replace(/\b[0-9X]{10,13}(?:;\s*)?/g, '').trim();
-        const author = tds[1] ? tds[1].textContent.trim() : '';
+        const seriesA = tds[0].querySelector('a[href*="series.php"]');
+        const fullTitle = (seriesA && !rawTitle.toLowerCase().includes(seriesA.textContent.trim().toLowerCase().slice(0, 10)))
+          ? (seriesA.textContent.trim() + ' — ' + rawTitle)
+          : rawTitle;
+        const author = tds[1] ? tds[1].textContent.trim() : (tds[2] ? tds[2].textContent.trim() : '');
         const year = tds[3] ? tds[3].textContent.trim() : '';
         const lang = tds[4] ? tds[4].textContent.trim() : '';
         const pages = tds[5] ? tds[5].textContent.trim() : '';
         const size = tds[6] ? tds[6].textContent.trim() : '';
         const ext = (tds[7] ? tds[7].textContent.trim().toLowerCase() : 'pdf') || 'pdf';
-        if (!['pdf', 'epub', 'mobi', 'djvu', 'azw3'].includes(ext)) return;
+        if (!['pdf', 'epub', 'mobi', 'djvu', 'azw3', 'cbz'].includes(ext)) return;
 
+        const comicItem = ext === 'cbz' || o.topic === 'comics';
+        const directHref = adsA.getAttribute('href') || '';
+        const directGetUrl = /get\.php\?md5=/i.test(directHref) ? absUrl(host, directHref) : '';
         out.push(normBook({
           id: 'lg_' + md5 + '_' + ext,
-          title: rawTitle,
+          title: fullTitle,
           author,
           cover,
-          source: 'LibGen',
+          source: comicItem ? 'LibGen Comics' : 'LibGen',
           sourceId: 'libgen',
-          lang: lang.toLowerCase().includes('arab') || isArabicText(rawTitle) ? 'ar' : 'en',
+          lang: lang.toLowerCase().includes('arab') || isArabicText(fullTitle) ? 'ar' : 'en',
           year,
           pages,
           size,
           format: ext,
           url: host + '/ads.php?md5=' + md5,
+          dlUrl: directGetUrl,
+          cat: comicItem ? 'comics_manga' : '',
+          isComic: comicItem,
           needsResolve: true,
           resolverType: 'libgen',
           extra: { host, md5 },
@@ -1247,13 +1263,18 @@ window.KOTOB_SOURCES = (function () {
       return out.slice(0, 22);
     }
 
+    const topicQ = o.topic === 'comics' ? '&topics%5B%5D=c' : '';
     const res = await firstNonEmpty(
       MIRRORS.libgen.slice(0, 3).map(host =>
-        withTimeout(KTB.http(host + '/index.php?req=' + encodeURIComponent(q) + '&res=25', { timeoutMs: 3500, signal: o.signal, tag: o.tag || '' }), 6000, { code: 0 })
-          .then(r => (r.code === 200 && r.body && r.body.includes('ads.php?md5=')) ? parseLibgenHtml(host, r.body) : [])
+        withTimeout(KTB.http(host + '/index.php?req=' + encodeURIComponent(q) + topicQ + '&res=25', { timeoutMs: 3500, signal: o.signal, tag: o.tag || '' }), 6000, { code: 0 })
+          .then(r => (r.code === 200 && r.body && (r.body.includes('ads.php?md5=') || r.body.includes('get.php?md5='))) ? parseLibgenHtml(host, r.body) : [])
       )
     );
     return Array.isArray(res) ? res : [];
+  }
+
+  async function searchLibgenComics(q, opts) {
+    return searchLibgen(q, Object.assign({}, opts || {}, { topic: 'comics' }));
   }
 
   async function resolveLibgen(book) {
@@ -2853,6 +2874,344 @@ window.KOTOB_SOURCES = (function () {
     return '';
   }
 
+  // ------------------------------------------------------------------ Comics Libraries (Arabic & Foreign: YSK Comics, GetComics, Archive Comics, LibGen Comics, Telegram)
+  const COMIC_QUERY_RE = /(?:كوميكس|كوميك|قصص\s*مصورة|مجلة\s*(?:ميكي|ماجد|سمير|باسم|تان)|ميكي|تان\s*تان|باتمان|سوبرمان|سبايدر\s*مان|مارفل|دي\s*سي|مانجا|جوكر|ون\s*بيس|ناروتو|comics?|comic\s*book|graphic\s*novel|batman|spider[-\s]*man|superman|marvel|dc\s*comics|x-?men|avengers|joker|daredevil|deadpool|justice\s*league|tintin|spawn|wolverine|manga|cbz|cbr)/i;
+
+  function isComicQuery(q) {
+    return COMIC_QUERY_RE.test(String(q || '').trim());
+  }
+
+  async function searchYskComics(q, opts) {
+    const o = opts || {};
+    const query = cleanSearchTitle(q) || String(q || '').trim();
+    if (!query) return [];
+    const wantAr = o.lang === 'ar' || (!o.lang && isArabicText(query)) || o.lang === 'both';
+    const wantEn = o.lang === 'en' || (!o.lang && !isArabicText(query)) || o.lang === 'both';
+
+    async function fetchLocale(loc) {
+      const searchUrl = 'https://www.ysk-comics.com/' + loc + '/search?q=' + encodeURIComponent(query);
+      const r = await withTimeout(KTB.http(searchUrl, {
+        headers: { Referer: 'https://www.ysk-comics.com/' + loc },
+        signal: o.signal,
+        tag: o.tag || '',
+      }), 6500, { code: 0, body: '' });
+      if (r.code !== 200 || !r.body) return [];
+      const ldCovers = new Map();
+      const ldMeta = new Map();
+      const ldRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+      let ldMatch;
+      while ((ldMatch = ldRe.exec(r.body)) !== null) {
+        try {
+          const parsed = JSON.parse(ldMatch[1]);
+          const items = Array.isArray(parsed && parsed.itemListElement)
+            ? parsed.itemListElement
+            : (Array.isArray(parsed && parsed.mainEntity && parsed.mainEntity.itemListElement) ? parsed.mainEntity.itemListElement : []);
+          items.forEach((it) => {
+            const u = String(it && it.url || '');
+            const sm = u.match(/\/comic\/([^/?#]+)/i);
+            if (!sm) return;
+            const sk = decodeURIComponent(sm[1]);
+            if (it.image) ldCovers.set(sk, it.image);
+            ldMeta.set(sk, it);
+          });
+        } catch (_) { }
+      }
+
+      const bodyIdx = r.body.indexOf('<body');
+      const doc = parseDoc(bodyIdx !== -1 ? r.body.slice(bodyIdx) : r.body);
+      const seen = new Set();
+      const out = [];
+      const prefix = '/' + loc + '/comic/';
+      doc.querySelectorAll('a[href*="' + prefix + '"]').forEach((a) => {
+        const href = String(a.getAttribute('href') || '').trim();
+        const slugM = href.match(new RegExp('/' + loc + '/comic/([^/?#]+)'));
+        if (!slugM) return;
+        const slug = decodeURIComponent(slugM[1]);
+        if (!slug || seen.has(slug)) return;
+        const card = a.closest('div.group, article, li, div[data-v-]') || a.parentElement;
+        const ld = ldMeta.get(slug);
+        const rawTitle = stripTags(a.textContent || (a.getAttribute('title') || '')).trim();
+        const altTitleEl = card ? card.querySelector('h2, h3, a[id="' + slug + '"], a[href="' + href + '"]') : null;
+        const title = (ld && ld.name) || ((rawTitle && rawTitle.length >= 2) ? rawTitle : stripTags(altTitleEl ? altTitleEl.textContent : '').trim());
+        if (!title || title.length < 2) return;
+        seen.add(slug);
+
+        const imgEl = (card && card.querySelector('img')) || a.querySelector('img');
+        let cover = ldCovers.get(slug) || (imgEl ? (imgEl.getAttribute('data-src') || imgEl.getAttribute('src') || '') : '');
+        if (/^data:/i.test(cover)) cover = ldCovers.get(slug) || '';
+        if (cover && cover.startsWith('/')) cover = 'https://www.ysk-comics.com' + cover;
+        const subP = card ? card.querySelector('p') : null;
+        const rawDesc = (ld && ld.description) || (subP ? stripTags(subP.textContent).trim() : '');
+        const byMatch = rawDesc.match(/(?:بواسطة|by)\s+([^•|\n]+)/i);
+        const author = byMatch ? byMatch[1].trim() : (loc === 'ar' ? 'YSK Comics بالعربية' : 'YSK Comics');
+
+        out.push(normBook({
+          id: 'ysk_' + loc + '_' + slug.replace(/[^a-z0-9_-]/gi, '').slice(0, 32),
+          title,
+          author,
+          cover,
+          source: loc === 'ar' ? 'YSK Comics عربي' : 'YSK Comics',
+          sourceId: 'yskcomics',
+          lang: loc,
+          format: 'cbz',
+          url: 'https://www.ysk-comics.com' + href,
+          summary: (ld && ld.genre ? (ld.genre + ' • ') : '') + (rawDesc || (loc === 'ar' ? 'سلسلة كوميكس عربية متاحة لتحميل الفصول بصيغة CBZ للقراءة أوفلاين.' : 'Comic series ready for CBZ chapter download.')),
+          cat: 'comics_manga',
+          isComic: true,
+          needsResolve: true,
+          resolverType: 'yskcomics',
+          extra: { slug, comicLang: loc },
+        }));
+      });
+      return out.slice(0, 14);
+    }
+
+    const jobs = [];
+    if (wantAr) jobs.push(fetchLocale('ar'));
+    if (wantEn) jobs.push(fetchLocale('en'));
+    const chunks = await Promise.all(jobs);
+    return [].concat(...chunks).slice(0, 20);
+  }
+
+  async function resolveYskComic(book) {
+    const slug = (book && book.extra && book.extra.slug)
+      || (String((book && book.url) || '').match(/\/comic\/([^/?#]+)/i) || [])[1]
+      || '';
+    if (!slug) return { links: [] };
+    const loc = (book && book.extra && book.extra.comicLang) || (book && book.lang === 'ar' ? 'ar' : 'en');
+    const hdrs = {
+      Accept: 'application/json, text/plain, */*',
+      Referer: 'https://www.ysk-comics.com/',
+      'X-Localization': loc,
+      lang: loc,
+    };
+    const [detailR, chapR] = await Promise.all([
+      withTimeout(KTB.http('https://api.ysk-comics.com/api/v1/comics/' + encodeURIComponent(slug), { headers: hdrs }), 5500, { code: 0 }),
+      withTimeout(KTB.http('https://api.ysk-comics.com/api/v1/comics/' + encodeURIComponent(slug) + '/chapters?page=1', { headers: hdrs }), 5500, { code: 0 }),
+    ]);
+
+    let summary = '';
+    let cover = '';
+    try {
+      if (detailR.code === 200 && detailR.body) {
+        const d = JSON.parse(detailR.body).data;
+        if (d) {
+          if (d.description) summary = stripTags(d.description);
+          if (d.image) cover = d.image;
+        }
+      }
+    } catch (_) { }
+
+    const links = [];
+    try {
+      if (chapR.code === 200 && chapR.body) {
+        const parsed = JSON.parse(chapR.body);
+        const list = (parsed && parsed.data && (parsed.data.data_messages || parsed.data.data || parsed.data)) || [];
+        if (Array.isArray(list)) {
+          list.slice(0, 30).forEach((ch, idx) => {
+            if (!ch || !ch.slug) return;
+            const chTitle = stripTags(ch.name || ((book.title || 'Comic') + ' #' + (ch.rank || (idx + 1)))).trim();
+            links.push({
+              label: chTitle + ' — تحميل أوفلاين (CBZ)',
+              dlTitle: chTitle,
+              chapterSlug: ch.slug,
+              format: 'cbz',
+              kind: 'cbz_images',
+              source: loc === 'ar' ? 'YSK Comics عربي' : 'YSK Comics',
+              imagesApiUrl: 'https://api.ysk-comics.com/api/v1/chapters/' + encodeURIComponent(ch.slug) + '/images',
+              url: 'https://www.ysk-comics.com/' + loc + '/chapter/' + encodeURIComponent(ch.slug),
+              referer: 'https://www.ysk-comics.com/',
+            });
+          });
+        }
+      }
+    } catch (_) { }
+
+    return { links, summary, cover };
+  }
+
+  async function searchGetComics(q, opts) {
+    const o = opts || {};
+    const query = cleanSearchTitle(q) || String(q || '').trim();
+    if (!query || isArabicText(query)) return [];
+    const u = 'https://getcomics.org/?s=' + encodeURIComponent(query);
+    const r = await withTimeout(KTB.http(u, {
+      headers: { Referer: 'https://getcomics.org/' },
+      signal: o.signal,
+      tag: o.tag || '',
+    }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+
+    const doc = parseDoc(r.body);
+    const out = [];
+    const seen = new Set();
+    doc.querySelectorAll('article').forEach((art) => {
+      const a = art.querySelector('h1.post-title a, h2.post-title a');
+      if (!a) return;
+      const href = absUrl('https://getcomics.org', a.getAttribute('href'));
+      const title = stripTags(a.textContent).trim();
+      if (!href || !title || seen.has(href)) return;
+      seen.add(href);
+
+      const img = art.querySelector('img');
+      const cover = img ? (img.getAttribute('data-src') || img.getAttribute('src') || '') : '';
+      const exc = art.querySelector('p.post-excerpt');
+      const excText = exc ? stripTags(exc.textContent).trim() : '';
+      const yrM = title.match(/\b(19\d{2}|20[0-2]\d)\b/);
+      const szM = excText.match(/Size\s*:\s*([0-9.]+\s*(?:MB|GB|KB))/i);
+
+      out.push(normBook({
+        id: 'gc_' + btoa(unescape(encodeURIComponent(href.slice(-48)))).replace(/[^a-z0-9]/gi, '').slice(0, 18),
+        title,
+        author: 'GetComics',
+        cover,
+        source: 'GetComics',
+        sourceId: 'getcomics',
+        lang: 'en',
+        year: yrM ? yrM[1] : '',
+        size: szM ? szM[1] : '',
+        format: 'cbz',
+        url: href,
+        summary: excText,
+        cat: 'comics_manga',
+        isComic: true,
+        needsResolve: true,
+        resolverType: 'getcomics',
+      }));
+    });
+    return out.slice(0, 14);
+  }
+
+  async function resolveGetComics(book) {
+    if (!book || !book.url) return { links: [] };
+    const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://getcomics.org/' } }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return { links: [] };
+    const doc = parseDoc(r.body);
+    const links = [];
+    const mediafireUrls = [];
+    const seen = new Set();
+
+    doc.querySelectorAll('a[href]').forEach((a) => {
+      const href = String(a.getAttribute('href') || '').trim();
+      const txt = stripTags(a.textContent || a.getAttribute('title') || '').trim();
+      if (!href || seen.has(href)) return;
+      if (/how-to-download|yacreader|7-zip/i.test(href)) return;
+
+      if (/getcomics\.org\/dls\//i.test(href) || a.classList.contains('aio-red')) {
+        seen.add(href);
+        links.push({
+          label: (txt || 'DOWNLOAD NOW') + ' — تحميل مباشر (CBZ)',
+          format: 'cbz',
+          size: book.size || '',
+          source: 'GetComics',
+          url: href,
+          referer: book.url,
+        });
+      } else if (/mediafire\.com\/file/i.test(href)) {
+        seen.add(href);
+        mediafireUrls.push(href);
+      } else if (/pixeldrain\.com\/|mega\.nz\/|terabox|vikingfile/i.test(href)) {
+        seen.add(href);
+        links.push({
+          label: (txt || 'Mirror') + ' — رابط خارجي',
+          format: 'cbz',
+          kind: 'external',
+          source: 'GetComics Mirror',
+          url: href,
+        });
+      }
+    });
+
+    if (mediafireUrls.length) {
+      const mfRes = await Promise.allSettled(
+        mediafireUrls.slice(0, 2).map(u => withTimeout(resolveMediaFireDirect(u), 4000, ''))
+      );
+      mfRes.forEach((s, idx) => {
+        if (s.status === 'fulfilled' && s.value) {
+          links.push({
+            label: 'MediaFire — تحميل مباشر (CBZ)',
+            format: 'cbz',
+            source: 'GetComics / MediaFire',
+            url: s.value,
+            referer: mediafireUrls[idx],
+          });
+        }
+      });
+    }
+    return { links };
+  }
+
+  async function searchArchiveComicsAr(q, opts) {
+    const o = opts || {};
+    const query = cleanSearchTitle(q) || String(q || '').trim();
+    const arTerms = '(subject:(comics OR "comic books" OR "كوميكس" OR "قصص مصورة") OR title:(ميكي OR "تان تان" OR ماجد OR سمير OR باسم OR سوبرمان OR باتمان OR لولو OR كوميكس OR مجلة))';
+    const rawQ = query && !/^(?:كوميكس|comics?)$/i.test(query)
+      ? ('mediatype:texts AND ' + arTerms + ' AND (' + query + ')')
+      : ('mediatype:texts AND ' + arTerms + ' AND (ميكي OR تان OR ماجد OR كوميكس)');
+    const list = await searchArchive(query || 'كوميكس', Object.assign({}, o, {
+      rawQuery: rawQ,
+      label: 'أرشيف الكوميكس عربي',
+      rows: o.rows || 14,
+    }));
+    return list.map(b => Object.assign({}, b, {
+      cat: 'comics_manga',
+      isComic: true,
+      extra: Object.assign({}, b.extra || {}, { preferCbz: true }),
+    }));
+  }
+
+  async function searchArchiveComicsEn(q, opts) {
+    const o = opts || {};
+    const query = cleanSearchTitle(q) || String(q || '').trim() || 'batman';
+    const rawQ = 'mediatype:texts AND (collection:comics OR collection:comic_books OR subject:comics) AND (' + query + ')';
+    const list = await searchArchive(query, Object.assign({}, o, {
+      rawQuery: rawQ,
+      label: 'Archive Comics',
+      rows: o.rows || 14,
+    }));
+    return list.map(b => Object.assign({}, b, {
+      cat: 'comics_manga',
+      isComic: true,
+      format: 'cbz',
+      extra: Object.assign({}, b.extra || {}, { preferCbz: true }),
+    }));
+  }
+
+  async function searchComicsTelegram(q, opts) {
+    const comicChannels = ['Comics_AR', 'arab_comics', 'Arab_Comics', 'koomiks'];
+    const raw = await searchTelegramChannels(q, Object.assign({}, opts || {}, { channels: comicChannels, maxChannels: 4, limitPerCh: 5 }));
+    return (Array.isArray(raw) ? raw : []).filter((b) => {
+      const ex = b && b.extra;
+      if (!ex) return false;
+      if (ex.docName) return true;
+      return Array.isArray(ex.extLinks) && ex.extLinks.some(u => /(?:drive\.google|mediafire|mega\.nz|archive\.org|disk\.yandex|dropbox|pixeldrain|\.(?:pdf|cbz|cbr|epub)(?:\?|#|$))/i.test(String(u || '')));
+    });
+  }
+
+  async function searchAllComics(q, opts) {
+    const o = opts || {};
+    const query = String(q || '').trim();
+    const langPref = o.lang || '';
+    const isArQ = isArabicText(query);
+    const jobs = [];
+    if (langPref !== 'en') {
+      jobs.push(withTimeout(searchYskComics(query, { lang: 'ar', signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchArchiveComicsAr(query, { signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchComicsTelegram(query, { signal: o.signal, tag: o.tag }), 6000, []));
+    }
+    if (langPref !== 'ar') {
+      const enQ = isArQ ? (o.altEng || '') : query;
+      if (enQ) {
+        jobs.push(withTimeout(searchYskComics(enQ, { lang: 'en', signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchGetComics(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchArchiveComicsEn(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchLibgenComics(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
+      }
+    }
+    const chunks = await Promise.all(jobs);
+    return [].concat(...chunks);
+  }
+
   // ------------------------------------------------------------------ Unified Resolver for Book Detail
   async function resolveBookDownloads(book) {
     const links = [];
@@ -2905,8 +3264,17 @@ window.KOTOB_SOURCES = (function () {
       const res = await resolveTelegramPost(book, book.opts);
       links.push(...res.links);
       if (res.cover && !cover) cover = res.cover;
+    } else if (rt === 'yskcomics') {
+      const res = await resolveYskComic(book);
+      res.links.forEach(l => links.push(Object.assign({ source: book.source || 'YSK Comics' }, l)));
+      if (res.summary) summary = res.summary;
+      if (res.cover && !cover) cover = res.cover;
+    } else if (rt === 'getcomics') {
+      const res = await resolveGetComics(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'GetComics' }, l)));
     } else if (rt === 'archive' && book.extra && book.extra.iaId) {
-      links.push(...await resolveArchive(book.extra.iaId));
+      const preferCbz = Boolean(book.isComic || book.cat === 'comics_manga' || book.format === 'cbz' || book.extra.preferCbz);
+      links.push(...await resolveArchive(book.extra.iaId, book.title, { preferCbz }));
     } else if (rt === 'waqfeya') {
       const res = await resolveWaqfeya(book);
       res.links.forEach(l => links.push(Object.assign({ source: 'المكتبة الوقفية' }, l)));
@@ -2947,6 +3315,7 @@ window.KOTOB_SOURCES = (function () {
     languages_skills: 'اللغات وتطوير المهارات',
     history_thought: 'التاريخ والفكر والحضارة',
     tech_ai: 'التقنية والبرمجة والذكاء الاصطناعي',
+    comics_manga: 'الكوميكس والقصص المصورة',
   };
 
   function isArabicBookObj(book) {
@@ -3382,6 +3751,34 @@ window.KOTOB_SOURCES = (function () {
       }
     }
 
+    // 6. Arabic & Foreign Comics Mirror Sweep (YSK Comics AR/EN, GetComics, Archive Comics, LibGen Comics)
+    const isComicItem = Boolean(book.isComic || book.cat === 'comics_manga' || String(book.format || '').toLowerCase() === 'cbz' || isComicQuery(searchQuery));
+    if (isComicItem) {
+      const comicEnQ = altEngQuery || (!isAr ? searchQuery : '');
+      if (rt !== 'yskcomics') {
+        if (isAr) {
+          sweep.push(matchAndResolve(searchYskComics(searchQuery, { lang: 'ar', tag: 'modal' }), 'YSK Comics عربي', resolveYskComic, 1));
+        }
+        if (comicEnQ) {
+          sweep.push(matchAndResolve(searchYskComics(comicEnQ, { lang: 'en', tag: 'modal' }), 'YSK Comics', resolveYskComic, 1));
+        }
+      }
+      if (rt !== 'getcomics' && comicEnQ) {
+        sweep.push(matchAndResolve(searchGetComics(comicEnQ, { tag: 'modal' }), 'GetComics', resolveGetComics, 1));
+      }
+      if (rt !== 'archive') {
+        if (isAr) {
+          sweep.push(matchAndResolve(searchArchiveComicsAr(searchQuery, { rows: 6 }), 'أرشيف الكوميكس عربي', (c) => resolveArchive(c.extra && c.extra.iaId, cleanTitle, { preferCbz: true }), 1));
+        }
+        if (comicEnQ) {
+          sweep.push(matchAndResolve(searchArchiveComicsEn(comicEnQ, { rows: 6 }), 'Archive Comics', (c) => resolveArchive(c.extra && c.extra.iaId, comicEnQ, { preferCbz: true }), 1));
+        }
+      }
+      if (rt !== 'libgen' && comicEnQ) {
+        sweep.push(matchAndResolve(searchLibgenComics(comicEnQ, { tag: 'modal' }), 'LibGen Comics', resolveLibgen, 1));
+      }
+    }
+
     await Promise.allSettled(sweep);
     bestSummary = ensureArabicSummary(book, bestSummary);
     if (allLinks.length) {
@@ -3499,7 +3896,7 @@ window.KOTOB_SOURCES = (function () {
           id: 'ol_' + String(d.key || '').replace(/\W+/g, '_'),
           title: d.title,
           author: Array.isArray(d.author_name) ? d.author_name.slice(0, 2).join('، ') : authorClean,
-          cover: d.cover_i ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg' : '',
+          cover: d.cover_i ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg' : '',
           source: iaId ? 'OpenLibrary (قابل للتحميل)' : 'OpenLibrary',
           sourceId: 'openlibrary',
           lang: Array.isArray(d.language) && d.language.includes('ara') ? 'ar' : 'en',
@@ -3603,14 +4000,90 @@ window.KOTOB_SOURCES = (function () {
 
   function normalizeCoverUrl(u) {
     let s = String(u || '').trim();
-    if (!s) return '';
+    if (!s || /nophoto|no_cover|placeholder/i.test(s)) return '';
     if (s.startsWith('http://books.google.')) s = 'https://' + s.slice(7);
     s = s.replace(/&edge=curl/gi, '');
+    if (/mzstatic\.com/i.test(s)) {
+      s = s.replace(/\/\d+x\d+bb\./i, '/600x600bb.');
+    }
+    if (/gr-assets\.com|goodreads\.com/i.test(s)) {
+      s = s.replace(/\._S[XY]\d+_/i, '');
+    }
+    if (/covers\.openlibrary\.org\/b\/id\/\d+-[SM]\.jpg/i.test(s)) {
+      s = s.replace(/-[SM]\.jpg$/i, '-L.jpg');
+    }
     return s;
+  }
+
+  function isSummaryNoiseCover(origTitle, candTitle) {
+    if (/ملخص|خلاص|summary|instaread|workbook/i.test(String(origTitle || ''))) return false;
+    return /^ملخص\b|ملخص كتاب|\bsummary of\b|\bsummary:\b|\binstaread\b|\bworkbook\b|\bstudy guide\b/i.test(String(candTitle || ''));
+  }
+
+  function pickBestItunesCover(bodyStr, matchTitle, origTitle, authorHint) {
+    try {
+      const list = JSON.parse(bodyStr).results || [];
+      const na = normalizeText(cleanAuthorName(authorHint || ''));
+      let bestUrl = '';
+      let bestScore = -1;
+      for (const it of list) {
+        const art = it && (it.artworkUrl100 || it.artworkUrl60);
+        const name = it && (it.trackName || it.collectionName || '');
+        if (!art || !name) continue;
+        if (isSummaryNoiseCover(origTitle, name)) continue;
+        if (!titleMatchesCandidate(matchTitle, name)) continue;
+        let sc = 10;
+        const nArtist = normalizeText(it.artistName || '');
+        if (na && nArtist && na.split(' ').some(w => w.length >= 3 && nArtist.includes(w))) sc += 8;
+        if (it.releaseDate && String(it.releaseDate) >= '2016') sc += 3;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestUrl = normalizeCoverUrl(String(art).replace(/\/\d+x\d+bb\./i, '/600x600bb.'));
+        }
+      }
+      return bestUrl;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function pickBestGoodreadsCover(bodyStr, matchTitle, origTitle, authorHint) {
+    try {
+      const arr = JSON.parse(bodyStr);
+      if (!Array.isArray(arr)) return '';
+      const na = normalizeText(cleanAuthorName(authorHint || ''));
+      const shortQ = String(matchTitle || '').split(/\s+/).slice(0, 5).join(' ');
+      let bestUrl = '';
+      let bestScore = -1;
+      for (const x of arr) {
+        const img = x && x.imageUrl;
+        const candT = (x && (x.bookTitleBare || x.title)) || '';
+        if (!img || /nophoto/i.test(img) || !candT) continue;
+        if (isSummaryNoiseCover(origTitle, candT)) continue;
+        if (!titleMatchesCandidate(shortQ, candT)) continue;
+        let sc = 10;
+        const nAuth = normalizeText((x.author && x.author.name) || '');
+        if (na && nAuth && na.split(' ').some(w => w.length >= 3 && nAuth.includes(w))) sc += 8;
+        if (Number(x.ratingsCount || 0) >= 100) sc += 4;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestUrl = normalizeCoverUrl(img);
+        }
+      }
+      return bestUrl;
+    } catch (_) {
+      return '';
+    }
   }
 
   async function resolveBookCover(book, opts) {
     if (!book || !book.title) return '';
+    if (book.sourceId === 'yskcomics' && book.extra && book.extra.slug) {
+      try {
+        const res = await resolveYskComic(book);
+        if (res && res.cover) return res.cover;
+      } catch (_) { }
+    }
     const cleanQ = cleanSearchTitle(book.title, book.author) || cleanDisplayBookTitle(book.title, book.author);
     if (!cleanQ) return '';
     const isAr = book.lang === 'ar' || isArabicText(cleanQ);
@@ -3625,18 +4098,26 @@ window.KOTOB_SOURCES = (function () {
     const engRaw = String(book.title || '').includes('—')
       ? String(book.title).split('—').slice(1).join(' ').replace(/\(.*?\)/g, '').trim()
       : '';
-    const gbQuery = encodeURIComponent(cleanQ + (book.author ? (' ' + cleanAuthorName(book.author)) : ''));
+    const cleanAuth = cleanAuthorName(book.author || '');
+    const grQuery = cleanQ + (cleanAuth ? (' ' + cleanAuth) : '');
 
     let found = '';
     if (isAr) {
-      const [itRes, gbRes, olRes, abjRes] = await Promise.all([
-        KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(cleanQ) + '&entity=ebook&limit=5', covHttpOpts).catch(() => null),
-        KTB.http('https://www.googleapis.com/books/v1/volumes?q=' + gbQuery + '&maxResults=5&fields=items(volumeInfo(title,imageLinks))', covHttpOpts).catch(() => null),
-        KTB.http('https://openlibrary.org/search.json?q=' + encodeURIComponent(cleanQ) + '&language=ara&fields=title,cover_i&limit=5', covHttpOpts).catch(() => null),
+      const tasks = [
+        KTB.http('https://www.goodreads.com/book/auto_complete?format=json&q=' + encodeURIComponent(grQuery), covHttpOpts).catch(() => null),
+        KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(cleanQ) + '&entity=ebook&limit=6', covHttpOpts).catch(() => null),
         KTB.http('https://www.abjjad.com/search?q=' + encodeURIComponent(cleanQ), covHttpOpts).catch(() => null),
-      ]);
+        KTB.http('https://openlibrary.org/search.json?q=' + encodeURIComponent(cleanQ) + '&language=ara&fields=title,cover_i&limit=5', covHttpOpts).catch(() => null),
+      ];
+      if (engRaw && /[A-Za-z]{3,}/.test(engRaw)) {
+        tasks.push(KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(engRaw) + '&entity=ebook&limit=6', covHttpOpts).catch(() => null));
+      }
+      const [grRes, itRes, abjRes, olRes, itEnPrimary] = await Promise.all(tasks);
 
-      if (abjRes && abjRes.code === 200 && abjRes.body) {
+      if (itEnPrimary && itEnPrimary.code === 200 && itEnPrimary.body) {
+        found = pickBestItunesCover(itEnPrimary.body, engRaw, book.title, book.author);
+      }
+      if (!found && abjRes && abjRes.code === 200 && abjRes.body) {
         try {
           const doc = parseDoc(abjRes.body);
           const imgs = doc.querySelectorAll('img[src*="cdn.abjjad.com/pub/"]');
@@ -3651,32 +4132,16 @@ window.KOTOB_SOURCES = (function () {
         } catch (_) { }
       }
       if (!found && itRes && itRes.code === 200 && itRes.body) {
-        try {
-          for (const it of (JSON.parse(itRes.body).results || [])) {
-            if (it.artworkUrl100 && titleMatchesCandidate(cleanQ, it.trackName)) {
-              found = normalizeCoverUrl(String(it.artworkUrl100).replace('100x100bb', '400x400bb'));
-              break;
-            }
-          }
-        } catch (_) { }
+        found = pickBestItunesCover(itRes.body, cleanQ, book.title, book.author);
       }
-      if (!found && gbRes && gbRes.code === 200 && gbRes.body) {
-        try {
-          for (const item of (JSON.parse(gbRes.body).items || [])) {
-            const vi = item && item.volumeInfo;
-            const thumb = vi && vi.imageLinks && (vi.imageLinks.thumbnail || vi.imageLinks.smallThumbnail);
-            if (thumb && (titleMatchesCandidate(cleanQ, vi.title) || (engRaw && titleMatchesCandidate(engRaw, vi.title)))) {
-              found = normalizeCoverUrl(thumb);
-              break;
-            }
-          }
-        } catch (_) { }
+      if (!found && grRes && grRes.code === 200 && grRes.body) {
+        found = pickBestGoodreadsCover(grRes.body, cleanQ, book.title, book.author);
       }
       if (!found && olRes && olRes.code === 200 && olRes.body) {
         try {
           for (const d of (JSON.parse(olRes.body).docs || [])) {
-            if (d.cover_i && titleMatchesCandidate(cleanQ, d.title)) {
-              found = 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg';
+            if (d.cover_i && !isSummaryNoiseCover(book.title, d.title) && titleMatchesCandidate(cleanQ, d.title)) {
+              found = 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg';
               break;
             }
           }
@@ -3684,79 +4149,48 @@ window.KOTOB_SOURCES = (function () {
       }
       if (!found) {
         const altEn = engRaw || (force ? await translateTextQuick(cleanQ, 'en') : '');
-        const tasks = [
-          searchTelegramChannels(cleanQ, { channels: ['arabicbooks', 'ketab_n', 'kutub'], maxChannels: 3, limitPerCh: 3 }).catch(() => []),
-          searchArchive(cleanQ, { arabicOnly: true, rows: 5 }).catch(() => []),
+        const fbTasks = [
           searchFoulabook(cleanQ).catch(() => []),
+          searchArchive(cleanQ, { arabicOnly: true, rows: 4 }).catch(() => []),
         ];
         if (altEn && /[A-Za-z]{3,}/.test(altEn)) {
-          tasks.push(KTB.http('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(altEn) + '&maxResults=4&fields=items(volumeInfo(title,imageLinks))', covHttpOpts).catch(() => null));
-          tasks.push(KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(altEn) + '&entity=ebook&limit=4', covHttpOpts).catch(() => null));
+          fbTasks.push(KTB.http('https://www.goodreads.com/book/auto_complete?format=json&q=' + encodeURIComponent(altEn), covHttpOpts).catch(() => null));
+          fbTasks.push(KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(altEn) + '&entity=ebook&limit=5', covHttpOpts).catch(() => null));
         }
-        const [tgHits, iaHits, fbHits, gbEnRes, itEnRes] = await Promise.all(tasks);
-        for (const h of [...(fbHits || []), ...(tgHits || []), ...(iaHits || [])]) {
-          if (h && h.cover && isArabicText(h.title) && titleMatchesCandidate(cleanQ, h.title + ' ' + (h.summary || ''))) {
-            found = normalizeCoverUrl(h.cover);
-            break;
-          }
-        }
+        const [fbHits, iaHits, grEnRes, itEnRes] = await Promise.all(fbTasks);
         if (!found && itEnRes && itEnRes.code === 200 && itEnRes.body) {
-          try {
-            for (const it of (JSON.parse(itEnRes.body).results || [])) {
-              if (it.artworkUrl100 && titleMatchesCandidate(altEn, it.trackName)) {
-                found = normalizeCoverUrl(String(it.artworkUrl100).replace('100x100bb', '400x400bb'));
-                break;
-              }
-            }
-          } catch (_) { }
+          found = pickBestItunesCover(itEnRes.body, altEn, book.title, book.author);
         }
-        if (!found && gbEnRes && gbEnRes.code === 200 && gbEnRes.body) {
-          try {
-            for (const item of (JSON.parse(gbEnRes.body).items || [])) {
-              const vi = item && item.volumeInfo;
-              const thumb = vi && vi.imageLinks && (vi.imageLinks.thumbnail || vi.imageLinks.smallThumbnail);
-              if (thumb && titleMatchesCandidate(altEn, vi.title)) {
-                found = normalizeCoverUrl(thumb);
-                break;
-              }
+        if (!found && grEnRes && grEnRes.code === 200 && grEnRes.body) {
+          found = pickBestGoodreadsCover(grEnRes.body, altEn, book.title, book.author);
+        }
+        if (!found) {
+          for (const h of [...(fbHits || []), ...(iaHits || [])]) {
+            if (h && h.cover && isArabicText(h.title) && titleMatchesCandidate(cleanQ, h.title + ' ' + (h.summary || ''))) {
+              found = normalizeCoverUrl(h.cover);
+              if (found) break;
             }
-          } catch (_) { }
+          }
         }
       }
     } else {
       const engQ = engRaw || cleanQ;
-      const [olRes, itRes, gbRes] = await Promise.all([
-        KTB.http('https://openlibrary.org/search.json?q=' + encodeURIComponent(engQ) + '&fields=title,cover_i&limit=4', covHttpOpts).catch(() => null),
-        KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(engQ) + '&entity=ebook&limit=4', covHttpOpts).catch(() => null),
-        KTB.http('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(engQ) + '&maxResults=4&fields=items(volumeInfo(title,imageLinks))', covHttpOpts).catch(() => null),
+      const [itRes, grRes, olRes] = await Promise.all([
+        KTB.http('https://itunes.apple.com/search?term=' + encodeURIComponent(engQ + (cleanAuth ? (' ' + cleanAuth) : '')) + '&entity=ebook&limit=6', covHttpOpts).catch(() => null),
+        KTB.http('https://www.goodreads.com/book/auto_complete?format=json&q=' + encodeURIComponent(engQ + (cleanAuth ? (' ' + cleanAuth) : '')), covHttpOpts).catch(() => null),
+        KTB.http('https://openlibrary.org/search.json?q=' + encodeURIComponent(engQ) + '&fields=title,cover_i&limit=5', covHttpOpts).catch(() => null),
       ]);
       if (itRes && itRes.code === 200 && itRes.body) {
-        try {
-          for (const it of (JSON.parse(itRes.body).results || [])) {
-            if (it.artworkUrl100 && titleMatchesCandidate(engQ, it.trackName)) {
-              found = normalizeCoverUrl(String(it.artworkUrl100).replace('100x100bb', '400x400bb'));
-              break;
-            }
-          }
-        } catch (_) { }
+        found = pickBestItunesCover(itRes.body, engQ, book.title, book.author);
       }
-      if (!found && gbRes && gbRes.code === 200 && gbRes.body) {
-        try {
-          for (const item of (JSON.parse(gbRes.body).items || [])) {
-            const vi = item && item.volumeInfo;
-            const thumb = vi && vi.imageLinks && (vi.imageLinks.thumbnail || vi.imageLinks.smallThumbnail);
-            if (thumb && titleMatchesCandidate(engQ, vi.title)) {
-              found = normalizeCoverUrl(thumb);
-              break;
-            }
-          }
-        } catch (_) { }
+      if (!found && grRes && grRes.code === 200 && grRes.body) {
+        found = pickBestGoodreadsCover(grRes.body, engQ, book.title, book.author);
       }
       if (!found && olRes && olRes.code === 200 && olRes.body) {
         try {
           for (const d of (JSON.parse(olRes.body).docs || [])) {
-            if (d.cover_i && titleMatchesCandidate(engQ, d.title)) {
-              found = 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg';
+            if (d.cover_i && !isSummaryNoiseCover(book.title, d.title) && titleMatchesCandidate(engQ, d.title)) {
+              found = 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg';
               break;
             }
           }
@@ -4758,7 +5192,7 @@ window.KOTOB_SOURCES = (function () {
               audioType: 'store_preview',
               previewUrl: it.previewUrl || '',
               externalUrl: it.collectionViewUrl || 'https://books.apple.com/',
-              cover: String(it.artworkUrl100 || '').replace('100x100', '400x400'),
+              cover: String(it.artworkUrl100 || '').replace('100x100', '600x600'),
               tracksHint: it.previewUrl ? 'معاينة رسمية + رابط المتجر' : 'رابط المنصة الرسمية',
               summary: stripTags(it.description || 'كتاب صوتي رسمي يتطلب شراءً أو اشتراكاً على المنصة الأصلية.').slice(0, 220),
               preloadedTracks: it.previewUrl ? [{
@@ -5073,6 +5507,16 @@ window.KOTOB_SOURCES = (function () {
     resolveArchive,
     searchWaqfeya,
     searchLibgen,
+    searchLibgenComics,
+    isComicQuery,
+    searchYskComics,
+    resolveYskComic,
+    searchGetComics,
+    resolveGetComics,
+    searchArchiveComicsAr,
+    searchArchiveComicsEn,
+    searchComicsTelegram,
+    searchAllComics,
     searchOpenLibrary,
     subjectOpenLibrary,
     searchGutenberg,
@@ -5096,6 +5540,7 @@ window.KOTOB_SOURCES = (function () {
     resolveBookDownloads,
     aggregateBookLinks,
     ensureArabicSummary,
+    normalizeCoverUrl,
     resolveBookCover,
     resolveBookPageCount,
     extractScribdDocId,

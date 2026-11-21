@@ -18,6 +18,7 @@
     languages: '<svg class="ic" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>',
     scroll: '<svg class="ic" viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/></svg>',
     code: '<svg class="ic" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    comics: '<svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>',
     heart: '<svg class="ic sm" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
     heartFill: '<svg class="ic sm filled" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
     bookOpen: '<svg class="ic sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
@@ -234,6 +235,7 @@
         history_thought: [['#4d2c1b', '#24120a'], ['#352a1b', '#17110b']],
         languages_skills: [['#1e4234', '#0c1e17'], ['#23395b', '#0d1829']],
         tech_ai: [['#17324d', '#091626'], ['#1b434b', '#0b2025']],
+        comics_manga: [['#4f1d34', '#1e0b16'], ['#1f3359', '#0c162b']],
       };
       const choices = catPalettes[cat] || [['#0e4f44', '#082124'], ['#4a251d', '#1e0e0b'], ['#192a4c', '#0c1428']];
       let h = 0;
@@ -263,6 +265,24 @@
     const arr = JSON.parse(localStorage.getItem(COVER_MISS_KEY) || '[]');
     COVER_MISS = new Set(Array.isArray(arr) ? arr : []);
   } catch (e) { COVER_MISS = new Set(); }
+  try {
+    if (localStorage.getItem('wq_cov_upgrade_v3') !== '1') {
+      COVER_MISS.clear();
+      localStorage.removeItem(COVER_MISS_KEY);
+      for (const k of Object.keys(COVER_CACHE)) {
+        const u = String(COVER_CACHE[k] || '');
+        if (/telesco\.pe|nophoto|openlibrary\.org\/b\/isbn\/|-[SM]\.jpg/i.test(u)) {
+          delete COVER_CACHE[k];
+        } else if (/mzstatic\.com/i.test(u)) {
+          COVER_CACHE[k] = u.replace(/\/\d+x\d+bb\./i, '/600x600bb.');
+        } else if (/gr-assets\.com|goodreads\.com/i.test(u)) {
+          COVER_CACHE[k] = u.replace(/\._S[XY]\d+_/i, '');
+        }
+      }
+      localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(COVER_CACHE));
+      localStorage.setItem('wq_cov_upgrade_v3', '1');
+    }
+  } catch (e) {}
   function saveCoverMiss(k) {
     if (!k) return;
     COVER_MISS.add(k);
@@ -364,18 +384,30 @@
   }
 
   function isSafeCoverForBook(b, cov) {
-    if (!cov) return false;
+    if (!cov || /nophoto|no_cover|placeholder/i.test(cov)) return false;
     if (/^data:image\/(jpeg|png|webp);base64,/i.test(cov)) return true;
     // Block generic OpenLibrary ISBN fallbacks on Arabic books, while allowing verified Arabic editions (/b/id/)
     if (b && b.lang === 'ar' && /covers\.openlibrary\.org\/b\/isbn\//i.test(cov)) return false;
     return /^https?:\/\//i.test(cov);
   }
 
+  function upgradeKnownCoverUrl(cov) {
+    const s = String(cov || '').trim();
+    if (!s) return '';
+    if (S && typeof S.normalizeCoverUrl === 'function') return S.normalizeCoverUrl(s);
+    return s
+      .replace(/\/\d+x\d+bb\./i, '/600x600bb.')
+      .replace(/(\/books\/\d+i\/\d+)\._S[XY]\d+_/i, '$1');
+  }
+
   function safeBookCoverUrl(b) {
     if (!b) return '';
-    const direct = b.cover ? String(b.cover) : '';
-    if (isSafeCoverForBook(b, direct)) return direct;
-    const cached = b.id && COVER_CACHE[b.id] ? String(COVER_CACHE[b.id]) : '';
+    const direct = b.cover ? upgradeKnownCoverUrl(b.cover) : '';
+    if (isSafeCoverForBook(b, direct)) {
+      if (direct !== b.cover) b.cover = direct;
+      return direct;
+    }
+    const cached = b.id && COVER_CACHE[b.id] ? upgradeKnownCoverUrl(COVER_CACHE[b.id]) : '';
     if (isSafeCoverForBook(b, cached)) {
       b.cover = cached;
       return cached;
@@ -434,7 +466,7 @@
   };
 
   window.__midadImgLoad = function (img) {
-    if (!img || img.naturalWidth <= 10) {
+    if (!img || img.naturalWidth < 60 || img.naturalHeight < 60) {
       window.__midadImgErr(img);
       return;
     }
@@ -445,6 +477,8 @@
       window.__midadImgErr(img);
       return;
     }
+    const ratio = img.naturalHeight > 0 ? (img.naturalWidth / img.naturalHeight) : 0.75;
+    img.classList.toggle('cov-full', ratio > 0.45 && ratio <= 1.15);
     img.style.opacity = '1';
     if (img.parentElement) img.parentElement.classList.add('has-cover-img');
   };
@@ -735,8 +769,6 @@
     return '<article class="bcard' + (useStagger ? ' card-stagger' : '') + '" data-book-id="' + esc(b.id) + '"' + (useStagger ? (' style="--idx:' + staggerIdx + '"') : '') + '>'
       + '<div class="bcover"' + needCovAttr + '>'
       + covHtml
-      + '<span class="tag-fmt">' + esc((b.format || 'pdf').split(/[\/,|]/)[0].trim()) + '</span>'
-      + '<span class="tag-src">' + esc(b.source) + '</span>'
       + vBadgeHtml
       + '<button type="button" class="bcard-like ' + (liked ? 'on' : '') + '" data-like-id="' + esc(b.id) + '" title="أعجبني — اقترح مشابه">'
       + (liked ? SVG.heartFill : SVG.heart)
@@ -768,8 +800,8 @@
       img.onload = function () { window.__midadImgLoad(this); };
       img.onerror = function () { window.__midadImgErr(this); };
       img.src = url;
-      const badge = slot.querySelector('.tag-fmt');
-      if (badge) slot.insertBefore(img, badge);
+      const overlayEl = slot.querySelector('.bcard-variants-badge, .bcard-like');
+      if (overlayEl) slot.insertBefore(img, overlayEl);
       else slot.appendChild(img);
     });
   }
@@ -1900,6 +1932,37 @@
     if (state.catFetching[catId]) return existing || [];
     state.catFetching[catId] = true;
     try {
+      if (catId === 'comics_manga' && typeof S.searchAllComics === 'function') {
+        const comicJobs = [];
+        if (state.prefLang !== 'en') {
+          comicJobs.push(S.searchYskComics('باتمان', { lang: 'ar' }).catch(() => []));
+          comicJobs.push(S.searchYskComics('سبايدرمان', { lang: 'ar' }).catch(() => []));
+          comicJobs.push(S.searchArchiveComicsAr('ميكي تان ماجد', { rows: 12 }).catch(() => []));
+          comicJobs.push(S.searchComicsTelegram('كوميكس', { maxChannels: 4, limitPerCh: 4 }).catch(() => []));
+        }
+        if (state.prefLang !== 'ar') {
+          comicJobs.push(S.searchYskComics('spider', { lang: 'en' }).catch(() => []));
+          comicJobs.push(S.searchGetComics('batman').catch(() => []));
+          comicJobs.push(S.searchArchiveComicsEn('batman', { rows: 10 }).catch(() => []));
+          comicJobs.push(S.searchLibgenComics('batman').catch(() => []));
+        }
+        const comicChunks = await Promise.all(comicJobs);
+        const seen = new Set();
+        const merged = [];
+        comicChunks.forEach(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(raw => {
+            if (!raw || !raw.title) return;
+            const key = raw.title.toLowerCase().trim();
+            if (seen.has(key)) return;
+            seen.add(key);
+            merged.push(registerBook(Object.assign({}, raw, { cat: catId, isComic: true })));
+          });
+        });
+        state.liveCache.catLive[catId] = merged.slice(0, 32);
+        state.liveCache.disc[catId] = state.liveCache.catLive[catId];
+        return state.liveCache.catLive[catId];
+      }
       const tasks = [];
       if (state.prefLang !== 'en') {
         const fbPromise = cat.foulaSlug
@@ -2257,17 +2320,24 @@
     if (b.dlUrl && !/t\.me\/|scribd\.com\/search/i.test(String(b.dlUrl))) sc += 140;
     const prefFmt = getPreferredFormat();
     const fmt = String(b.format || '').toLowerCase();
-    if (prefFmt === 'pdf') {
+    const isComicResult = Boolean(b.isComic || b.cat === 'comics_manga' || state.searchScope === 'comics');
+    if (isComicResult && fmt.includes('cbz')) {
+      sc += 125;
+    } else if (prefFmt === 'pdf') {
       if (fmt.includes('pdf')) sc += 110;
       else if (fmt.includes('epub')) sc += 70;
       else if (fmt.includes('azw3') || fmt.includes('mobi')) sc += 60;
+      else if (fmt.includes('cbz')) sc += 55;
     } else {
       if (fmt.includes('epub')) sc += 110;
       else if (fmt.includes('azw3') || fmt.includes('mobi')) sc += 80;
       else if (fmt.includes('pdf')) sc += 65;
+      else if (fmt.includes('cbz')) sc += 55;
     }
     sc += scoreEditionQuality('', b.dlUrl || b.url || '', b.source || '');
     const srcTier = {
+      yskcomics: 86,
+      getcomics: 82,
       hindawi: 72,
       standardebooks: 70,
       gutenberg: 68,
@@ -2531,6 +2601,27 @@
       jobs.push(track('قهوة 8 غرب', typeof S.search8gharb === 'function' ? S.search8gharb(q, { tag: 'search' }) : Promise.resolve([]), 8000));
       jobs.push(track('هنداوي (أرشيف)', S.searchHindawiHttp(q), 7000));
     }
+    if (sc === 'comics') {
+      if (typeof S.searchYskComics === 'function') {
+        const yskLang = state.searchLang === 'ar' ? 'ar' : (state.searchLang === 'en' ? 'en' : 'both');
+        jobs.push(track('YSK Comics', S.searchYskComics(q, { lang: yskLang, tag: 'search' })));
+      }
+      if (typeof S.searchGetComics === 'function' && state.searchLang !== 'ar') {
+        jobs.push(track('GetComics', S.searchGetComics(q, { tag: 'search' })));
+      }
+      if (typeof S.searchArchiveComicsAr === 'function' && state.searchLang !== 'en') {
+        jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(q, { rows: 12 })));
+      }
+      if (typeof S.searchArchiveComicsEn === 'function' && state.searchLang !== 'ar' && !qIsArabic) {
+        jobs.push(track('Archive Comics', S.searchArchiveComicsEn(q, { rows: 12 })));
+      }
+      if (typeof S.searchLibgenComics === 'function' && state.searchLang !== 'ar' && !qIsArabic) {
+        jobs.push(track('LibGen Comics', S.searchLibgenComics(q, { tag: 'search' })));
+      }
+      if (typeof S.searchComicsTelegram === 'function' && state.searchLang !== 'en') {
+        jobs.push(track('تيليجرام كوميكس', S.searchComicsTelegram(q, { tag: 'search' })));
+      }
+    }
     if (sc === 'all' || sc === 'global') {
       jobs.push(track('OpenLibrary', S.searchOpenLibrary(q)));
       if (!pushedArchive) jobs.push(track('Archive', S.searchArchive(q, { arabicOnly: false, rows: 16 })));
@@ -2539,6 +2630,13 @@
       jobs.push(track('StandardEbooks', S.searchStandardEbooks(q)));
       if (typeof S.searchDoab === 'function') jobs.push(track('DOAB', S.searchDoab(q)));
       jobs.push(track('LibGen', S.searchLibgen(q)));
+      if (S.isComicQuery && S.isComicQuery(q)) {
+        if (typeof S.searchYskComics === 'function') jobs.push(track('YSK Comics', S.searchYskComics(q, { lang: qIsArabic ? 'ar' : 'both', tag: 'search' })));
+        if (typeof S.searchGetComics === 'function' && !qIsArabic) jobs.push(track('GetComics', S.searchGetComics(q, { tag: 'search' })));
+        if (typeof S.searchArchiveComicsAr === 'function' && qIsArabic) jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(q, { rows: 8 })));
+        if (typeof S.searchArchiveComicsEn === 'function' && !qIsArabic) jobs.push(track('Archive Comics', S.searchArchiveComicsEn(q, { rows: 8 })));
+        if (typeof S.searchLibgenComics === 'function' && !qIsArabic) jobs.push(track('LibGen Comics', S.searchLibgenComics(q, { tag: 'search' })));
+      }
       if (!pushedScribd && typeof S.searchScribd === 'function') {
         jobs.push(track('Scribd', S.searchScribd(q)));
         pushedScribd = true;
@@ -2549,6 +2647,10 @@
           jobs.push(track('تيليجرام MTProto', S.searchTelegramMtproto(q, { format: getPreferredFormat() }), 18000));
         }
       }
+    }
+    if (sc === 'arabic' && S.isComicQuery && S.isComicQuery(q)) {
+      if (typeof S.searchYskComics === 'function') jobs.push(track('YSK Comics عربي', S.searchYskComics(q, { lang: 'ar', tag: 'search' })));
+      if (typeof S.searchArchiveComicsAr === 'function') jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(q, { rows: 8 })));
     }
     if (sc === 'all' || sc === 'academic') {
       jobs.push(track('arXiv', S.searchArxiv(q)));
@@ -4675,20 +4777,29 @@
     const fmt = String(l.format || '').toLowerCase();
     const url = String(l.url || '').toLowerCase();
     const prefFmt = getPreferredFormat();
-    if (prefFmt === 'pdf') {
+    const isComicBk = Boolean(bk && (bk.isComic || bk.cat === 'comics_manga'));
+    if (isComicBk) {
+      if (fmt === 'cbz') sc += 110;
+      else if (fmt === 'pdf') sc += 88;
+      else if (fmt === 'epub') sc += 40;
+    } else if (prefFmt === 'pdf') {
       if (fmt === 'pdf') sc += 95;
       else if (fmt === 'epub') sc += 45;
       else if (fmt === 'azw3') sc += 38;
       else if (fmt === 'mobi' || fmt === 'fb2') sc += 28;
+      else if (fmt === 'cbz') sc += 20;
       else if (fmt === 'txt') sc += 12;
     } else {
       if (fmt === 'epub') sc += 95;
       else if (fmt === 'azw3') sc += 55;
       else if (fmt === 'pdf') sc += 45;
       else if (fmt === 'mobi' || fmt === 'fb2') sc += 30;
+      else if (fmt === 'cbz') sc += 20;
       else if (fmt === 'txt') sc += 12;
     }
     if (src.includes('8 غرب') || src.includes('8ghrb') || url.includes('book-shadow.com') || url.includes('8ghrb.com')) sc += 600;
+    else if (src.includes('ysk comics')) sc += 52;
+    else if (src.includes('getcomics')) sc += 50;
     else if (src.includes('هنداوي') || url.includes('hindawi.org')) sc += 48;
     else if (url.includes('standardebooks.org') || url.includes('gutenberg.org') || url.includes('arxiv.org/pdf/')) sc += 46;
     else if (src.includes('فولة') || url.includes('foulabook.com')) sc += 42;
@@ -5095,7 +5206,7 @@
     const rawFmt = (prefExtraUrl ? prefFmt : String(book.format || 'pdf')).toLowerCase();
     const isVerifiedDirectDl = rawDl
       && !/t\.me\/|scribd\.com\/search|mediafire\.com|drive\.google\.com\/file/i.test(rawDl)
-      && /(?:archive\.org\/download\/|downloads\.hindawi\.org|drive\.usercontent\.google\.com|dl=1|bookleaks\.com\/files\/|book-shadow\.com\/files\/|foulabook\.com\/book\/downloading|alarabimag\.com\/books|get\.php\?md5=|arxiv\.org\/pdf\/|\.(?:pdf|epub|azw3|mobi|fb2)(?:\?|#|$))/i.test(rawDl);
+      && /(?:archive\.org\/download\/|downloads\.hindawi\.org|drive\.usercontent\.google\.com|dl=1|bookleaks\.com\/files\/|book-shadow\.com\/files\/|foulabook\.com\/book\/downloading|alarabimag\.com\/books|get\.php\?md5=|arxiv\.org\/pdf\/|\.(?:pdf|epub|azw3|mobi|fb2|cbz)(?:\?|#|$))/i.test(rawDl);
     const matchesPrefAndClean = rawFmt === prefFmt
       && scoreEditionQuality('', rawDl, book.source) >= 0;
     if (isVerifiedDirectDl && matchesPrefAndClean) {
@@ -5201,12 +5312,14 @@
   function triggerDownload(book, link, fallbackMirrors, opts) {
     const o = opts || {};
     const fmt = (link.format || book.format || 'pdf').split(/[\/,|]/)[0].trim();
-    const dlId = book.id + '_' + fmt;
+    const chapSuffix = link && link.chapterSlug ? ('_' + String(link.chapterSlug).replace(/[^a-z0-9_-]/gi, '').slice(0, 22)) : '';
+    const dlId = book.id + '_' + fmt + chapSuffix;
+    const dlTitle = (link && link.dlTitle) || book.title;
     const srcName = (link && link.source) || book.source || '';
     state.seenDoneIds.delete(dlId);
     state.seenErrIds.delete(dlId);
-    if (srcName) recordCopySource(dlId, book.title, srcName);
-    saveDlBookMeta(book, dlId);
+    if (srcName) recordCopySource(dlId, dlTitle, srcName);
+    saveDlBookMeta(Object.assign({}, book, { title: dlTitle, format: fmt }), dlId);
     cancelDoneBarCleanup(book.id);
     const rowKey = resolveRowProgKey(o, link);
     if (rowKey && book && book.id) state.activeRowKeyByBook.set(book.id, rowKey);
@@ -5217,14 +5330,16 @@
     if (link.cookie) headers.Cookie = link.cookie;
     const mirrors = Array.isArray(fallbackMirrors)
       ? fallbackMirrors
-        .filter(m => m && m.url && m.url !== link.url && m.kind !== 'external' && m.kind !== 'webview_dl' && m.kind !== 'web_search_dl' && m.kind !== 'scribd_reader')
+        .filter(m => m && m.url && m.url !== link.url && m.kind !== 'external' && m.kind !== 'webview_dl' && m.kind !== 'web_search_dl' && m.kind !== 'scribd_reader' && m.kind !== 'cbz_images')
         .slice(0, 2)
         .map(m => ({ url: m.url, referer: m.referer || book.url || '' }))
       : [];
     KTB.downloadBook({
       id: dlId,
-      title: book.title,
+      title: dlTitle,
       url: link.url,
+      kind: link.kind || '',
+      imagesApiUrl: link.imagesApiUrl || '',
       format: fmt,
       source: srcName,
       referer: refUrl,
@@ -7193,6 +7308,35 @@
     return list;
   }
 
+  const _abCovRequested = new Set();
+  async function upgradeAudiobookCardsCovers(list) {
+    if (!S || typeof S.resolveBookCover !== 'function' || !Array.isArray(list)) return;
+    const todo = list.filter(ab => ab && ab.id && !isWideAudioCover(ab) && (!ab.cover || /archive\.org/i.test(ab.cover)) && !_abCovRequested.has(ab.id)).slice(0, 8);
+    if (!todo.length) return;
+    todo.forEach(ab => _abCovRequested.add(ab.id));
+    for (let i = 0; i < todo.length; i += 3) {
+      await Promise.allSettled(todo.slice(i, i + 3).map(async (ab) => {
+        const cleanAb = Object.assign({}, ab, { title: String(ab.title || '').replace(/\([^)]*\)/g, '').trim() });
+        const url = await S.resolveBookCover(cleanAb, { priority: 'low' }).catch(() => '');
+        if (!isSafeCoverForBook(ab, url)) return;
+        ab.cover = url;
+        document.querySelectorAll('.ab-card[data-abid="' + CSS.escape(ab.id) + '"] .ab-card-cov').forEach(slot => {
+          let img = slot.querySelector('img');
+          if (!img) {
+            img = document.createElement('img');
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.style.cssText = 'position:relative;z-index:1';
+            img.onerror = function () { this.remove(); };
+            slot.appendChild(img);
+          }
+          img.src = url;
+        });
+      }));
+    }
+  }
+
   function renderAudiobooks() {
     const grid = $('abGrid');
     if (!grid) return;
@@ -7260,6 +7404,7 @@
     }
 
     grid.innerHTML = list.map(renderAudiobookCardHtml).join('');
+    upgradeAudiobookCardsCovers(list);
     grid.querySelectorAll('[data-ab-play]').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
