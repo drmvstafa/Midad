@@ -2049,7 +2049,7 @@
       if (idx === 0) {
         return btn
           + '<button type="button" id="btnHomeJumpDiscover" class="chip cat-jump-chip">'
-          + SVG.compass + '<span>كل التصنيفات (' + totalContentCats + ') ←</span></button>';
+          + SVG.compass + '<span>كل التصنيفات ←</span></button>';
       }
       return btn;
     }).join('');
@@ -2844,12 +2844,10 @@
 
   function renderDiscover(scrollToList) {
     $('catCards').innerHTML = CATS.CATEGORIES.filter(c => c.id !== 'all').map(c => {
-      const cnt = CATS.CURATED.filter(b => b.cat === c.id && matchesPrefLang(b)).length;
-      const badgeTxt = cnt ? (cnt + ' كتاب') : 'متنوع';
       return '<div class="cat-tile ' + (state.discCat === c.id ? 'on' : '') + '" data-dcat="' + c.id + '">'
         + '<div class="cat-tile-ic">' + catIcon(c.iconKey) + '</div>'
         + '<div class="cat-tile-body">'
-        + '<div class="cat-tile-top"><strong>' + esc(c.name) + '</strong><span class="cat-tile-cnt">' + esc(badgeTxt) + '</span></div>'
+        + '<div class="cat-tile-top"><strong>' + esc(c.name) + '</strong></div>'
         + (c.sub ? '<small class="cat-tile-sub">' + esc(c.sub) + '</small>' : '')
         + '</div>'
         + '</div>';
