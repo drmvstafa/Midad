@@ -149,6 +149,8 @@ public class ReaderActivity extends Activity {
     private boolean barsVisible = true;
     private int bookKind = KIND_PDF;
     private boolean isScribdStream = false;
+    private boolean isWebStream = false;
+    private String webStreamUrl = "";
 
     // Highlight, Pen Drawing & Bookmark state
     private boolean pdfHighlightMode = false;
@@ -352,12 +354,23 @@ public class ReaderActivity extends Activity {
 
     private void openByDetectedFormat() {
         String rawUri = bookUriStr == null ? "" : bookUriStr.trim();
+        if (rawUri.startsWith("webreader://")) {
+            String target = rawUri.substring("webreader://".length()).trim();
+            if (target.startsWith("http://") || target.startsWith("https://")) {
+                isWebStream = true;
+                isScribdStream = true;
+                webStreamUrl = target;
+                bookKind = KIND_WEB;
+                setupWebStreamReaderMode(target, false);
+                return;
+            }
+        }
         if (rawUri.startsWith("scribd://") || rawUri.toLowerCase(Locale.ROOT).contains("scribd.com/")) {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{6,12})").matcher(rawUri);
             if (m.find()) {
                 isScribdStream = true;
                 bookKind = KIND_WEB;
-                setupScribdReaderMode(m.group(1));
+                setupWebStreamReaderMode(m.group(1), true);
                 return;
             }
         }
@@ -3151,7 +3164,7 @@ public class ReaderActivity extends Activity {
     // =========================================================================
 
     @SuppressLint("SetJavaScriptEnabled")
-    private void setupScribdReaderMode(final String docId) {
+    private void setupWebStreamReaderMode(final String targetOrDocId, final boolean scribdMode) {
         hlModeBtn.setVisibility(View.GONE);
         if (bookmarkBtn != null) bookmarkBtn.setVisibility(View.VISIBLE);
         if (notesBtn != null) notesBtn.setVisibility(View.VISIBLE);
@@ -3161,7 +3174,7 @@ public class ReaderActivity extends Activity {
         if (modeBtn != null) modeBtn.setVisibility(View.VISIBLE);
         if (botBar != null) botBar.setVisibility(View.VISIBLE);
         extraBtn.setText(Math.round((fontSizePx / 19.0f) * 100f) + "%");
-        loadingTv.setText("جاري فتح وضع القراءة الكامل...");
+        loadingTv.setText(scribdMode ? "جاري فتح وضع القراءة الكامل..." : "جاري فتح القارئ داخل مداد...");
         loadingTv.setVisibility(View.VISIBLE);
 
         epubWeb = new WebView(this);
@@ -3186,17 +3199,46 @@ public class ReaderActivity extends Activity {
         final float savedPct = prefs != null ? prefs.getFloat("scrollPct_" + bookKey, 0f) : 0f;
         pendingRestoreScrollPct = savedPct;
         chapters.clear();
-        chapters.add(new ChapterEntry("قراءة Scribd", docId));
+        chapters.add(new ChapterEntry(scribdMode ? "قراءة Scribd" : (bookTitle != null && !bookTitle.isEmpty() ? bookTitle : "قراءة أونلاين"), targetOrDocId));
+
+        epubWeb.setDownloadListener((dlUrl, userAgent, contentDisposition, mimetype, contentLength) -> {
+            if (dlUrl == null || dlUrl.isEmpty()) return;
+            try {
+                String guessTitle = (bookTitle != null && !bookTitle.isEmpty()) ? bookTitle : "Midad_Comic";
+                String fmt = (dlUrl.toLowerCase(Locale.ROOT).contains(".cbz") || (contentDisposition != null && contentDisposition.toLowerCase(Locale.ROOT).contains(".cbz"))) ? "cbz"
+                        : ((dlUrl.toLowerCase(Locale.ROOT).contains(".cbr") || (contentDisposition != null && contentDisposition.toLowerCase(Locale.ROOT).contains(".cbr"))) ? "cbr" : "pdf");
+                JSONObject job = new JSONObject();
+                job.put("id", "webreq_" + Math.abs(dlUrl.hashCode()));
+                job.put("title", guessTitle);
+                job.put("url", dlUrl);
+                job.put("format", fmt);
+                job.put("source", "قارئ مداد");
+                job.put("status", "queued");
+                job.put("referer", epubWeb.getUrl() != null ? epubWeb.getUrl() : targetOrDocId);
+                DownloadService.enqueue(ReaderActivity.this, job);
+                Toast.makeText(this, "جاري تحميل الملف إلى مكتبتك...", Toast.LENGTH_SHORT).show();
+            } catch (Exception ignored) { }
+        });
 
         epubWeb.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                String u = req != null && req.getUrl() != null ? req.getUrl().toString().toLowerCase(Locale.ROOT) : "";
-                if (u.contains("/login") || u.contains("/signup") || u.contains("/subscribe") || u.contains("/oauth")) {
+                String u = req != null && req.getUrl() != null ? req.getUrl().toString() : "";
+                String ul = u.toLowerCase(Locale.ROOT);
+                if (scribdMode) {
+                    if (ul.contains("/login") || ul.contains("/signup") || ul.contains("/subscribe") || ul.contains("/oauth")) {
+                        return true;
+                    }
+                    if (ul.contains("scribd.com/embeds/") || ul.contains("scribdassets.com")
+                            || ul.contains("scribd.com/doc") || ul.contains("scribd.com/read")) {
+                        return false;
+                    }
                     return true;
                 }
-                if (u.contains("scribd.com/embeds/") || u.contains("scribdassets.com")
-                        || u.contains("scribd.com/doc") || u.contains("scribd.com/read")) {
+                if (ul.startsWith("http://") || ul.startsWith("https://")) {
+                    if (ul.contains("doubleclick.net") || ul.contains("googlesyndication") || ul.contains("adsterra") || ul.contains("popads")) {
+                        return true;
+                    }
                     return false;
                 }
                 return true;
@@ -3222,7 +3264,10 @@ public class ReaderActivity extends Activity {
             }
         });
         root.addView(epubWeb, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        epubWeb.loadUrl("https://www.scribd.com/embeds/" + docId + "/content?start_page=1&view_mode=scroll&access_key=key-fFexxf7r1bzEfWu3HKwf");
+        String initUrl = scribdMode
+                ? ("https://www.scribd.com/embeds/" + targetOrDocId + "/content?start_page=1&view_mode=scroll&access_key=key-fFexxf7r1bzEfWu3HKwf")
+                : targetOrDocId;
+        epubWeb.loadUrl(initUrl);
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -3570,6 +3615,20 @@ public class ReaderActivity extends Activity {
 
     private void injectEpubTheme() {
         if (epubWeb == null || !webChapterReady) return;
+        if (isWebStream && !showingTranslatedBook) {
+            float restorePct = pendingRestoreScrollPct;
+            pendingRestoreScrollPct = -1f;
+            float zoomFactor = Math.max(0.85f, Math.min(2.2f, fontSizePx / 19.0f));
+            String zoomStr = String.format(java.util.Locale.US, "%.2f", zoomFactor);
+            String wJs = "(function(){"
+                    + "var st=document.getElementById('wq-web-style');"
+                    + "if(!st){st=document.createElement('style');st.id='wq-web-style';document.head&&document.head.appendChild(st);}"
+                    + "if(st){st.textContent='body{padding-top:46px !important;padding-bottom:64px !important;zoom:" + zoomStr + ";overflow-x:hidden !important;} ::-webkit-scrollbar{display:none !important;}';}"
+                    + "if(" + restorePct + ">0.01){setTimeout(function(){var el=document.scrollingElement||document.documentElement;var mx=Math.max(0,(el.scrollHeight||0)-(window.innerHeight||0));if(mx>0)window.scrollTo(0,Math.round(" + restorePct + "*mx));},250);}"
+                    + "})();";
+            epubWeb.evaluateJavascript(wJs, null);
+            return;
+        }
         if (isScribdStream && !showingTranslatedBook) {
             String bg = readMode == MODE_DARK ? "#141517"
                     : (readMode == MODE_SEPIA ? "#f4ebd3"
@@ -6093,7 +6152,9 @@ public class ReaderActivity extends Activity {
         }
         if (epubWeb != null) epubWeb.setVisibility(View.VISIBLE);
         webChapterReady = false;
-        if (isScribdStream && !chapters.isEmpty()) {
+        if (isWebStream && !webStreamUrl.isEmpty()) {
+            epubWeb.loadUrl(webStreamUrl);
+        } else if (isScribdStream && !chapters.isEmpty()) {
             if (extraBtn != null) extraBtn.setText(Math.round((fontSizePx / 19.0f) * 100f) + "%");
             epubWeb.loadUrl("https://www.scribd.com/embeds/" + chapters.get(0).filePath + "/content?start_page=1&view_mode=scroll&access_key=key-fFexxf7r1bzEfWu3HKwf");
         } else if (continuousFlow && continuousFlowFile != null && continuousFlowFile.exists()) {

@@ -466,7 +466,7 @@ public class MainActivity extends Activity {
     private void launchInternalReader(String uriStr, String fileName, String title) {
         try {
             String targetUri = uriStr;
-            if (targetUri != null && !targetUri.startsWith("scribd://") && !BookStorage.uriExists(this, targetUri)) {
+            if (targetUri != null && !targetUri.startsWith("scribd://") && !targetUri.startsWith("webreader://") && !BookStorage.uriExists(this, targetUri)) {
                 Uri rep = BookStorage.repairBookUri(this, targetUri, fileName, title);
                 if (rep != null) targetUri = rep.toString();
             }
@@ -724,7 +724,7 @@ public class MainActivity extends Activity {
                     || low.contains(".mobi") || low.contains(".prc") || low.contains(".fb2")
                     || low.contains(".cbz") || low.contains(".txt") || low.contains(".html")
                     || low.contains(".htm") || low.startsWith("content://media/external/downloads")
-                    || low.startsWith("scribd://")) {
+                    || low.startsWith("scribd://") || low.startsWith("webreader://")) {
                 ui.post(() -> launchInternalReader(uriStr, fileName, fileName));
                 return true;
             }
@@ -939,7 +939,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void extractPdfCoverAsync(final String bookKey, final String uriStr, final String fileName, final String title) {
-            if (uriStr == null || uriStr.isEmpty() || uriStr.startsWith("scribd://")) return;
+            if (uriStr == null || uriStr.isEmpty() || uriStr.startsWith("scribd://") || uriStr.startsWith("webreader://")) return;
             coverPool.execute(() -> {
                 PdfRenderer renderer = null;
                 PdfRenderer.Page page = null;

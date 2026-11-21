@@ -433,7 +433,7 @@ window.KOTOB_SOURCES = (function () {
     if (!b || !b.title) return false;
     const rawT = stripTags(b.title || '').trim();
     const fmt = String(b.format || 'pdf').toLowerCase();
-    const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || b.sourceId === 'yskcomics' || b.sourceId === 'getcomics');
+    const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || fmt === 'cbr' || /^(?:yskcomics|getcomics|comicsgate|arabcomics|comicverse|azcomics|webtoon|globalcomix|tapas)$/.test(String(b.sourceId || '')));
     const t = cleanDisplayBookTitle(rawT, b.author);
     if (!t || t.length < 2) return false;
     if (/^(?:بدون عنوان|untitled|document|book|unknown|null|undefined|pdf|epub|file)$/i.test(t)) return false;
@@ -450,7 +450,7 @@ window.KOTOB_SOURCES = (function () {
     const title = cleanDisplayBookTitle(b.title || 'بدون عنوان', rawAuthor) || 'كتاب';
     const author = rawAuthor;
     const fmt = String(b.format || 'pdf').toLowerCase().replace(/[^a-z0-9/ ]/g, '').trim() || 'pdf';
-    const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || b.sourceId === 'yskcomics' || b.sourceId === 'getcomics');
+    const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || fmt === 'cbr' || /^(?:yskcomics|getcomics|comicsgate|arabcomics|comicverse|azcomics|webtoon|globalcomix|tapas)$/.test(String(b.sourceId || '')));
     return {
       id: b.id || (b.sourceId + '_' + btoa(unescape(encodeURIComponent((title + '|' + (b.url || '')).slice(0, 70)))).replace(/[^a-z0-9]/gi, '').slice(0, 18)),
       title,
@@ -2875,7 +2875,7 @@ window.KOTOB_SOURCES = (function () {
   }
 
   // ------------------------------------------------------------------ Comics Libraries (Arabic & Foreign: YSK Comics, GetComics, Archive Comics, LibGen Comics, Telegram)
-  const COMIC_QUERY_RE = /(?:كوميكس|كوميك|قصص\s*مصورة|مجلة\s*(?:ميكي|ماجد|سمير|باسم|تان|لولو)|ميكي|بطوط|تان\s*تان|سمير|أستريكس|باتمان|سوبرمان|سبايدر\s*مان|أيرون\s*مان|الرجل\s*الحديدي|ثور|هالك|كابتن\s*أمريكا|وندر\s*وومان|أكوامان|فلاش|جرين\s*لانترن|نايت\s*وينج|روبن|جوكر|هارلي\s*كوين|ديدبول|فينوم|وولفرين|فارس\s*القمر|دكتور\s*سترينج|أفنجرز|المنتقمون|فرقة\s*العدالة|بلاك\s*بانثر|إكس\s*من|مارفل|دي\s*سي|هيل\s*بوي|واتشمن|ساندمان|انفنسبل|مانجا|ون\s*بيس|ناروتو|هجوم\s*العمالقة|دراغون\s*بول|ديث\s*نوت|بليتش|قاتل\s*الشياطين|جوجوتسو|بيرسيرك|مونستر|كونان|comics?|comic\s*book|graphic\s*novel|batman|spider[-\s]*man|superman|iron\s*man|captain\s*america|wonder\s*woman|aquaman|flash|green\s*lantern|nightwing|harley\s*quinn|venom|moon\s*knight|doctor\s*strange|black\s*panther|marvel|dc\s*comics|x-?men|avengers|joker|daredevil|deadpool|justice\s*league|tintin|asterix|mickey\s*mouse|donald\s*duck|scrooge|hellboy|watchmen|sandman|invincible|spawn|wolverine|one\s*piece|naruto|attack\s*on\s*titan|dragon\s*ball|death\s*note|bleach|demon\s*slayer|jujutsu|berserk|manga|cbz|cbr)/i;
+  const COMIC_QUERY_RE = /(?:كوميكس|كوميك|قصص\s*مصورة|مجلة\s*(?:ميكي|ماجد|سمير|باسم|تان|لولو)|ميكي|بطوط|تان\s*تان|سمير|أستريكس|لاكي\s*لوك|باتمان|سوبرمان|سبايدر\s*مان|أيرون\s*مان|الرجل\s*الحديدي|ثور|هالك|كابتن\s*أمريكا|وندر\s*وومان|أكوامان|فلاش|جرين\s*لانترن|نايت\s*وينج|روبن|جوكر|هارلي\s*كوين|ديدبول|فينوم|وولفرين|فارس\s*القمر|دكتور\s*سترينج|أفنجرز|المنتقمون|فرقة\s*العدالة|بلاك\s*بانثر|إكس\s*من|مارفل|دي\s*سي|هيل\s*بوي|واتشمن|ساندمان|انفنسبل|مانجا|ون\s*بيس|ناروتو|هجوم\s*العمالقة|دراغون\s*بول|ديث\s*نوت|بليتش|قاتل\s*الشياطين|جوجوتسو|بيرسيرك|مونستر|كونان|سولو\s*ليفيلينج|ويبتون|تاباس|عرب\s*كوميكس|بوابة\s*الكوميكس|كوميكس\s*فيرس|comics?|comic\s*book|graphic\s*novel|webtoons?|tapas|globalcomix|comicsgate|arabcomics|comicverse|azcomics|batman|spider[-\s]*man|superman|iron\s*man|captain\s*america|wonder\s*woman|aquaman|flash|green\s*lantern|nightwing|harley\s*quinn|venom|moon\s*knight|doctor\s*strange|black\s*panther|marvel|dc\s*comics|x-?men|avengers|joker|daredevil|deadpool|justice\s*league|tintin|asterix|lucky\s*luke|mickey\s*mouse|donald\s*duck|scrooge|hellboy|watchmen|sandman|invincible|spawn|wolverine|one\s*piece|naruto|attack\s*on\s*titan|dragon\s*ball|death\s*note|bleach|demon\s*slayer|jujutsu|berserk|solo\s*leveling|manga|cbz|cbr)/i;
 
   const GENERIC_COMIC_RE = /^(?:كوميكس|كوميك|قصص\s*مصورة|مجلات\s*مصورة|مانجا|كتب\s*مصورة|الكوميكس|comics?|comic\s*books?|graphic\s*novels?|manga|cbz|cbr)$/i;
 
@@ -3173,6 +3173,17 @@ window.KOTOB_SOURCES = (function () {
       }
     } catch (_) { }
 
+    if (book && book.url) {
+      links.push({
+        label: 'قراءة أونلاين داخل مداد — YSK Comics',
+        format: 'web',
+        kind: 'web_reader',
+        source: loc === 'ar' ? 'YSK Comics عربي' : 'YSK Comics',
+        url: book.url,
+        referer: 'https://www.ysk-comics.com/',
+      });
+    }
+
     return { links, summary, cover };
   }
 
@@ -3342,6 +3353,723 @@ window.KOTOB_SOURCES = (function () {
     }).map(b => Object.assign({}, b, { cat: 'comics_manga', isComic: true }));
   }
 
+  function extractComicExternalLinks(html, baseUrl, sourceLabel) {
+    const out = [];
+    const seen = new Set();
+    const doc = parseDoc(html);
+    doc.querySelectorAll('a[href]').forEach((a) => {
+      const href = absUrl(baseUrl, a.getAttribute('href'));
+      if (!href || seen.has(href)) return;
+      const lbl = stripTags(a.textContent || a.getAttribute('title') || '').trim();
+      if (/\.(?:pdf|cbz|cbr)(?:\?|#|$)/i.test(href)) {
+        seen.add(href);
+        const fmt = /\.cbz/i.test(href) ? 'cbz' : (/\.cbr/i.test(href) ? 'cbr' : 'pdf');
+        out.push({
+          label: (lbl && lbl.length > 2 ? lbl : 'تحميل مباشر') + ' (' + fmt.toUpperCase() + ')',
+          format: fmt,
+          source: sourceLabel,
+          url: href,
+          referer: baseUrl,
+        });
+      } else if (/(?:mediafire\.com\/file|drive\.google\.com\/(?:file|uc|open)|mega\.nz\/|archive\.org\/download\/)/i.test(href)) {
+        seen.add(href);
+        out.push({
+          label: lbl && lbl.length > 2 ? lbl : ('رابط تحميل — ' + sourceLabel),
+          format: 'cbr',
+          kind: /mediafire\.com\/file/i.test(href) ? 'mediafire_page' : 'external',
+          source: sourceLabel,
+          url: href,
+          referer: baseUrl,
+        });
+      }
+    });
+    return out;
+  }
+
+  // 1) ComicsGate (بوابة الكوميكس - Arabic)
+  async function searchComicsGate(q, opts) {
+    const o = opts || {};
+    const rawQ = String(o.arQuery || q || '').trim();
+    const generic = isGenericComicQuery(q) || isGenericComicQuery(rawQ) || !!o.browseHome;
+    const u = 'https://www.comicsgate.net/home/wp-json/wp/v2/posts?_embed=1&per_page=14'
+      + (!generic && rawQ ? ('&search=' + encodeURIComponent(cleanSearchTitle(rawQ) || rawQ)) : '');
+    const r = await withTimeout(KTB.http(u, { headers: { Referer: 'https://www.comicsgate.net/home/' }, signal: o.signal, tag: o.tag || '' }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    let arr = [];
+    try { arr = JSON.parse(r.body); } catch (_) { arr = []; }
+    if (!Array.isArray(arr)) return [];
+    return arr.map((p) => {
+      const title = stripTags((p && p.title && p.title.rendered) || '').trim();
+      const link = String((p && p.link) || '').trim();
+      if (!title || !link) return null;
+      const media = p._embedded && Array.isArray(p._embedded['wp:featuredmedia']) ? p._embedded['wp:featuredmedia'][0] : null;
+      const cover = (media && (media.source_url || (media.media_details && media.media_details.sizes && media.media_details.sizes.medium && media.media_details.sizes.medium.source_url))) || '';
+      const summary = stripTags((p && p.excerpt && p.excerpt.rendered) || '').trim();
+      const dateY = String(p.date || '').slice(0, 4);
+      return normBook({
+        id: 'cg_' + (p.id || Math.random().toString(36).slice(2, 8)),
+        title,
+        author: 'بوابة الكوميكس ComicsGate',
+        cover,
+        year: /^\d{4}$/.test(dateY) ? dateY : '',
+        source: 'ComicsGate',
+        sourceId: 'comicsgate',
+        lang: 'ar',
+        format: 'web',
+        url: link,
+        summary: summary || 'منصة بوابة الكوميكس العربية — قراءة داخل مداد وأرشيف الكوميكس والمقالات.',
+        cat: 'comics_manga',
+        isComic: true,
+        needsResolve: true,
+        resolverType: 'comicsgate',
+      });
+    }).filter(Boolean).slice(0, 14);
+  }
+
+  async function resolveComicsGate(book) {
+    const links = [];
+    if (book && book.url) {
+      const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://www.comicsgate.net/home/' } }), 6500, { code: 0, body: '' });
+      if (r.code === 200 && r.body) {
+        const ext = extractComicExternalLinks(r.body, book.url, 'ComicsGate');
+        for (const l of ext) {
+          if (l.kind === 'mediafire_page') {
+            const mf = await resolveMediafire(l.url);
+            if (mf) links.push({ label: l.label, format: l.format, source: 'ComicsGate', url: mf, referer: l.url });
+          } else {
+            links.push(l);
+          }
+        }
+        const doc = parseDoc(r.body);
+        doc.querySelectorAll('a[href*="phpbbx/viewtopic.php"]').forEach((a) => {
+          const tu = absUrl('https://www.comicsgate.net', a.getAttribute('href'));
+          if (tu) {
+            links.push({
+              label: 'موضوع التحميل في منتدى بوابة الكوميكس (قراءة داخل مداد)',
+              format: 'web',
+              kind: 'web_reader',
+              source: 'ComicsGate',
+              url: tu,
+              referer: book.url,
+            });
+          }
+        });
+      }
+      links.unshift({
+        label: 'قراءة داخل مداد — بوابة الكوميكس',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'ComicsGate',
+        url: book.url,
+        referer: 'https://www.comicsgate.net/home/',
+      });
+    }
+    return { links };
+  }
+
+  // 2) Arab Comics (منتدى وموقع عرب كوميكس - Arabic)
+  async function searchArabComics(q, opts) {
+    const o = opts || {};
+    const rawQ = String(o.arQuery || q || '').trim();
+    const enFallback = String(o.enQuery || '').trim();
+    const generic = isGenericComicQuery(q) || isGenericComicQuery(rawQ) || !!o.browseHome;
+    const queries = generic ? [''] : Array.from(new Set([cleanSearchTitle(rawQ) || rawQ, cleanSearchTitle(enFallback) || enFallback].filter(Boolean)));
+    const out = [];
+    const seen = new Set();
+
+    for (const term of queries.slice(0, 2)) {
+      const apiU = 'https://arabcomics.net/wp-json/wp/v2/story?_embed=1&per_page=12'
+        + (term ? ('&search=' + encodeURIComponent(term)) : '');
+      const r = await withTimeout(KTB.http(apiU, { headers: { Referer: 'https://arabcomics.net/' }, signal: o.signal, tag: o.tag || '' }), 6500, { code: 0, body: '' });
+      if (r.code === 200 && r.body) {
+        try {
+          const arr = JSON.parse(r.body);
+          if (Array.isArray(arr)) {
+            arr.forEach((p) => {
+              const title = stripTags((p && p.title && p.title.rendered) || '').trim();
+              const link = String((p && p.link) || '').replace(/^http:\/\//i, 'https://').trim();
+              if (!title || !link || seen.has(link)) return;
+              seen.add(link);
+              const media = p._embedded && Array.isArray(p._embedded['wp:featuredmedia']) ? p._embedded['wp:featuredmedia'][0] : null;
+              const cover = (media && media.source_url) || '';
+              out.push(normBook({
+                id: 'ac_' + (p.id || Math.random().toString(36).slice(2, 8)),
+                title,
+                author: 'عرب كوميكس Arab Comics',
+                cover,
+                year: String(p.date || '').slice(0, 4),
+                source: 'عرب كوميكس',
+                sourceId: 'arabcomics',
+                lang: 'ar',
+                format: 'web',
+                url: link,
+                summary: stripTags((p && p.excerpt && p.excerpt.rendered) || '').trim() || 'من أضخم الأرشيفات العربية للكوميكس الأوروبية والأمريكية والمجلات الكلاسيكية.',
+                cat: 'comics_manga',
+                isComic: true,
+                needsResolve: true,
+                resolverType: 'arabcomics',
+              }));
+            });
+          }
+        } catch (_) { }
+      }
+      if (out.length >= 10) break;
+    }
+
+    if (!out.length && queries[0]) {
+      const htmlU = 'https://arabcomics.net/%d8%a7%d9%84%d9%82%d8%b5%d8%b5-%d9%88-%d8%a7%d9%84%d9%85%d8%ac%d9%84%d8%a7%d8%aa/?search=' + encodeURIComponent(queries[0]);
+      const r2 = await withTimeout(KTB.http(htmlU, { headers: { Referer: 'https://arabcomics.net/' }, signal: o.signal, tag: o.tag || '' }), 6500, { code: 0, body: '' });
+      if (r2.code === 200 && r2.body) {
+        const doc = parseDoc(r2.body);
+        doc.querySelectorAll('a[href*="/story/"]').forEach((a) => {
+          const href = absUrl('https://arabcomics.net', a.getAttribute('href'));
+          if (!href || seen.has(href)) return;
+          const card = a.closest('.item, article, div') || a.parentElement;
+          const img = (card && card.querySelector('img')) || a.querySelector('img');
+          const tEl = (card && card.querySelector('h4, h3, .down-content a')) || a;
+          const title = stripTags(tEl.textContent || a.getAttribute('title') || '').trim();
+          if (!title || title.length < 2) return;
+          seen.add(href);
+          out.push(normBook({
+            id: 'ac_' + btoa(unescape(encodeURIComponent(href.slice(-36)))).replace(/[^a-z0-9]/gi, '').slice(0, 16),
+            title,
+            author: 'عرب كوميكس Arab Comics',
+            cover: img ? (img.getAttribute('data-src') || img.getAttribute('src') || '') : '',
+            source: 'عرب كوميكس',
+            sourceId: 'arabcomics',
+            lang: 'ar',
+            format: 'web',
+            url: href,
+            summary: 'أرشيف منتدى عرب كوميكس للقراءة والتحميل داخل مداد.',
+            cat: 'comics_manga',
+            isComic: true,
+            needsResolve: true,
+            resolverType: 'arabcomics',
+          }));
+        });
+      }
+    }
+    return out.slice(0, 14);
+  }
+
+  async function resolveArabComics(book) {
+    const links = [];
+    if (book && book.url) {
+      const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://arabcomics.net/' } }), 6500, { code: 0, body: '' });
+      if (r.code === 200 && r.body) {
+        const ext = extractComicExternalLinks(r.body, book.url, 'عرب كوميكس');
+        links.push(...ext);
+        const doc = parseDoc(r.body);
+        doc.querySelectorAll('a[href*="phpbb3/viewtopic.php"]').forEach((a) => {
+          const tu = absUrl('https://arabcomics.net', a.getAttribute('href'));
+          if (tu) {
+            links.push({
+              label: 'فتح موضوع العدد بالمنتدى للتحميل (مع حفظ دخولك في مداد)',
+              format: 'web',
+              kind: 'web_reader',
+              source: 'عرب كوميكس',
+              url: tu,
+              referer: book.url,
+            });
+          }
+        });
+      }
+      links.unshift({
+        label: 'قراءة وتصفح العدد داخل مداد — عرب كوميكس',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'عرب كوميكس',
+        url: book.url,
+        referer: 'https://arabcomics.net/',
+      });
+    }
+    return { links };
+  }
+
+  // 3) Comicverse (كوميكس فيرس العربي - arcomixverse.blogspot.com)
+  async function searchComicverse(q, opts) {
+    const o = opts || {};
+    const rawQ = String(o.enQuery || o.arQuery || q || '').trim();
+    const generic = isGenericComicQuery(q) || isGenericComicQuery(rawQ) || !!o.browseHome;
+    const u = 'https://arcomixverse.blogspot.com/feeds/posts/default?alt=json&max-results=14'
+      + (!generic && rawQ ? ('&q=' + encodeURIComponent(cleanSearchTitle(rawQ) || rawQ)) : '');
+    const r = await withTimeout(KTB.http(u, { headers: { Referer: 'https://arcomixverse.blogspot.com/' }, signal: o.signal, tag: o.tag || '' }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    let entries = [];
+    try { entries = (JSON.parse(r.body).feed || {}).entry || []; } catch (_) { entries = []; }
+    return entries.map((e, idx) => {
+      const title = stripTags((e && e.title && e.title.$t) || '').trim();
+      const alt = Array.isArray(e.link) ? e.link.find(l => l && l.rel === 'alternate') : null;
+      const postUrl = alt ? alt.href : '';
+      if (!title || !postUrl) return null;
+      let cover = (e['media$thumbnail'] && e['media$thumbnail'].url) || '';
+      if (cover) cover = cover.replace(/\/s\d+(-c)?\//i, '/s640/');
+      const rawHtml = (e.content && e.content.$t) || '';
+      return normBook({
+        id: 'cv_' + idx + '_' + btoa(unescape(encodeURIComponent(postUrl.slice(-30)))).replace(/[^a-z0-9]/gi, '').slice(0, 12),
+        title,
+        author: 'كوميكس فيرس Comicverse',
+        cover,
+        year: String(e.published && e.published.$t || '').slice(0, 4),
+        source: 'Comicverse عربي',
+        sourceId: 'comicverse',
+        lang: 'ar',
+        format: 'web',
+        url: postUrl,
+        summary: stripTags(rawHtml).slice(0, 220) || 'كوميكس فيرس — أحدث سلاسل مارفل ودي سي مترجمة للعربية للقراءة أونلاين.',
+        cat: 'comics_manga',
+        isComic: true,
+        needsResolve: true,
+        resolverType: 'comicverse',
+        extra: { contentHtml: rawHtml.slice(0, 25000) },
+      });
+    }).filter(Boolean).slice(0, 14);
+  }
+
+  async function resolveComicverse(book) {
+    const links = [];
+    let bodyHtml = (book && book.extra && book.extra.contentHtml) || '';
+    if ((!bodyHtml || bodyHtml.length < 80) && book && book.url) {
+      const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://arcomixverse.blogspot.com/' } }), 6000, { code: 0, body: '' });
+      if (r.code === 200 && r.body) bodyHtml = r.body;
+    }
+    if (bodyHtml) {
+      const ext = extractComicExternalLinks(bodyHtml, (book && book.url) || 'https://arcomixverse.blogspot.com/', 'Comicverse');
+      for (const l of ext) {
+        if (l.kind === 'mediafire_page') {
+          const mf = await resolveMediafire(l.url);
+          if (mf) links.push({ label: l.label, format: l.format, source: 'Comicverse عربي', url: mf, referer: l.url });
+        } else {
+          links.push(l);
+        }
+      }
+      const doc = parseDoc(bodyHtml);
+      const seenSub = new Set();
+      doc.querySelectorAll('a[href*="arcomixverse.blogspot.com/"]').forEach((a) => {
+        const hu = a.getAttribute('href') || '';
+        const txt = stripTags(a.textContent || '').trim();
+        if (!hu || seenSub.has(hu) || hu === (book && book.url) || /\/search\/label/i.test(hu)) return;
+        if (txt && txt.length >= 2) {
+          seenSub.add(hu);
+          links.push({
+            label: txt + ' — قراءة داخل مداد',
+            format: 'web',
+            kind: 'web_reader',
+            source: 'Comicverse عربي',
+            url: hu,
+            referer: (book && book.url) || 'https://arcomixverse.blogspot.com/',
+          });
+        }
+      });
+    }
+    if (book && book.url) {
+      links.unshift({
+        label: 'قراءة أونلاين داخل مداد — Comicverse',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'Comicverse عربي',
+        url: book.url,
+        referer: 'https://arcomixverse.blogspot.com/',
+      });
+    }
+    return { links: links.slice(0, 24) };
+  }
+
+  // 4) AZComics (https://infoazcomics.wixsite.com/azcomics - Arabic DC & Indies with MediaFire CBR/CBZ + In-App View)
+  let _azSitemapCache = { at: 0, items: [] };
+  async function searchAzComics(q, opts) {
+    const o = opts || {};
+    const now = Date.now();
+    if (!_azSitemapCache.items.length || (now - _azSitemapCache.at) > 15 * 60 * 1000) {
+      const r = await withTimeout(KTB.http('https://infoazcomics.wixsite.com/azcomics/pages-sitemap.xml', { signal: o.signal, tag: o.tag || '' }), 6000, { code: 0, body: '' });
+      if (r.code === 200 && r.body) {
+        const locs = [];
+        const re = /<loc>([^<]+)<\/loc>/gi;
+        let m;
+        while ((m = re.exec(r.body)) !== null) {
+          const u = m[1].trim();
+          if (!u || /\/(?:about|contact|privacy|home|azcomics\/?$)/i.test(u)) continue;
+          const slug = u.split('/').filter(Boolean).pop() || '';
+          if (slug) locs.push({ url: u, slug, title: slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) });
+        }
+        if (locs.length) _azSitemapCache = { at: now, items: locs };
+      }
+    }
+    const items = _azSitemapCache.items;
+    if (!items.length) return [];
+    const generic = isGenericComicQuery(q) || !!o.browseHome;
+    const enTerm = String(o.enQuery || q || '').toLowerCase();
+    const toks = enTerm.split(/[^a-z0-9]+/).filter(w => w.length >= 2);
+    const matched = generic
+      ? items.slice(0, 12)
+      : items.filter(it => {
+          const s = it.slug.toLowerCase();
+          return toks.some(t => s.includes(t));
+        }).slice(0, 12);
+
+    return matched.map((it) => normBook({
+      id: 'az_' + it.slug.replace(/[^a-z0-9_-]/gi, '').slice(0, 26),
+      title: it.title + ' (مترجم بالعربية — AZComics)',
+      author: 'AZComics بالعربية',
+      cover: '',
+      source: 'AZComics',
+      sourceId: 'azcomics',
+      lang: 'ar',
+      format: 'cbr',
+      url: it.url,
+      summary: 'أرشيف AZComics للكوميكس المترجمة للعربية (DC & Indies) — تحميل مباشر من MediaFire أو قراءة داخل مداد.',
+      cat: 'comics_manga',
+      isComic: true,
+      needsResolve: true,
+      resolverType: 'azcomics',
+    }));
+  }
+
+  async function resolveAzComics(book) {
+    const links = [];
+    if (book && book.url) {
+      const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://infoazcomics.wixsite.com/azcomics' } }), 7000, { code: 0, body: '' });
+      if (r.code === 200 && r.body) {
+        const mfRe = /https?:\/\/(?:www\.)?mediafire\.com\/file\/[^"'\s<>\\]+/gi;
+        const foundMf = Array.from(new Set(r.body.match(mfRe) || [])).slice(0, 16);
+        const mfRes = await Promise.allSettled(foundMf.slice(0, 8).map(u => withTimeout(resolveMediafire(u), 5500, '')));
+        foundMf.forEach((origU, idx) => {
+          const rawName = decodeURIComponent(origU.split('/').slice(-2, -1)[0] || '').replace(/_/g, ' ');
+          const cleanName = rawName.replace(/\s*%[0-9a-f]{2}/gi, ' ').trim() || ('العدد #' + (idx + 1));
+          const direct = (idx < mfRes.length && mfRes[idx].status === 'fulfilled') ? mfRes[idx].value : '';
+          if (direct) {
+            links.push({
+              label: cleanName + ' — تحميل مباشر',
+              dlTitle: cleanName,
+              format: /\.cbz/i.test(origU) ? 'cbz' : (/\.pdf/i.test(origU) ? 'pdf' : 'cbr'),
+              source: 'AZComics',
+              url: direct,
+              referer: origU,
+            });
+          } else {
+            links.push({
+              label: cleanName + ' — فتح MediaFire داخل مداد',
+              format: 'web',
+              kind: 'web_reader',
+              source: 'AZComics',
+              url: origU,
+              referer: book.url,
+            });
+          }
+        });
+      }
+      links.push({
+        label: 'عرض جميع أعداد السلسلة داخل مداد — AZComics',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'AZComics',
+        url: book.url,
+        referer: 'https://infoazcomics.wixsite.com/azcomics',
+      });
+    }
+    return { links };
+  }
+
+  // 5) WEBTOON (https://www.webtoons.com - Read Inside Midad + Offline Episode CBZ Packager!)
+  async function extractWebtoonEpisodeImages(viewerUrl) {
+    if (!viewerUrl) return [];
+    const r = await withTimeout(KTB.http(viewerUrl, { headers: { Referer: 'https://www.webtoons.com/' } }), 7000, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    const urls = [];
+    const doc = parseDoc(r.body);
+    doc.querySelectorAll('img._images[data-url], img._images[src]').forEach((img) => {
+      const u = img.getAttribute('data-url') || img.getAttribute('src') || '';
+      if (u && u.startsWith('http') && !urls.includes(u)) urls.push(u);
+    });
+    return urls;
+  }
+
+  async function searchWebtoon(q, opts) {
+    const o = opts || {};
+    const rawQ = String(o.enQuery || q || '').trim();
+    const generic = isGenericComicQuery(q) || isGenericComicQuery(rawQ) || !!o.browseHome;
+    const isAr = o.lang === 'ar';
+    const u = generic
+      ? (isAr ? 'https://www.webtoons.com/ar/' : 'https://www.webtoons.com/en/originals')
+      : ('https://www.webtoons.com/en/search?keyword=' + encodeURIComponent(cleanSearchTitle(rawQ) || rawQ));
+    const r = await withTimeout(KTB.http(u, { headers: { Referer: 'https://www.webtoons.com/' }, signal: o.signal, tag: o.tag || '' }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    let htmlSrc = r.body;
+    if (String(r.body).trim().startsWith('{')) {
+      try {
+        const j = JSON.parse(r.body);
+        if (j && j.data && typeof j.data.body === 'string') htmlSrc = j.data.body;
+      } catch (_) { }
+    }
+    const doc = parseDoc(htmlSrc);
+    const out = [];
+    const seen = new Set();
+    doc.querySelectorAll('a[href*="title_no="]').forEach((a) => {
+      const href = absUrl('https://www.webtoons.com', a.getAttribute('href'));
+      const m = href.match(/title_no=(\d+)/i);
+      if (!m || seen.has(m[1])) return;
+      const card = a.closest('li') || a;
+      const tEl = card.querySelector('.title, .subj, strong');
+      const title = stripTags((tEl && tEl.textContent) || a.textContent || '').trim();
+      if (!title || title.length < 2) return;
+      seen.add(m[1]);
+      const authEl = card.querySelector('.author');
+      const img = card.querySelector('img');
+      const cover = img ? (img.getAttribute('data-url') || img.getAttribute('data-src') || img.getAttribute('src') || '') : '';
+      out.push(normBook({
+        id: 'wt_' + m[1],
+        title,
+        author: authEl ? stripTags(authEl.textContent).trim() : 'WEBTOON',
+        cover,
+        source: 'WEBTOON',
+        sourceId: 'webtoon',
+        lang: isAr ? 'ar' : 'en',
+        format: 'cbz',
+        url: href,
+        summary: 'قصة ويبتون متسلسلة بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.',
+        cat: 'comics_manga',
+        isComic: true,
+        needsResolve: true,
+        resolverType: 'webtoon',
+        extra: { titleNo: m[1] },
+      }));
+    });
+    return out.slice(0, 14);
+  }
+
+  async function resolveWebtoon(book) {
+    const links = [];
+    if (book && book.url) {
+      links.push({
+        label: 'قراءة أونلاين داخل مداد — WEBTOON',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'WEBTOON',
+        url: book.url,
+        referer: 'https://www.webtoons.com/',
+      });
+      const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://www.webtoons.com/' } }), 6500, { code: 0, body: '' });
+      if (r.code === 200 && r.body) {
+        const doc = parseDoc(r.body);
+        const seenEp = new Set();
+        const eps = [];
+        doc.querySelectorAll('a[href*="viewer?title_no="]').forEach((a) => {
+          const epHref = absUrl('https://www.webtoons.com', a.getAttribute('href'));
+          if (!epHref || seenEp.has(epHref)) return;
+          seenEp.add(epHref);
+          const sub = a.querySelector('.subj span, .subj') || a;
+          const lbl = stripTags(sub.textContent || '').trim() || ('Episode ' + (eps.length + 1));
+          eps.push({ url: epHref, label: lbl, slug: 'wt_' + ((epHref.match(/episode_no=(\d+)/) || [])[1] || eps.length) });
+        });
+        eps.slice(0, 15).forEach((ep) => {
+          links.push({
+            label: ep.label + ' — تحميل أوفلاين (CBZ)',
+            dlTitle: (book.title || 'WEBTOON') + ' - ' + ep.label,
+            chapterSlug: ep.slug,
+            format: 'cbz',
+            kind: 'cbz_images',
+            episodeResolver: 'webtoon',
+            episodeViewerUrl: ep.url,
+            source: 'WEBTOON',
+            url: ep.url,
+            referer: 'https://www.webtoons.com/',
+          });
+        });
+      }
+    }
+    return { links };
+  }
+
+  // 6) GlobalComix (https://globalcomix.com - Rich Search JSON API + In-App Reader)
+  async function searchGlobalComix(q, opts) {
+    const o = opts || {};
+    const rawQ = String(o.enQuery || q || '').trim();
+    const effectiveQ = (!rawQ || isGenericComicQuery(rawQ)) ? 'batman' : (cleanSearchTitle(rawQ) || rawQ);
+    const u = 'https://api.globalcomix.com/v1/search/query?q=' + encodeURIComponent(effectiveQ) + '&store_catalog=1&context=series&p=1&perpage=16&enrich=1';
+    const r = await withTimeout(KTB.http(u, {
+      headers: {
+        Accept: 'application/json, text/plain, */*',
+        Referer: 'https://globalcomix.com/',
+        'x-gc-web-next': '1',
+        'x-gc-client': 'gck_b4d492261ec541eda44ce41de79da424',
+        'x-gc-identmode': 'cookie',
+      },
+      signal: o.signal,
+      tag: o.tag || '',
+    }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    let items = [];
+    try {
+      const parsed = JSON.parse(r.body);
+      items = (parsed && parsed.payload && parsed.payload.results && parsed.payload.results.series && parsed.payload.results.series.items) || [];
+    } catch (_) { items = []; }
+    return items.slice(0, 14).map((it) => {
+      const title = String(it && it.name || '').trim();
+      const seriesUrl = it && it.url ? absUrl('https://globalcomix.com', it.url) : '';
+      if (!title || !seriesUrl) return null;
+      const cover = String(it.cover_image_url || '').replace(/_small\.webp/i, '_large.webp');
+      const relCount = it.total_published_releases || it.total_releases || '';
+      return normBook({
+        id: 'gcx_' + (it.id || Math.random().toString(36).slice(2, 8)),
+        title,
+        author: 'GlobalComix' + (relCount ? (' • ' + relCount + ' إصدارات') : ''),
+        cover,
+        source: 'GlobalComix',
+        sourceId: 'globalcomix',
+        lang: 'en',
+        format: 'web',
+        url: seriesUrl,
+        summary: (it.is_free ? 'متاح مجاناً • ' : '') + 'منصة GlobalComix العالمية للكوميكس والروايات المصورة — قراءة مباشرة داخل مداد.',
+        cat: 'comics_manga',
+        isComic: true,
+        needsResolve: true,
+        resolverType: 'globalcomix',
+      });
+    }).filter(Boolean);
+  }
+
+  async function resolveGlobalComix(book) {
+    const links = [];
+    if (book && book.url) {
+      links.push({
+        label: 'قراءة أونلاين داخل مداد — GlobalComix',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'GlobalComix',
+        url: book.url,
+        referer: 'https://globalcomix.com/',
+      });
+    }
+    return { links };
+  }
+
+  // 7) Tapas (https://tapas.io - Read Inside Midad + Offline Episode CBZ Packager!)
+  async function extractTapasEpisodeImages(episodeUrl) {
+    if (!episodeUrl) return [];
+    const r = await withTimeout(KTB.http(episodeUrl, { headers: { Referer: 'https://tapas.io/' } }), 7000, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    const urls = [];
+    const doc = parseDoc(r.body);
+    doc.querySelectorAll('img.content__img[data-src], article img[data-src], .viewer__body img[data-src]').forEach((img) => {
+      const u = img.getAttribute('data-src') || img.getAttribute('src') || '';
+      if (u && u.startsWith('http') && !urls.includes(u)) urls.push(u);
+    });
+    return urls;
+  }
+
+  async function searchTapas(q, opts) {
+    const o = opts || {};
+    const rawQ = String(o.enQuery || q || '').trim();
+    const effectiveQ = (!rawQ || isGenericComicQuery(rawQ)) ? 'action' : (cleanSearchTitle(rawQ) || rawQ);
+    const u = 'https://tapas.io/search?q=' + encodeURIComponent(effectiveQ);
+    const r = await withTimeout(KTB.http(u, { headers: { Referer: 'https://tapas.io/' }, signal: o.signal, tag: o.tag || '' }), 6500, { code: 0, body: '' });
+    if (r.code !== 200 || !r.body) return [];
+    let htmlSrc = r.body;
+    if (String(r.body).trim().startsWith('{')) {
+      try {
+        const j = JSON.parse(r.body);
+        if (j && j.data && typeof j.data.body === 'string') htmlSrc = j.data.body;
+      } catch (_) { }
+    }
+    const doc = parseDoc(htmlSrc);
+    const out = [];
+    const seen = new Set();
+    doc.querySelectorAll('[data-href*="/series/"], a[href*="/series/"]').forEach((a) => {
+      const href = String(a.getAttribute('data-href') || a.getAttribute('href') || '').trim();
+      const sm = href.match(/(\/series\/[^/?#]+)/i);
+      if (!sm) return;
+      const cleanHref = sm[1].replace(/\/info$/, '');
+      if (seen.has(cleanHref)) return;
+      const slugPart = cleanHref.split('/').pop() || '';
+      if (!slugPart) return;
+      const card = a.matches('li, .search-item-wrap, .item-wrap, .content__item, article')
+        ? a
+        : (a.closest('li, .search-item-wrap, .item-wrap, .content__item, article') || a.parentElement);
+      const seriesId = (card && card.getAttribute('data-series-id')) || a.getAttribute('data-series-id') || '';
+      const img = (card && card.querySelector('img')) || a.querySelector('img');
+      const altRaw = img ? (img.getAttribute('alt') || '') : '';
+      const tNode = card && card.querySelector('.title-section a, .item__title, .title, .thumb-title, h3, h4, .info .name');
+      const rawTitle = (tNode && tNode.textContent) || altRaw || a.textContent || slugPart.replace(/-/g, ' ');
+      const title = stripTags(String(rawTitle || '').replace(/#_h_i_g_h_L_i_g_h_t_#|#\/_h_i_g_h_L_i_g_h_t_#/g, '')).trim();
+      if (!title || title.length < 2) return;
+      seen.add(cleanHref);
+      const cover = img ? (img.getAttribute('data-src') || img.getAttribute('src') || '') : '';
+      out.push(normBook({
+        id: 'tp_' + cleanHref.replace(/[^a-z0-9_-]/gi, '').slice(0, 26),
+        title,
+        author: 'Tapas Comics',
+        cover,
+        source: 'Tapas',
+        sourceId: 'tapas',
+        lang: 'en',
+        format: 'cbz',
+        url: 'https://tapas.io' + cleanHref,
+        summary: 'منصة Tapas للويب كوميكس — قراءة أونلاين داخل مداد أو تحميل الحلقات بصيغة CBZ.',
+        cat: 'comics_manga',
+        isComic: true,
+        needsResolve: true,
+        resolverType: 'tapas',
+        extra: seriesId ? { seriesId } : null,
+      }));
+    });
+    return out.slice(0, 14);
+  }
+
+  async function resolveTapas(book) {
+    const links = [];
+    if (book && book.url) {
+      links.push({
+        label: 'قراءة أونلاين داخل مداد — Tapas',
+        format: 'web',
+        kind: 'web_reader',
+        source: 'Tapas',
+        url: book.url,
+        referer: 'https://tapas.io/',
+      });
+      let sid = (book.extra && book.extra.seriesId) || '';
+      if (!sid) {
+        const r = await withTimeout(KTB.http(book.url, { headers: { Referer: 'https://tapas.io/' } }), 6500, { code: 0, body: '' });
+        if (r.code === 200 && r.body) {
+          const sidM = r.body.match(/data-series-id=["'](\d+)["']/i);
+          if (sidM) sid = sidM[1];
+        }
+      }
+      if (sid) {
+        const epR = await withTimeout(KTB.http('https://tapas.io/series/' + sid + '/episodes?page=1&sort=OLDEST&max_limit=15', {
+          headers: { Referer: book.url, Accept: 'application/json' },
+        }), 6500, { code: 0, body: '' });
+        if (epR.code === 200 && epR.body) {
+          try {
+            const epBody = (JSON.parse(epR.body).data || {}).body || '';
+            const epDoc = parseDoc(epBody);
+            const seenEp = new Set();
+            epDoc.querySelectorAll('[data-id], a[href*="/episode/"]').forEach((el) => {
+              const eid = el.getAttribute('data-id') || ((el.getAttribute('href') || '').match(/\/episode\/(\d+)/) || [])[1];
+              if (!eid || seenEp.has(eid)) return;
+              seenEp.add(eid);
+              const tEl = el.querySelector('.title, .episode__title, p') || el;
+              const epTitle = stripTags(tEl.textContent || '').trim() || ('Episode #' + seenEp.size);
+              const epUrl = 'https://tapas.io/episode/' + eid;
+              links.push({
+                label: epTitle.slice(0, 60) + ' — تحميل أوفلاين (CBZ)',
+                dlTitle: (book.title || 'Tapas') + ' - ' + epTitle.slice(0, 40),
+                chapterSlug: 'tp_' + eid,
+                format: 'cbz',
+                kind: 'cbz_images',
+                episodeResolver: 'tapas',
+                episodeViewerUrl: epUrl,
+                source: 'Tapas',
+                url: epUrl,
+                referer: book.url,
+              });
+            });
+          } catch (_) { }
+        }
+      }
+    }
+    return { links: links.slice(0, 20) };
+  }
+
   async function searchAllComics(q, opts) {
     const o = opts || {};
     const query = String(q || '').trim();
@@ -3352,6 +4080,10 @@ window.KOTOB_SOURCES = (function () {
     const jobs = [];
     if (langPref !== 'en') {
       jobs.push(withTimeout(searchYskComics(arQ, { lang: 'ar', arQuery: arQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchArabComics(arQ, { arQuery: arQ, enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchComicsGate(arQ, { arQuery: arQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchComicverse(arQ, { arQuery: arQ, enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+      jobs.push(withTimeout(searchAzComics(arQ, { enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
       jobs.push(withTimeout(searchArchiveComicsAr(arQ, { signal: o.signal, tag: o.tag }), 6500, []));
       jobs.push(withTimeout(searchComicsTelegram(arQ, { signal: o.signal, tag: o.tag }), 6000, []));
     }
@@ -3359,6 +4091,9 @@ window.KOTOB_SOURCES = (function () {
       if (enQ) {
         jobs.push(withTimeout(searchYskComics(enQ, { lang: 'en', enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
         jobs.push(withTimeout(searchGetComics(enQ, { enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchWebtoon(enQ, { enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchGlobalComix(enQ, { enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
+        jobs.push(withTimeout(searchTapas(enQ, { enQuery: enQ, browseHome: terms.isGeneric, signal: o.signal, tag: o.tag }), 6500, []));
         jobs.push(withTimeout(searchArchiveComicsEn(enQ, { signal: o.signal, tag: o.tag }), 6500, []));
         jobs.push(withTimeout(searchLibgenComics(terms.isGeneric ? 'batman' : enQ, { signal: o.signal, tag: o.tag }), 6500, []));
       }
@@ -3427,6 +4162,27 @@ window.KOTOB_SOURCES = (function () {
     } else if (rt === 'getcomics') {
       const res = await resolveGetComics(book);
       res.links.forEach(l => links.push(Object.assign({ source: 'GetComics' }, l)));
+    } else if (rt === 'comicsgate') {
+      const res = await resolveComicsGate(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'ComicsGate' }, l)));
+    } else if (rt === 'arabcomics') {
+      const res = await resolveArabComics(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'عرب كوميكس' }, l)));
+    } else if (rt === 'comicverse') {
+      const res = await resolveComicverse(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'Comicverse عربي' }, l)));
+    } else if (rt === 'azcomics') {
+      const res = await resolveAzComics(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'AZComics' }, l)));
+    } else if (rt === 'webtoon') {
+      const res = await resolveWebtoon(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'WEBTOON' }, l)));
+    } else if (rt === 'globalcomix') {
+      const res = await resolveGlobalComix(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'GlobalComix' }, l)));
+    } else if (rt === 'tapas') {
+      const res = await resolveTapas(book);
+      res.links.forEach(l => links.push(Object.assign({ source: 'Tapas' }, l)));
     } else if (rt === 'archive' && book.extra && book.extra.iaId) {
       const preferCbz = Boolean(book.isComic || book.cat === 'comics_manga' || book.format === 'cbz' || book.extra.preferCbz);
       links.push(...await resolveArchive(book.extra.iaId, book.title, { preferCbz }));
@@ -5675,6 +6431,22 @@ window.KOTOB_SOURCES = (function () {
     resolveYskComic,
     searchGetComics,
     resolveGetComics,
+    searchComicsGate,
+    resolveComicsGate,
+    searchArabComics,
+    resolveArabComics,
+    searchComicverse,
+    resolveComicverse,
+    searchAzComics,
+    resolveAzComics,
+    searchWebtoon,
+    resolveWebtoon,
+    extractWebtoonEpisodeImages,
+    searchGlobalComix,
+    resolveGlobalComix,
+    searchTapas,
+    resolveTapas,
+    extractTapasEpisodeImages,
     searchArchiveComicsAr,
     searchArchiveComicsEn,
     searchComicsTelegram,

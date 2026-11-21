@@ -177,6 +177,7 @@
     if (uri && state.uriSources[uri]) return state.uriSources[uri];
     if (fileName && state.uriSources[fileName]) return state.uriSources[fileName];
     if (String(uri || '').startsWith('scribd://')) return 'Scribd';
+    if (String(uri || '').startsWith('webreader://')) return explicitSource || 'قراءة سحابية';
     const nt = typeof normBookText === 'function' ? normBookText(title || fileName || '') : '';
     if (nt && state.uriSources['t:' + nt]) return state.uriSources['t:' + nt];
     if (explicitSource && String(explicitSource).trim()) return String(explicitSource).trim();
@@ -198,8 +199,10 @@
 
   function openBookCopyInReader(uri, fileName, title, bookObj) {
     if (!uri) return;
-    recordReadingActivity(uri, title || fileName, String(uri).startsWith('scribd://') ? 'قيد القراءة • Scribd' : 'قيد القراءة • فُتح مؤخراً');
-    if (String(uri).startsWith('scribd://')) {
+    const isScUri = String(uri).startsWith('scribd://');
+    const isWrUri = String(uri).startsWith('webreader://');
+    recordReadingActivity(uri, title || fileName, isScUri ? 'قيد القراءة • Scribd' : (isWrUri ? 'قيد القراءة • أونلاين داخل مداد' : 'قيد القراءة • فُتح مؤخراً'));
+    if (isScUri) {
       const docId = uri.slice(9).replace(/[^\d]/g, '');
       const bk = bookObj || state.cloudLibrary.find(c => String(c.uri) === String(uri)) || {
         id: 'scribd_' + docId,
@@ -211,6 +214,18 @@
         extra: { scribdId: docId },
       };
       openScribdInAppReader(bk, uri);
+      return;
+    }
+    if (isWrUri) {
+      const rawUrl = uri.slice(12);
+      const bk = bookObj || state.cloudLibrary.find(c => String(c.uri) === String(uri)) || {
+        id: 'wr_' + btoa(unescape(encodeURIComponent(rawUrl.slice(-30)))).replace(/[^a-z0-9]/gi, '').slice(0, 12),
+        title: title || fileName || 'Comic',
+        source: 'قراءة أونلاين',
+        format: 'cbz',
+        url: rawUrl,
+      };
+      openWebBookInAppReader(bk, rawUrl);
       return;
     }
     KTB.openInternalReader(uri, fileName || 'book.pdf', title || fileName || '');
@@ -1946,15 +1961,19 @@
         const comicJobs = [];
         if (state.prefLang !== 'en') {
           comicJobs.push(S.searchYskComics('باتمان', { lang: 'ar' }).catch(() => []));
-          comicJobs.push(S.searchYskComics('سبايدرمان', { lang: 'ar' }).catch(() => []));
-          comicJobs.push(S.searchArchiveComicsAr('ميكي تان ماجد', { rows: 12 }).catch(() => []));
+          if (typeof S.searchArabComics === 'function') comicJobs.push(S.searchArabComics('باتمان', { arQuery: 'باتمان', enQuery: 'batman' }).catch(() => []));
+          if (typeof S.searchComicsGate === 'function') comicJobs.push(S.searchComicsGate('كوميكس', { browseHome: true }).catch(() => []));
+          if (typeof S.searchComicverse === 'function') comicJobs.push(S.searchComicverse('كوميكس', { browseHome: true }).catch(() => []));
+          comicJobs.push(S.searchArchiveComicsAr('ميكي تان ماجد', { rows: 10 }).catch(() => []));
           comicJobs.push(S.searchComicsTelegram('كوميكس', { maxChannels: 4, limitPerCh: 4 }).catch(() => []));
         }
         if (state.prefLang !== 'ar') {
           comicJobs.push(S.searchYskComics('spider', { lang: 'en' }).catch(() => []));
           comicJobs.push(S.searchGetComics('batman').catch(() => []));
-          comicJobs.push(S.searchArchiveComicsEn('batman', { rows: 10 }).catch(() => []));
-          comicJobs.push(S.searchLibgenComics('batman').catch(() => []));
+          if (typeof S.searchWebtoon === 'function') comicJobs.push(S.searchWebtoon('batman', { enQuery: 'batman' }).catch(() => []));
+          if (typeof S.searchGlobalComix === 'function') comicJobs.push(S.searchGlobalComix('batman', { enQuery: 'batman' }).catch(() => []));
+          if (typeof S.searchTapas === 'function') comicJobs.push(S.searchTapas('action', { enQuery: 'action' }).catch(() => []));
+          comicJobs.push(S.searchArchiveComicsEn('batman', { rows: 8 }).catch(() => []));
         }
         const comicChunks = await Promise.all(comicJobs);
         const seen = new Set();
@@ -2639,6 +2658,18 @@
         if (typeof S.searchYskComics === 'function') {
           jobs.push(track('YSK Comics عربي', S.searchYskComics(arComicQ, { lang: 'ar', arQuery: arComicQ, browseHome: isGenericComic, tag: 'search' })));
         }
+        if (typeof S.searchArabComics === 'function') {
+          jobs.push(track('عرب كوميكس', S.searchArabComics(arComicQ, { arQuery: arComicQ, enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchComicsGate === 'function') {
+          jobs.push(track('ComicsGate', S.searchComicsGate(arComicQ, { arQuery: arComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchComicverse === 'function') {
+          jobs.push(track('Comicverse عربي', S.searchComicverse(arComicQ, { arQuery: arComicQ, enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchAzComics === 'function') {
+          jobs.push(track('AZComics', S.searchAzComics(arComicQ, { enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
         if (typeof S.searchArchiveComicsAr === 'function') {
           jobs.push(track('أرشيف الكوميكس', S.searchArchiveComicsAr(arComicQ, { rows: fullMode ? 14 : 10 })));
         }
@@ -2652,6 +2683,15 @@
         }
         if (typeof S.searchGetComics === 'function') {
           jobs.push(track('GetComics', S.searchGetComics(enComicQ, { enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchWebtoon === 'function') {
+          jobs.push(track('WEBTOON', S.searchWebtoon(enComicQ, { enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchGlobalComix === 'function') {
+          jobs.push(track('GlobalComix', S.searchGlobalComix(enComicQ, { enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
+        }
+        if (typeof S.searchTapas === 'function') {
+          jobs.push(track('Tapas', S.searchTapas(enComicQ, { enQuery: enComicQ, browseHome: isGenericComic, tag: 'search' })));
         }
         if (typeof S.searchArchiveComicsEn === 'function') {
           jobs.push(track('Archive Comics', S.searchArchiveComicsEn(enComicQ, { rows: fullMode ? 14 : 10 })));
@@ -3240,7 +3280,7 @@
       v.progressLabel = pg.progressLabel;
       v.lastReadAt = pg.lastReadAt;
       v.hasReadProgress = pg.hasReadProgress;
-      v.isCloudOnly = uri.startsWith('scribd://');
+      v.isCloudOnly = uri.startsWith('scribd://') || uri.startsWith('webreader://');
       v.sourceName = resolveVersionSourceName(uri, v.fileName, v.title, v.sourceName, v.sourceKind, v.folder);
       out.push(v);
     }
@@ -3256,8 +3296,8 @@
         title: j.title || fn,
         format: String(j.format || fn.split('.').pop() || 'pdf').toLowerCase(),
         sizeBytes: Number(j.bytes || j.downloaded || 0),
-        folder: uri.startsWith('scribd://') ? 'قراءة سحابية' : 'مجلد مداد',
-        sourceKind: uri.startsWith('scribd://') ? 'cloud' : 'midad',
+        folder: (uri.startsWith('scribd://') || uri.startsWith('webreader://')) ? 'قراءة سحابية' : 'مجلد مداد',
+        sourceKind: (uri.startsWith('scribd://') || uri.startsWith('webreader://')) ? 'cloud' : 'midad',
         sourceName: j.source || '',
         downloadId: j.id,
         modifiedAt: Number(j.createdAt || j.finishedAt || 0),
@@ -4842,7 +4882,7 @@
   }
 
   function isDirectDownloadLink(l) {
-    return Boolean(l && l.url && l.kind !== 'external' && l.kind !== 'webview_dl' && l.kind !== 'web_search_dl' && l.kind !== 'scribd_reader');
+    return Boolean(l && l.url && l.kind !== 'external' && l.kind !== 'webview_dl' && l.kind !== 'web_search_dl' && l.kind !== 'scribd_reader' && l.kind !== 'web_reader');
   }
 
   function scoreDownloadLink(l, bk) {
@@ -4876,7 +4916,8 @@
     }
     if (src.includes('8 غرب') || src.includes('8ghrb') || url.includes('book-shadow.com') || url.includes('8ghrb.com')) sc += 600;
     else if (src.includes('ysk comics')) sc += 52;
-    else if (src.includes('getcomics')) sc += 50;
+    else if (src.includes('getcomics') || src.includes('azcomics') || src.includes('عرب كوميكس')) sc += 50;
+    else if (src.includes('webtoon') || src.includes('tapas') || src.includes('comicverse') || src.includes('comicsgate') || src.includes('globalcomix')) sc += 46;
     else if (src.includes('هنداوي') || url.includes('hindawi.org')) sc += 48;
     else if (url.includes('standardebooks.org') || url.includes('gutenberg.org') || url.includes('arxiv.org/pdf/')) sc += 46;
     else if (src.includes('فولة') || url.includes('foulabook.com')) sc += 42;
@@ -4967,7 +5008,7 @@
   }
 
   function cleanupCloudAfterLocalDownload(title, localUri) {
-    if (!title || !localUri || String(localUri).startsWith('scribd://')) return;
+    if (!title || !localUri || String(localUri).startsWith('scribd://') || String(localUri).startsWith('webreader://')) return;
     const nt = typeof normBookText === 'function' ? normBookText(title) : '';
     if (!nt) return;
     const before = state.cloudLibrary.length;
@@ -4979,11 +5020,14 @@
 
   function saveCloudBookToLibrary(book, uri, docId) {
     if (!book) return '';
-    const dId = String(docId || (S.extractScribdDocId && S.extractScribdDocId(uri || book.url || (book.extra && book.extra.scribdId) || '')) || '').trim();
-    const cloudUri = (uri && String(uri).startsWith('scribd://'))
-      ? String(uri)
+    const rawUriStr = String(uri || '');
+    const isWebRdr = rawUriStr.startsWith('webreader://');
+    const dId = isWebRdr ? '' : String(docId || (S.extractScribdDocId && S.extractScribdDocId(rawUriStr || book.url || (book.extra && book.extra.scribdId) || '')) || '').trim();
+    const cloudUri = (rawUriStr.startsWith('scribd://') || isWebRdr)
+      ? rawUriStr
       : (dId ? ('scribd://' + dId) : String(book.url || ''));
     if (!cloudUri) return '';
+    const srcLabel = isWebRdr ? (book.source || 'قراءة أونلاين') : 'Scribd';
     const existingLocal = findDownloadedMatches(book).find(v => !v.isCloudOnly);
     if (!existingLocal) {
       const idx = state.cloudLibrary.findIndex(c => c.uri === cloudUri || (dId && c.docId === dId));
@@ -4994,8 +5038,8 @@
         title: book.title || '',
         author: book.author || '',
         cover: safeBookCoverUrl(book) || book.cover || '',
-        format: 'pdf',
-        source: 'Scribd',
+        format: isWebRdr ? 'cbz' : 'pdf',
+        source: srcLabel,
         url: book.url || (dId ? ('https://www.scribd.com/document/' + dId) : ''),
         addedAt: Date.now(),
       };
@@ -5003,8 +5047,8 @@
       else state.cloudLibrary.unshift(entry);
       saveJson('wq_cloud_library', state.cloudLibrary);
     }
-    recordCopySource(cloudUri, book.title, 'Scribd');
-    recordReadingActivity(cloudUri, book.title, 'قيد القراءة • Scribd');
+    recordCopySource(cloudUri, book.title, srcLabel);
+    recordReadingActivity(cloudUri, book.title, 'قيد القراءة • ' + srcLabel);
     renderDownloads();
     refreshOwnedCardBadges();
     refreshModalActBar(book);
@@ -5166,6 +5210,44 @@
     }
   }
 
+  function openWebBookInAppReader(book, linkOrUrl) {
+    if (!book) return;
+    const rawUrl = (typeof linkOrUrl === 'object' && linkOrUrl && linkOrUrl.url)
+      ? linkOrUrl.url
+      : (typeof linkOrUrl === 'string' ? linkOrUrl : (book.url || ''));
+    if (!rawUrl || !/^https?:/i.test(rawUrl)) {
+      KTB.toast('لا يوجد رابط قراءة مباشر متاح');
+      return;
+    }
+    const fakeKey = 'web_' + (book.id || Math.random().toString(36).slice(2, 9));
+    const webUri = 'webreader://' + rawUrl;
+    saveCloudBookToLibrary(book, webUri, fakeKey);
+    saveDlBookMeta(book, webUri);
+
+    if (KTB.isAndroid()) {
+      KTB.openInternalReader(webUri, (book.title || 'Comic') + '.cbz', book.title || '');
+      return;
+    }
+
+    const modal = $('scribdReaderModal');
+    const frame = $('scribdReaderFrame');
+    const loading = $('scribdReaderLoading');
+    const titleEl = $('scribdReaderTitle');
+    if (modal && frame) {
+      state.activeScribdBook = book;
+      if (titleEl) titleEl.textContent = book.title || 'قراءة داخل مداد';
+      applyScribdZoom(state.scribdZoom || 100);
+      if (loading) loading.classList.remove('hidden');
+      frame.onload = () => { if (loading) loading.classList.add('hidden'); };
+      setTimeout(() => { if (loading) loading.classList.add('hidden'); }, 2200);
+      frame.src = rawUrl;
+      modal.classList.remove('hidden');
+      KTB.toast('تم فتح الكوميكس في القارئ الداخلي وحفظها في مكتبتك');
+      return;
+    }
+    KTB.openUrl(rawUrl);
+  }
+
   function closeScribdReaderModal() {
     const modal = $('scribdReaderModal');
     const frame = $('scribdReaderFrame');
@@ -5322,6 +5404,11 @@
         triggerDownload(book, snap.best, snap.fallbacks);
         return;
       }
+      const webRdrLink = (snap.all || []).find(l => l && l.kind === 'web_reader' && l.url);
+      if (webRdrLink) {
+        openWebBookInAppReader(book, webRdrLink);
+        return;
+      }
       const rt = book.resolverType || '';
       if (KTB.isAndroid() && book.url && rt.startsWith('web_')) {
         const engId = rt.slice(4);
@@ -5386,8 +5473,25 @@
     }
   }
 
-  function triggerDownload(book, link, fallbackMirrors, opts) {
+  async function triggerDownload(book, link, fallbackMirrors, opts) {
     const o = opts || {};
+    if (link && link.kind === 'cbz_images' && !link.imageUrls && link.episodeViewerUrl) {
+      KTB.toast('جاري تجميع صفحات الحلقة لتحويلها إلى CBZ أوفلاين...');
+      let epImgs = [];
+      try {
+        if (link.episodeResolver === 'webtoon' && S && typeof S.extractWebtoonEpisodeImages === 'function') {
+          epImgs = await S.extractWebtoonEpisodeImages(link.episodeViewerUrl);
+        } else if (link.episodeResolver === 'tapas' && S && typeof S.extractTapasEpisodeImages === 'function') {
+          epImgs = await S.extractTapasEpisodeImages(link.episodeViewerUrl);
+        }
+      } catch (_) { }
+      if (!Array.isArray(epImgs) || !epImgs.length) {
+        KTB.toast('الحلقة متاحة للقراءة أونلاين داخل مداد');
+        openWebBookInAppReader(book, link.episodeViewerUrl || book.url);
+        return;
+      }
+      link = Object.assign({}, link, { imageUrls: epImgs });
+    }
     const fmt = (link.format || book.format || 'pdf').split(/[\/,|]/)[0].trim();
     const chapSuffix = link && link.chapterSlug ? ('_' + String(link.chapterSlug).replace(/[^a-z0-9_-]/gi, '').slice(0, 22)) : '';
     const dlId = book.id + '_' + fmt + chapSuffix;
@@ -5407,7 +5511,7 @@
     if (link.cookie) headers.Cookie = link.cookie;
     const mirrors = Array.isArray(fallbackMirrors)
       ? fallbackMirrors
-        .filter(m => m && m.url && m.url !== link.url && m.kind !== 'external' && m.kind !== 'webview_dl' && m.kind !== 'web_search_dl' && m.kind !== 'scribd_reader' && m.kind !== 'cbz_images')
+        .filter(m => m && m.url && m.url !== link.url && m.kind !== 'external' && m.kind !== 'webview_dl' && m.kind !== 'web_search_dl' && m.kind !== 'scribd_reader' && m.kind !== 'web_reader' && m.kind !== 'cbz_images')
         .slice(0, 2)
         .map(m => ({ url: m.url, referer: m.referer || book.url || '' }))
       : [];
@@ -5417,6 +5521,7 @@
       url: link.url,
       kind: link.kind || '',
       imagesApiUrl: link.imagesApiUrl || '',
+      imageUrls: Array.isArray(link.imageUrls) ? link.imageUrls : undefined,
       format: fmt,
       source: srcName,
       referer: refUrl,
@@ -5954,8 +6059,11 @@
       const bestDirect = allSorted.find(isDirectDownloadLink);
       if (bestDirect) addItem(bestDirect);
 
+      const webReaderItem = allSorted.find(l => l && l.kind === 'web_reader');
+      if (webReaderItem) addItem(webReaderItem);
+
       const scribdItem = allSorted.find(isScribdDownloadLink);
-      const nonScribdPool = allSorted.filter(l => !isScribdDownloadLink(l));
+      const nonScribdPool = allSorted.filter(l => !isScribdDownloadLink(l) && !(l && l.kind === 'web_reader'));
       const targetNonScribd = scribdItem ? (limit - 1) : limit;
 
       for (const l of nonScribdPool) {
@@ -6001,7 +6109,8 @@
         const isWsDl = l.kind === 'web_search_dl';
         const isTgDirect = l.kind === 'tg_direct';
         const isScribdReader = l.kind === 'scribd_reader';
-        const isBest = idx === 0 && !isExt && !isWv && !isWsDl && !isTgDirect && !isScribdReader;
+        const isWebReader = l.kind === 'web_reader';
+        const isBest = idx === 0 && !isExt && !isWv && !isWsDl && !isTgDirect && !isScribdReader && !isWebReader;
         const extLabel = 'فتح المصدر';
         const extIcon = SVG.globe;
         const wsLabel = l.requiresAccount ? ('حساب ' + (l.engId === 'scribd' ? 'Scribd' : srcName)) : 'تحميل مباشر';
@@ -6009,6 +6118,8 @@
         let actionHtml;
         if (isScribdReader) {
           actionHtml = '<button class="btn emerald sm" data-scribd-idx="' + idx + '">' + SVG.bookOpen + '<span>قراءة فورية</span></button>';
+        } else if (isWebReader) {
+          actionHtml = '<button class="btn emerald sm" data-webrdr-idx="' + idx + '">' + SVG.bookOpen + '<span>قراءة داخل مداد</span></button>';
         } else if (isTgDirect) {
           actionHtml = '<button class="btn emerald sm" data-tgdl-idx="' + idx + '">' + SVG.download + '<span>تحميل مباشر</span></button>';
         } else if (isWsDl) {
@@ -6086,6 +6197,12 @@
       btn.onclick = () => {
         const l = shownLinks[Number(btn.dataset.scribdIdx)];
         if (l) openScribdInAppReader(book, l);
+      };
+    });
+    listHost.querySelectorAll('[data-webrdr-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const l = shownLinks[Number(btn.dataset.webrdrIdx)];
+        if (l) openWebBookInAppReader(book, l);
       };
     });
     listHost.querySelectorAll('[data-wsdl-idx]').forEach(btn => {

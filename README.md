@@ -6,7 +6,7 @@
 
 ## أبرز المميزات
 * **قارئ داخلي متقدم (`ReaderActivity`):** دعم ملفات PDF وEPUB وCBZ بالوضع الدافئ الافتراضي (`MODE_SEPIA`) أو الداكن والنهاري والمريح، مع أدوات القلم والتظليل والترجمة الفورية.
-* **مكتبات الكوميكس والقصص المصورة:** بحث وتحميل مباشر بصيغتي CBZ وPDF من YSK Comics (العربي والإنجليزي) وGetComics وArchive Comics وLibGen Comics وقنوات الكوميكس.
+* **مكتبات الكوميكس والقصص المصورة والويبتون:** بحث ثنائي اللغة مع التحميل المباشر (`CBZ` / `CBR` / `PDF`) والقراءة الفورية داخل مداد من **بوابة الكوميكس (ComicsGate)** و**منتدى عرب كوميكس (Arab Comics)** و**YSK Comics** و**Comicverse** و**AZComics** و**WEBTOON** و**GlobalComix** و**Tapas** و**GetComics** و**Archive Comics** و**LibGen Comics**.
 * **محرك ترشيحات محلي (`RecDatabaseHelper` + `recommender.js`):** ترشيحات مبنية على سجل القراءة والتقييمات والتصنيفات المفضلة باستخدام SQLite.
 * **مكتبة الكتب المسموعة (`AudioPlaybackService` + `AudiobookWidgetProvider`):** استماع مباشر عبر الإنترنت أو تحميل الفصول للاستماع أوفلاين، مع ويدجت تحكم للشاشة الرئيسية.
 * **عادات القراءة اليومية (`reading_habit.js` + `ReadingStreakWidgetProvider`):** متابعة سلسلة الأيام (`Streak`) والأهداف اليومية والتنبيهات.
