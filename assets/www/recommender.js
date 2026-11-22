@@ -1300,6 +1300,10 @@
     const fameFn = typeof p.fameFn === 'function' ? p.fameFn : (b => Number(b.fame || 70));
     const timeCtx = getReadingTimeContext(p.timeMode || 'auto', new Date(nowMs));
     const rot = Number(p.rotation) || 0;
+    const prefLength = (p.prefLength === 'short' || p.prefLength === 'long')
+      ? p.prefLength
+      : (typeof localStorage !== 'undefined' && (localStorage.getItem('wq_pref_length') === 'short' || localStorage.getItem('wq_pref_length') === 'long')
+        ? localStorage.getItem('wq_pref_length') : 'all');
 
     // 1. Complete set of completed / negatively-rated / cooled-down books to exclude from suggestions
     const completedKeys = new Set();
@@ -1418,9 +1422,16 @@
       const col = collabBoostMap.get(b.id);
       const collabSc = col ? col.score : 0;
 
-      const personalTotal = contentSc + collabSc + timeSc * 0.75 + fam * 0.35 + jitter;
+      const bPages = Number(b.pages) || 260;
+      const lenSc = prefLength === 'short'
+        ? (bPages < 250 ? 22 : -15)
+        : (prefLength === 'long' ? (bPages >= 250 ? 18 : -13) : 0);
+
+      const personalTotal = contentSc + collabSc + timeSc * 0.75 + lenSc + fam * 0.35 + jitter;
       let pReason = '';
       if (col) pReason = 'قرّاء يشبهونك • تشابه ' + col.simPct + '%';
+      else if (prefLength === 'short' && bPages < 250) pReason = 'كتاب قصير (' + bPages + ' صفحة)';
+      else if (prefLength === 'long' && bPages >= 250) pReason = 'عمل معمّق (' + bPages + ' صفحة)';
       else if (timeCtx.mode === 'morning' && b.tone === 'light' && b.pages <= 240) pReason = 'مناسب للصباح والمواصلات';
       else if (timeCtx.mode === 'evening' && b.tone === 'deep') pReason = 'قراءة مسائية عميقة';
       else if (matchedTag) pReason = 'اهتمامك بـ: ' + matchedTag;
@@ -1448,7 +1459,7 @@
         const accessibleBoost = (b.tone === 'academic' && primaryCat !== 'medicine_neuro' && primaryCat !== 'tech_ai') ? -9 : 5;
         scoredHorizon.push({
           book: b,
-          score: hScore + accessibleBoost + timeSc * 0.45 + fam * 0.4 + jitter,
+          score: hScore + accessibleBoost + timeSc * 0.45 + lenSc * 0.65 + fam * 0.4 + jitter,
           reason: hReason || 'توسيع آفاق معرفية جديدة',
           sector: 'horizon',
         });
@@ -1459,7 +1470,7 @@
       const eReason = 'الأكثر رواجاً' + (catNameMap[b.cat] ? ' • ' + catNameMap[b.cat] : '');
       scoredExplore.push({
         book: b,
-        score: fam * 1.15 + noveltyBonus + timeSc * 0.25 + jitter,
+        score: fam * 1.15 + noveltyBonus + timeSc * 0.25 + lenSc * 0.6 + jitter,
         reason: eReason,
         sector: 'explore',
       });

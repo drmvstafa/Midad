@@ -76,6 +76,7 @@
     theme: localStorage.getItem('wq_theme') || 'sepia',
     prefLang: localStorage.getItem('wq_pref_lang') || 'both',
     prefFormat: localStorage.getItem('wq_pref_format') === 'epub' ? 'epub' : 'pdf',
+    prefLength: (localStorage.getItem('wq_pref_length') === 'short' || localStorage.getItem('wq_pref_length') === 'long') ? localStorage.getItem('wq_pref_length') : 'all',
     prefCats: loadJson('wq_pref_cats', ['mystery_classics', 'psychology_habits', 'medicine_neuro', 'marketing_strategy', 'arabic_novels']),
     trendingCats: loadJson('wq_trending_cats', ['all']),
     sidebarHidden: localStorage.getItem('wq_rail_hidden') === '1',
@@ -238,6 +239,22 @@
     if (state.prefLang === 'ar') return b.lang === 'ar';
     if (state.prefLang === 'en') return b.lang !== 'ar';
     return true;
+  }
+
+  function getBookPagesNum(b) {
+    if (!b) return 260;
+    const raw = Number(String(b.pages || '').replace(/[^\d]/g, '')) || 0;
+    if (raw > 0) return raw;
+    if (REC && REC.enrichBook) return Number(REC.enrichBook(b).pages) || 260;
+    return 260;
+  }
+
+  function scorePrefLength(b) {
+    if (!b || state.prefLength === 'all') return 0;
+    const pages = getBookPagesNum(b);
+    if (state.prefLength === 'short') return pages < 250 ? 22 : -14;
+    if (state.prefLength === 'long') return pages >= 250 ? 18 : -12;
+    return 0;
   }
 
   function esc(s) {
@@ -1083,6 +1100,7 @@
       prefCats: state.prefCats || [],
       timeMode: state.recTimeMode || 'auto',
       rotation: state.tasteRotation || 0,
+      prefLength: state.prefLength || 'all',
       matchesPref: matchesPrefLang,
       fameFn: scoreBookFame,
     });
@@ -2907,8 +2925,8 @@
     }).sort((a, b) => {
       const tA = REC && REC.scoreBookForTimeContext ? Number(REC.scoreBookForTimeContext(a, state.recTimeMode)) || 0 : 0;
       const tB = REC && REC.scoreBookForTimeContext ? Number(REC.scoreBookForTimeContext(b, state.recTimeMode)) || 0 : 0;
-      const sA = scoreBookFame(a) + scoreBookByTaste(a) * 0.45 + tA + tasteJitter(a, state.tasteRotation);
-      const sB = scoreBookFame(b) + scoreBookByTaste(b) * 0.45 + tB + tasteJitter(b, state.tasteRotation);
+      const sA = scoreBookFame(a) + scoreBookByTaste(a) * 0.45 + tA + scorePrefLength(a) + tasteJitter(a, state.tasteRotation);
+      const sB = scoreBookFame(b) + scoreBookByTaste(b) * 0.45 + tB + scorePrefLength(b) + tasteJitter(b, state.tasteRotation);
       return sB - sA;
     });
     renderCards($('discGrid'), list);
@@ -5218,7 +5236,8 @@
       return;
     }
     const fakeKey = 'web_' + (book.id || Math.random().toString(36).slice(2, 9));
-    const webUri = 'webreader://' + rawUrl;
+    const isWtUrl = /webtoons\.com/i.test(rawUrl);
+    const webUri = (isWtUrl ? 'webtoon://' : 'webreader://') + rawUrl;
     saveCloudBookToLibrary(book, webUri, fakeKey);
     saveDlBookMeta(book, webUri);
 
@@ -5473,8 +5492,9 @@
 
   async function triggerDownload(book, link, fallbackMirrors, opts) {
     const o = opts || {};
-    if (link && link.kind === 'cbz_images' && !link.imageUrls && link.episodeViewerUrl) {
-      KTB.toast('جاري تجميع صفحات الحلقة لتحويلها إلى CBZ أوفلاين...');
+    const canAndroidNativeWebtoon = KTB.isAndroid() && link && link.episodeResolver === 'webtoon' && link.episodeViewerUrl;
+    if (link && link.kind === 'cbz_images' && !link.imageUrls && link.episodeViewerUrl && !(o.fastAndroidExtract && canAndroidNativeWebtoon)) {
+      if (!o.quietToast) KTB.toast('جاري تجميع صفحات الحلقة لتحويلها إلى CBZ أوفلاين...');
       let epImgs = [];
       try {
         if (link.episodeResolver === 'webtoon' && S && typeof S.extractWebtoonEpisodeImages === 'function') {
@@ -5483,12 +5503,13 @@
           epImgs = await S.extractTapasEpisodeImages(link.episodeViewerUrl);
         }
       } catch (_) { }
-      if (!Array.isArray(epImgs) || !epImgs.length) {
+      if (Array.isArray(epImgs) && epImgs.length) {
+        link = Object.assign({}, link, { imageUrls: epImgs });
+      } else if (!canAndroidNativeWebtoon) {
         KTB.toast('الحلقة متاحة للقراءة أونلاين داخل مداد');
         openWebBookInAppReader(book, link.episodeViewerUrl || book.url);
         return;
       }
-      link = Object.assign({}, link, { imageUrls: epImgs });
     }
     const fmt = (link.format || book.format || 'pdf').split(/[\/,|]/)[0].trim();
     const chapSuffix = link && link.chapterSlug ? ('_' + String(link.chapterSlug).replace(/[^a-z0-9_-]/gi, '').slice(0, 22)) : '';
@@ -5518,7 +5539,7 @@
       title: dlTitle,
       url: link.url,
       kind: link.kind || '',
-      imagesApiUrl: link.imagesApiUrl || '',
+      imagesApiUrl: link.imagesApiUrl || (link.episodeResolver === 'webtoon' ? (link.episodeViewerUrl || '') : ''),
       imageUrls: Array.isArray(link.imageUrls) ? link.imageUrls : undefined,
       format: fmt,
       source: srcName,
@@ -5535,6 +5556,16 @@
       KTB.toast('بدأ التحميل السريع في مجلد Midad — سيظهر زر «اقرأ الآن» فور اكتماله (+5 لإشارات الذوق)');
     }
     syncDownloadsFromNative();
+  }
+
+  async function downloadWebtoonBatch(book, epLinks, maxCount) {
+    if (!book || !Array.isArray(epLinks) || !epLinks.length) return;
+    const batch = epLinks.slice(0, Math.max(1, maxCount || 5));
+    KTB.toast('جاري جدولة تحميل ' + batch.length + ' حلقات متتالية بصيغة CBZ...');
+    for (let i = 0; i < batch.length; i++) {
+      await triggerDownload(book, batch[i], [], { fastAndroidExtract: true, quietToast: true });
+      if (i < batch.length - 1) await new Promise(r => setTimeout(r, 120));
+    }
   }
 
   function refreshHeroSafe() {
@@ -6098,7 +6129,12 @@
       ? (' <small style="font-weight:500;color:var(--muted)">(جاري فحص باقي المكتبات...)</small>')
       : '';
 
-    listHost.innerHTML = '<div class="dl-links-head"><span>النسخ والروابط المتوفرة (' + sortedLinks.length + ')</span>' + headStatus + '</div>'
+    const wtEps = sortedLinks.filter(l => l && l.kind === 'cbz_images' && l.episodeResolver === 'webtoon');
+    const batchBtnHtml = wtEps.length >= 2
+      ? ('<button type="button" id="btnWtBatchDl" class="btn emerald sm" style="margin-inline-start:auto">' + SVG.download + '<span>تحميل أول ' + Math.min(5, wtEps.length) + ' حلقات CBZ</span></button>')
+      : '';
+
+    listHost.innerHTML = '<div class="dl-links-head" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>النسخ والروابط المتوفرة (' + sortedLinks.length + ')</span>' + headStatus + batchBtnHtml + '</div>'
       + shownLinks.map((l, idx) => {
         const srcName = l.source || book.source || 'مكتبة';
         const pillCls = sourcePillClass(srcName);
@@ -6108,6 +6144,7 @@
         const isTgDirect = l.kind === 'tg_direct';
         const isScribdReader = l.kind === 'scribd_reader';
         const isWebReader = l.kind === 'web_reader';
+        const isWtEp = l.kind === 'cbz_images' && l.episodeResolver === 'webtoon';
         const isBest = idx === 0 && !isExt && !isWv && !isWsDl && !isTgDirect && !isScribdReader && !isWebReader;
         const extLabel = 'فتح المصدر';
         const extIcon = SVG.globe;
@@ -6118,6 +6155,11 @@
           actionHtml = '<button class="btn emerald sm" data-scribd-idx="' + idx + '">' + SVG.bookOpen + '<span>قراءة فورية</span></button>';
         } else if (isWebReader) {
           actionHtml = '<button class="btn emerald sm" data-webrdr-idx="' + idx + '">' + SVG.bookOpen + '<span>قراءة داخل مداد</span></button>';
+        } else if (isWtEp) {
+          actionHtml = '<div style="display:flex;gap:5px;flex-wrap:wrap">'
+            + '<button class="btn glass sm" data-wt-read-idx="' + idx + '">' + SVG.bookOpen + '<span>قراءة</span></button>'
+            + '<button class="btn emerald sm" data-dl-idx="' + idx + '">' + SVG.download + '<span>CBZ</span></button>'
+            + '</div>';
         } else if (isTgDirect) {
           actionHtml = '<button class="btn emerald sm" data-tgdl-idx="' + idx + '">' + SVG.download + '<span>تحميل مباشر</span></button>';
         } else if (isWsDl) {
@@ -6203,6 +6245,19 @@
         if (l) openWebBookInAppReader(book, l);
       };
     });
+    listHost.querySelectorAll('[data-wt-read-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const l = shownLinks[Number(btn.dataset.wtReadIdx)];
+        if (l) openWebBookInAppReader(book, l.episodeViewerUrl || l.readUrl || l.url);
+      };
+    });
+    const wtBatchBtn = listHost.querySelector('#btnWtBatchDl');
+    if (wtBatchBtn) {
+      wtBatchBtn.onclick = () => {
+        wtBatchBtn.disabled = true;
+        downloadWebtoonBatch(book, wtEps, 5);
+      };
+    }
     listHost.querySelectorAll('[data-wsdl-idx]').forEach(btn => {
       btn.onclick = async () => {
         const l = shownLinks[Number(btn.dataset.wsdlIdx)];
@@ -6565,6 +6620,14 @@
     }
   }
 
+  function applyLengthPreference(len) {
+    const normalized = (len === 'short' || len === 'long') ? len : 'all';
+    state.prefLength = normalized;
+    try { localStorage.setItem('wq_pref_length', normalized); } catch (_) { }
+    state._lastHomeAlloc = null;
+    refreshRecommendationShelves();
+  }
+
   function openSettings() {
     $('settingsModal').classList.remove('hidden');
     const isAndroid = KTB.isAndroid();
@@ -6622,6 +6685,14 @@
       + '<div class="seg-row" id="setFmtSeg">'
       + '<button type="button" data-pfmt="pdf" class="' + (prefFmt === 'pdf' ? 'on' : '') + '">PDF أولاً</button>'
       + '<button type="button" data-pfmt="epub" class="' + (prefFmt === 'epub' ? 'on' : '') + '">EPUB أولاً</button>'
+      + '</div></div>'
+
+      + '<div class="set-card">'
+      + '<div class="set-card-head"><strong>طول الكتب المفضّل</strong><small>يؤثر على ترشيحات الصفحة الرئيسية</small></div>'
+      + '<div class="seg-row" id="setLengthSeg">'
+      + '<button type="button" data-plen="short" class="' + (state.prefLength === 'short' ? 'on' : '') + '">صغيرة (&lt; 250 صفحة)</button>'
+      + '<button type="button" data-plen="long" class="' + (state.prefLength === 'long' ? 'on' : '') + '">طويلة (250+ صفحة)</button>'
+      + '<button type="button" data-plen="all" class="' + (state.prefLength === 'all' ? 'on' : '') + '">الاثنان</button>'
       + '</div></div>'
 
       + '<div class="set-card">'
@@ -6687,6 +6758,20 @@
         KTB.toast('تم تعيين صيغة ' + String(btn.dataset.pfmt || 'pdf').toUpperCase() + ' كأولوية أولى للتحميل');
       };
     });
+
+    if ($('setLengthSeg')) {
+      $('setLengthSeg').querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          if (KTB.haptic) KTB.haptic('light');
+          const pl = btn.dataset.plen || 'all';
+          applyLengthPreference(pl);
+          openSettings();
+          KTB.toast(pl === 'short'
+            ? 'تم تفضيل الكتب القصيرة (أقل من 250 صفحة)'
+            : (pl === 'long' ? 'تم تفضيل الكتب الطويلة (250 صفحة فأكثر)' : 'تم اختيار العرض المتنوع للطولين'));
+        };
+      });
+    }
 
     if ($('setThemeSeg')) {
       $('setThemeSeg').querySelectorAll('[data-ptheme]').forEach(btn => {
@@ -9040,12 +9125,38 @@
     const returning = localStorage.getItem('wq_cold_start_v2') === '1';
     const selectedCats = new Set(returning && Array.isArray(state.prefCats) ? state.prefCats : []);
     const selectedBookIds = new Set(returning ? state.liked.map(b => b && b.id).filter(Boolean) : []);
+    let chosenLen = (state.prefLength === 'short' || state.prefLength === 'long') ? state.prefLength : 'all';
     const landmarkIds = Array.isArray(CATS.COLD_START_BOOK_IDS) ? CATS.COLD_START_BOOK_IDS : [];
     const byId = new Map(CATS.CURATED.map(b => [b.id, b]));
     const orderedBooks = [
       ...landmarkIds.map(id => byId.get(id)).filter(Boolean),
       ...CATS.CURATED.filter(b => !landmarkIds.includes(b.id)),
     ];
+
+    function syncCsLengthUi() {
+      const grid = $('csLenGrid');
+      const badge = $('csLenBadge');
+      if (grid) {
+        grid.querySelectorAll('.cs-len-card').forEach(btn => {
+          btn.classList.toggle('on', (btn.dataset.cslen || 'all') === chosenLen);
+        });
+      }
+      if (badge) {
+        badge.textContent = chosenLen === 'short' ? 'أقل من 250 صفحة' : (chosenLen === 'long' ? '250+ صفحة' : 'الاثنان');
+        badge.classList.add('ready');
+      }
+    }
+    if ($('csLenGrid')) {
+      $('csLenGrid').querySelectorAll('.cs-len-card').forEach(btn => {
+        btn.onclick = () => {
+          chosenLen = btn.dataset.cslen || 'all';
+          applyLengthPreference(chosenLen);
+          syncCsLengthUi();
+          renderCsBooks();
+        };
+      });
+    }
+    syncCsLengthUi();
 
     let catsCollapsed = false;
     function setCatsCollapsed(flag) {
@@ -9107,10 +9218,13 @@
           const hay = normBookText([b.title, b.author, b.subCat, ...(b.microTags || [])].join(' '));
           return hay.includes(q);
         });
-      } else if (selectedCats.size > 0) {
-        const pickedFirst = list.filter(b => selectedCats.has(b.cat));
-        const others = list.filter(b => !selectedCats.has(b.cat));
-        list = [...pickedFirst, ...others];
+      } else if (selectedCats.size > 0 || chosenLen !== 'all') {
+        const lenMatch = b => chosenLen === 'short' ? (getBookPagesNum(b) < 250) : (chosenLen === 'long' ? (getBookPagesNum(b) >= 250) : true);
+        list = [...list].sort((a, b) => {
+          const sa = (selectedCats.has(a.cat) ? 4 : 0) + (lenMatch(a) ? 3 : 0);
+          const sb = (selectedCats.has(b.cat) ? 4 : 0) + (lenMatch(b) ? 3 : 0);
+          return sb - sa;
+        });
       }
       grid.innerHTML = list.slice(0, 36).map(b => {
         const on = selectedBookIds.has(b.id) || state.liked.some(x => x && x.id === b.id && returning);
@@ -9145,6 +9259,8 @@
         KTB.toast('اختر 3 تصنيفات و3 كتب أعجبتك على الأقل');
         return;
       }
+      state.prefLength = chosenLen;
+      try { localStorage.setItem('wq_pref_length', chosenLen); } catch (_) { }
       state.prefCats = Array.from(selectedCats);
       saveJson('wq_pref_cats', state.prefCats);
       state.taste.cats = state.taste.cats || {};

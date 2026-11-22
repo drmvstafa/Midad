@@ -160,20 +160,31 @@ public class ReaderActivity extends Activity {
     private boolean penMode = false;
     private String activeHighlightColor = "#fde047"; // Yellow default
     private String activePenTool = "pen"; // "pen" | "marker" | "eraser"
-    private String activePenColor = "#10b981";
+    private String activePenColor = "auto";
+    private String activePenInkColor = "auto";
+    private String activeMarkerColor = "#facc15";
     private int activePenSizeIdx = 1; // 0=thin, 1=medium, 2=thick
     private final JSONArray bookmarksArr = new JSONArray();
     private final JSONArray highlightsArr = new JSONArray();
     private final Map<Integer, List<HighlightStroke>> pdfHighlightsByPage = new HashMap<>();
+    private final List<HighlightStroke> hlUndoOps = new ArrayList<>();
+    private final List<HighlightStroke> hlRedoOps = new ArrayList<>();
     private final Map<Integer, List<PenStroke>> penStrokesByPage = new HashMap<>();
     private final Map<Integer, List<PenStroke>> penRedoByPage = new HashMap<>();
+    private final List<PenOp> penUndoOps = new ArrayList<>();
+    private final List<PenOp> penRedoOps = new ArrayList<>();
+    private int webPenUndoCount = 0;
+    private int webPenRedoCount = 0;
     private String webPenPayloadJson = "[]";
 
     // UI elements
     private FrameLayout root;
     private View dimmerOverlay;
     private LinearLayout topBar;
+    private LinearLayout actionsRow;
     private LinearLayout hlPaletteBar;
+    private TextView hlHintTv, hlUndoBtn, hlRedoBtn, hlDoneBtn;
+    private final List<TextView> hlColorSwatches = new ArrayList<>();
     private HorizontalScrollView penPaletteScroll;
     private LinearLayout penPaletteBar;
     private LinearLayout botBar;
@@ -190,8 +201,22 @@ public class ReaderActivity extends Activity {
     private TextView notesBtn;
     private TextView hlModeBtn;
     private TextView penModeBtn;
+    private TextView markerQuickBtn;
+    private TextView undoQuickBtn;
+    private TextView redoQuickBtn;
+    private TextView screenTrQuickBtn;
+    private TextView ratingQuickBtn;
+    private TextView shelfQuickBtn;
+    private TextView shareQuickBtn;
+    private TextView externalQuickBtn;
+    private TextView detailsQuickBtn;
+    private TextView sideToolQuickBtn;
     private TextView translateBtn;
     private TextView menuBtn;
+    private final Map<String, TextView> toolbarBtnMap = new HashMap<>();
+    private final List<String> pinnedTopTools = new ArrayList<>();
+    private static final String DEFAULT_PINNED_TOOLS = "search,pen,translate,mode";
+    private boolean readerRestrictComicWeb = false;
     private LinearLayout botChapRow;
     private TextView botChapTv;
     private FrameLayout sideEdgeWrap;
@@ -205,6 +230,7 @@ public class ReaderActivity extends Activity {
     private ValueAnimator themeBgAnim;
     private TextView loadingTv;
     private TextView penToolPenBtn, penToolMarkerBtn, penToolEraserBtn;
+    private TextView penUndoBtn, penRedoBtn, penClearBtn, penDoneBtn;
     private final List<TextView> penSizeBtns = new ArrayList<>();
     private final List<TextView> penColorSwatches = new ArrayList<>();
 
@@ -295,6 +321,21 @@ public class ReaderActivity extends Activity {
         transient float cachedT = 0f;
     }
 
+    private static class PenOp {
+        static final int ADD = 1;
+        static final int ERASE = 2;
+        static final int CLEAR = 3;
+        int type;
+        int page;
+        final List<PenStroke> strokes = new ArrayList<>();
+
+        PenOp(int t, int p, List<PenStroke> list) {
+            type = t;
+            page = p;
+            if (list != null) strokes.addAll(list);
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -318,6 +359,10 @@ public class ReaderActivity extends Activity {
         sideToolAction = prefs.getString("side_tool_action", "pen");
         sideToolOnLeft = prefs.getBoolean("side_tool_left", true);
         sideToolYFrac = Math.max(0.14f, Math.min(0.84f, prefs.getFloat("side_tool_y", 0.48f)));
+        activePenInkColor = prefs.getString("pen_ink_color", "auto");
+        activeMarkerColor = prefs.getString("pen_marker_color", "#facc15");
+        activePenColor = activePenInkColor;
+        loadPinnedTopTools();
 
         Intent it = getIntent();
         bookUriStr = it.getStringExtra(EXTRA_URI);
@@ -618,7 +663,7 @@ public class ReaderActivity extends Activity {
 
         HorizontalScrollView actionsScroll = new HorizontalScrollView(this);
         actionsScroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout actionsRow = new LinearLayout(this);
+        actionsRow = new LinearLayout(this);
         actionsRow.setOrientation(LinearLayout.HORIZONTAL);
         actionsRow.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -626,51 +671,93 @@ public class ReaderActivity extends Activity {
         notesBtn = makePillBtn("الإشارات", v -> showAnnotationsDialog());
         searchBtn = makePillBtn("بحث", v -> showInBookSearchDialog());
         hlModeBtn = makePillBtn("تظليل", v -> togglePdfHighlightMode());
-        penModeBtn = makePillBtn("قلم", v -> togglePenMode());
+        penModeBtn = makePillBtn("قلم", v -> togglePenModeFor("pen"));
+        markerQuickBtn = makePillBtn("ماركر", v -> togglePenModeFor("marker"));
+        undoQuickBtn = makePillBtn("↩ تراجع", v -> performSmartUndo());
+        redoQuickBtn = makePillBtn("↪ إعادة", v -> performSmartRedo());
         translateBtn = makePillBtn("ترجمة", v -> showTranslateMenuDialog(""));
+        screenTrQuickBtn = makePillBtn("ترجمة شاشة", v -> startCropTranslateFlow(true));
         settingsBtn = makePillBtn("خصائص Aa", v -> showReaderSettingsDialog());
         extraBtn = makePillBtn("الفصول", v -> handleExtraAction());
         modeBtn = makePillBtn("داكن", v -> cycleMode());
+        ratingQuickBtn = makePillBtn("تقييم", v -> showRatingDialog());
+        shelfQuickBtn = makePillBtn("قوائمي", v -> showShelfSubmenuDialog());
+        shareQuickBtn = makePillBtn("مشاركة", v -> shareBookFile());
+        externalQuickBtn = makePillBtn("قارئ خارجي", v -> {
+            if (!BookStorage.openBookUri(ReaderActivity.this, bookUriStr, bookName)) {
+                Toast.makeText(ReaderActivity.this, "لا يوجد قارئ خارجي مثبت", Toast.LENGTH_SHORT).show();
+            }
+        });
+        detailsQuickBtn = makePillBtn("حول", v -> showBookDetailsDialog());
+        sideToolQuickBtn = makePillBtn("الأداة الجانبية", v -> showSideToolPickerDialog());
         menuBtn = makePillBtn("⋮ القائمة", v -> showReaderMainMenuDialog());
 
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sp.setMarginStart(dp(6));
-        actionsRow.addView(searchBtn);
-        actionsRow.addView(penModeBtn, sp);
-        actionsRow.addView(translateBtn, sp);
-        actionsRow.addView(modeBtn, sp);
-        actionsRow.addView(menuBtn, sp);
+        toolbarBtnMap.clear();
+        toolbarBtnMap.put("search", searchBtn);
+        toolbarBtnMap.put("pen", penModeBtn);
+        toolbarBtnMap.put("marker", markerQuickBtn);
+        toolbarBtnMap.put("undo", undoQuickBtn);
+        toolbarBtnMap.put("redo", redoQuickBtn);
+        toolbarBtnMap.put("hl", hlModeBtn);
+        toolbarBtnMap.put("translate", translateBtn);
+        toolbarBtnMap.put("screenshot_tr", screenTrQuickBtn);
+        toolbarBtnMap.put("mode", modeBtn);
+        toolbarBtnMap.put("bookmark", bookmarkBtn);
+        toolbarBtnMap.put("notes", notesBtn);
+        toolbarBtnMap.put("settings", settingsBtn);
+        toolbarBtnMap.put("chapters", extraBtn);
+        toolbarBtnMap.put("rating", ratingQuickBtn);
+        toolbarBtnMap.put("shelf", shelfQuickBtn);
+        toolbarBtnMap.put("share", shareQuickBtn);
+        toolbarBtnMap.put("external", externalQuickBtn);
+        toolbarBtnMap.put("details", detailsQuickBtn);
+        toolbarBtnMap.put("side_tool", sideToolQuickBtn);
+        for (Map.Entry<String, TextView> en : toolbarBtnMap.entrySet()) {
+            final String tid = en.getKey();
+            en.getValue().setOnLongClickListener(v -> {
+                hapticTap(v);
+                showToolQuickPlacementDialog(tid);
+                return true;
+            });
+        }
+
+        rebuildTopToolbarActions();
         actionsScroll.addView(actionsRow);
         topBar.addView(actionsScroll);
         topWrap.addView(topBar);
 
-        // Highlight palette bar (shown during PDF Highlight Mode)
+        // Highlight palette bar (shown during PDF Highlight Mode, theme-adaptive + Undo/Redo)
         hlPaletteBar = new LinearLayout(this);
         hlPaletteBar.setOrientation(LinearLayout.HORIZONTAL);
-        hlPaletteBar.setGravity(Gravity.CENTER);
-        hlPaletteBar.setPadding(dp(12), dp(6), dp(12), dp(8));
+        hlPaletteBar.setGravity(Gravity.CENTER_VERTICAL);
+        hlPaletteBar.setPadding(dp(10), dp(6), dp(10), dp(8));
         hlPaletteBar.setVisibility(View.GONE);
-        hlPaletteBar.setBackgroundColor(Color.parseColor("#E60f172a"));
 
-        TextView hlHint = new TextView(this);
-        hlHint.setText("اسحب على السطر لتظليله: ");
-        hlHint.setTextColor(Color.parseColor("#e2e8f0"));
-        hlHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        hlPaletteBar.addView(hlHint);
+        hlHintTv = new TextView(this);
+        hlHintTv.setText("تظليل: ");
+        hlHintTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        hlHintTv.setTypeface(null, Typeface.BOLD);
+        hlPaletteBar.addView(hlHintTv);
 
+        hlColorSwatches.clear();
         addColorSwatch(hlPaletteBar, "أصفر", "#fde047");
         addColorSwatch(hlPaletteBar, "أخضر", "#86efac");
         addColorSwatch(hlPaletteBar, "أزرق", "#93c5fd");
         addColorSwatch(hlPaletteBar, "وردي", "#f9a8d4");
 
-        TextView undoBtn = makePillBtn("تراجع", v -> undoLastPdfHighlight());
         LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ulp.setMarginStart(dp(8));
-        hlPaletteBar.addView(undoBtn, ulp);
+        ulp.setMarginStart(dp(6));
+        hlUndoBtn = makePillBtn("↩ تراجع", v -> undoLastPdfHighlight());
+        hlPaletteBar.addView(hlUndoBtn, ulp);
+        hlRedoBtn = makePillBtn("↪ إعادة", v -> redoLastPdfHighlight());
+        hlPaletteBar.addView(hlRedoBtn, ulp);
+        hlDoneBtn = makePillBtn("تم", v -> togglePdfHighlightMode());
+        hlPaletteBar.addView(hlDoneBtn, ulp);
 
-        TextView doneHlBtn = makePillBtn("تم", v -> togglePdfHighlightMode());
-        hlPaletteBar.addView(doneHlBtn, ulp);
-        topWrap.addView(hlPaletteBar);
+        HorizontalScrollView hlScroll = new HorizontalScrollView(this);
+        hlScroll.setHorizontalScrollBarEnabled(false);
+        hlScroll.addView(hlPaletteBar);
+        topWrap.addView(hlScroll);
 
         buildPenPaletteBar(topWrap);
 
@@ -859,6 +946,165 @@ public class ReaderActivity extends Activity {
         }
     }
 
+    private int[] getReaderThemePalette() {
+        if (readMode == MODE_DARK) {
+            return new int[]{
+                    Color.parseColor("#141517"),
+                    Color.parseColor("#F21b1c1f"),
+                    Color.parseColor("#e5e2d8"),
+                    Color.parseColor("#27292e"),
+                    Color.parseColor("#34d399")
+            };
+        } else if (readMode == MODE_SEPIA) {
+            return new int[]{
+                    Color.parseColor("#efe5cd"),
+                    Color.parseColor("#F5eadbbb"),
+                    Color.parseColor("#3d2f1e"),
+                    Color.parseColor("#dfd1b0"),
+                    Color.parseColor("#9a540d")
+            };
+        } else if (readMode == MODE_SAGE) {
+            return new int[]{
+                    Color.parseColor("#e3ece4"),
+                    Color.parseColor("#F5d5e4d7"),
+                    Color.parseColor("#1b2d22"),
+                    Color.parseColor("#c6dac9"),
+                    Color.parseColor("#047857")
+            };
+        }
+        return new int[]{
+                Color.parseColor("#f1f5f9"),
+                Color.parseColor("#F5ffffff"),
+                Color.parseColor("#0f172a"),
+                Color.parseColor("#e2e8f0"),
+                Color.parseColor("#059669")
+        };
+    }
+
+    private AlertDialog.Builder newThemedDialogBuilder() {
+        int themeRes = readMode == MODE_DARK
+                ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
+        return new AlertDialog.Builder(this, themeRes);
+    }
+
+    private static final String[] ALL_DOCKABLE_TOOL_IDS = new String[]{
+            "search", "pen", "marker", "undo", "redo", "hl",
+            "translate", "screenshot_tr", "mode", "bookmark", "notes",
+            "settings", "chapters", "rating", "shelf", "share", "external", "details", "side_tool"
+    };
+
+    private String getDockableToolLabel(String id) {
+        if ("search".equals(id)) return "بحث في الكتاب";
+        if ("pen".equals(id)) return "قلم حبر / رسم";
+        if ("marker".equals(id)) return "ماركر تظليل ملون";
+        if ("undo".equals(id)) return "↩ تراجع (قلم / تظليل)";
+        if ("redo".equals(id)) return "↪ إعادة الخط المُتراجع عنه";
+        if ("hl".equals(id)) return "تظليل سطور PDF بالمستطيل";
+        if ("translate".equals(id)) return "ترجمة (فوري / صفحة)";
+        if ("screenshot_tr".equals(id)) return "لقطة شاشة ← Google Translate";
+        if ("mode".equals(id)) return "المظهر (داكن/دافئ/مريح/نهاري)";
+        if ("bookmark".equals(id)) return "تعليم الصفحة بإشارة";
+        if ("notes".equals(id)) return "الإشارات والملاحظات والتظليلات";
+        if ("settings".equals(id)) return "خصائص القراءة والمظهر (Aa)";
+        if ("chapters".equals(id)) return "فهرس الفصول / التكبير";
+        if ("rating".equals(id)) return "تقييمي للكتاب";
+        if ("shelf".equals(id)) return "إضافة إلى القوائم...";
+        if ("share".equals(id)) return "مشاركة الملف";
+        if ("external".equals(id)) return "فتح في قارئ خارجي";
+        if ("details".equals(id)) return "حول المستند والكتاب";
+        if ("side_tool".equals(id)) return "تخصيص الأداة الجانبية";
+        return id;
+    }
+
+    private void loadPinnedTopTools() {
+        pinnedTopTools.clear();
+        String raw = prefs != null ? prefs.getString("reader_pinned_tools", DEFAULT_PINNED_TOOLS) : DEFAULT_PINNED_TOOLS;
+        if (!TextUtils.isEmpty(raw)) {
+            for (String s : raw.split(",")) {
+                String k = s.trim();
+                if (!k.isEmpty() && !pinnedTopTools.contains(k) && toolbarBtnExistsOrValid(k)) {
+                    pinnedTopTools.add(k);
+                }
+            }
+        }
+    }
+
+    private boolean toolbarBtnExistsOrValid(String id) {
+        for (String t : ALL_DOCKABLE_TOOL_IDS) if (t.equals(id)) return true;
+        return false;
+    }
+
+    private void savePinnedTopTools() {
+        if (prefs == null) return;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < pinnedTopTools.size(); i++) {
+            if (i > 0) sb.append(',');
+            sb.append(pinnedTopTools.get(i));
+        }
+        prefs.edit().putString("reader_pinned_tools", sb.toString()).apply();
+    }
+
+    private boolean isToolVisibleForBookFormat(String id) {
+        if ("hl".equals(id)) return bookKind == KIND_PDF;
+        if (readerRestrictComicWeb) {
+            return !"hl".equals(id) && !"pen".equals(id) && !"marker".equals(id)
+                    && !"undo".equals(id) && !"redo".equals(id) && !"translate".equals(id) && !"search".equals(id);
+        }
+        return true;
+    }
+
+    private void rebuildTopToolbarActions() {
+        if (actionsRow == null) return;
+        actionsRow.removeAllViews();
+        boolean first = true;
+        for (String id : pinnedTopTools) {
+            if (!isToolVisibleForBookFormat(id)) continue;
+            TextView btn = toolbarBtnMap.get(id);
+            if (btn == null) continue;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (!first) lp.setMarginStart(dp(6));
+            first = false;
+            btn.setVisibility(View.VISIBLE);
+            actionsRow.addView(btn, lp);
+        }
+        if (menuBtn != null) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (!first) lp.setMarginStart(dp(6));
+            actionsRow.addView(menuBtn, lp);
+        }
+        if (topBar != null) {
+            int[] p = getReaderThemePalette();
+            styleBtnContainer(topBar, p[3], p[2], p[4]);
+            updateBookmarkBtnState();
+            updateUndoRedoVisuals();
+        }
+    }
+
+    private void showToolQuickPlacementDialog(final String toolId) {
+        boolean isPinned = pinnedTopTools.contains(toolId);
+        String label = getDockableToolLabel(toolId);
+        String[] opts = new String[]{
+                isPinned ? "نقل «" + label + "» إلى داخل القائمة (إخفاء من الشريط)" : "إظهار «" + label + "» في الشريط العلوي",
+                "تخصيص كل أزرار الشريط والقائمة..."
+        };
+        newThemedDialogBuilder()
+                .setTitle("مكان الأداة: " + label)
+                .setItems(opts, (d, which) -> {
+                    if (which == 0) {
+                        if (isPinned) pinnedTopTools.remove(toolId);
+                        else if (!pinnedTopTools.contains(toolId)) pinnedTopTools.add(toolId);
+                        savePinnedTopTools();
+                        rebuildTopToolbarActions();
+                        Toast.makeText(this, isPinned ? "تم نقلها إلى داخل القائمة" : "تم إظهارها في الشريط العلوي", Toast.LENGTH_SHORT).show();
+                    } else {
+                        showCustomizeToolbarDialog();
+                    }
+                })
+                .setNegativeButton("إغلاق", null)
+                .show();
+    }
+
     private void addColorSwatch(LinearLayout parent, String label, String hex) {
         TextView sw = new TextView(this);
         sw.setText(label);
@@ -866,24 +1112,57 @@ public class ReaderActivity extends Activity {
         sw.setTypeface(null, Typeface.BOLD);
         sw.setTextColor(Color.parseColor("#0f172a"));
         sw.setPadding(dp(10), dp(5), dp(10), dp(5));
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Color.parseColor(hex));
-        gd.setCornerRadius(dp(9));
-        sw.setBackground(gd);
+        sw.setTag(hex);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginStart(dp(6));
         sw.setOnClickListener(v -> {
+            hapticTap(v);
             activeHighlightColor = hex;
+            syncHlPaletteUi();
             Toast.makeText(this, "لون التظليل: " + label, Toast.LENGTH_SHORT).show();
         });
+        hlColorSwatches.add(sw);
         parent.addView(sw, lp);
+    }
+
+    private void syncHlPaletteUi() {
+        if (hlPaletteBar == null) return;
+        int[] p = getReaderThemePalette();
+        int barBg = p[1], fg = p[2], btnBg = p[3], accent = p[4];
+        int strokeClr = Color.argb(55, Color.red(fg), Color.green(fg), Color.blue(fg));
+        hlPaletteBar.setBackgroundColor(barBg);
+        if (hlHintTv != null) hlHintTv.setTextColor(fg);
+        for (TextView sw : hlColorSwatches) {
+            String hex = String.valueOf(sw.getTag());
+            boolean on = hex.equalsIgnoreCase(activeHighlightColor);
+            GradientDrawable gd = new GradientDrawable();
+            try { gd.setColor(Color.parseColor(hex)); } catch (Exception e) { gd.setColor(Color.YELLOW); }
+            gd.setCornerRadius(dp(9));
+            gd.setStroke(dp(on ? 3 : 1), on ? fg : strokeClr);
+            sw.setBackground(gd);
+            sw.setTextColor(Color.parseColor("#0f172a"));
+            sw.setAlpha(on ? 1.0f : 0.85f);
+        }
+        stylePillStatic(hlUndoBtn, btnBg, fg, strokeClr);
+        stylePillStatic(hlRedoBtn, btnBg, fg, strokeClr);
+        stylePillStatic(hlDoneBtn, accent, Color.WHITE, accent);
+        updateUndoRedoVisuals();
+    }
+
+    private void stylePillStatic(TextView tv, int fill, int fg, int stroke) {
+        if (tv == null) return;
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(fill);
+        gd.setCornerRadius(dp(10));
+        gd.setStroke(dp(1), stroke);
+        tv.setBackground(gd);
+        tv.setTextColor(fg);
     }
 
     private void buildPenPaletteBar(LinearLayout topWrap) {
         penPaletteScroll = new HorizontalScrollView(this);
         penPaletteScroll.setHorizontalScrollBarEnabled(false);
         penPaletteScroll.setVisibility(View.GONE);
-        penPaletteScroll.setBackgroundColor(Color.parseColor("#F0141920"));
 
         penPaletteBar = new LinearLayout(this);
         penPaletteBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -914,11 +1193,12 @@ public class ReaderActivity extends Activity {
         }
 
         String[][] colors = new String[][]{
-                {"auto", "تلقائي"},
+                {"auto", "حبر"},
+                {"#facc15", "أصفر"},
                 {"#10b981", "أخضر"},
                 {"#3b82f6", "أزرق"},
                 {"#ef4444", "أحمر"},
-                {"#f59e0b", "ذهبي"}
+                {"#a855f7", "بنفسجي"}
         };
         penColorSwatches.clear();
         for (String[] col : colors) {
@@ -932,19 +1212,31 @@ public class ReaderActivity extends Activity {
             sw.setTag(cHex);
             sw.setOnClickListener(v -> {
                 hapticTap(v);
-                activePenColor = cHex;
                 if ("eraser".equals(activePenTool)) activePenTool = "pen";
+                if ("marker".equals(activePenTool)) {
+                    activeMarkerColor = cHex;
+                    if (prefs != null) prefs.edit().putString("pen_marker_color", cHex).apply();
+                } else {
+                    activePenInkColor = cHex;
+                    if (prefs != null) prefs.edit().putString("pen_ink_color", cHex).apply();
+                }
+                activePenColor = cHex;
                 syncPenPaletteUi();
+                syncSideToolUi();
                 pushPenStateToWeb();
             });
             penColorSwatches.add(sw);
             penPaletteBar.addView(sw, gap);
         }
 
-        penPaletteBar.addView(makePillBtn("تراجع", v -> undoLastPenStroke()), gap);
-        penPaletteBar.addView(makePillBtn("إعادة", v -> redoLastPenStroke()), gap);
-        penPaletteBar.addView(makePillBtn("مسح", v -> confirmClearPagePen()), gap);
-        penPaletteBar.addView(makePillBtn("تم", v -> togglePenMode()), gap);
+        penUndoBtn = makePillBtn("↩ تراجع", v -> undoLastPenStroke());
+        penRedoBtn = makePillBtn("↪ إعادة", v -> redoLastPenStroke());
+        penClearBtn = makePillBtn("مسح", v -> confirmClearPagePen());
+        penDoneBtn = makePillBtn("تم", v -> togglePenMode());
+        penPaletteBar.addView(penUndoBtn, gap);
+        penPaletteBar.addView(penRedoBtn, gap);
+        penPaletteBar.addView(penClearBtn, gap);
+        penPaletteBar.addView(penDoneBtn, gap);
 
         penPaletteScroll.addView(penPaletteBar);
         topWrap.addView(penPaletteScroll);
@@ -953,34 +1245,45 @@ public class ReaderActivity extends Activity {
 
     private void setPenTool(String tool) {
         activePenTool = tool;
+        if ("marker".equals(tool)) {
+            activePenColor = activeMarkerColor;
+        } else if ("pen".equals(tool)) {
+            activePenColor = activePenInkColor;
+        }
         syncPenPaletteUi();
         syncSideToolUi();
         pushPenStateToWeb();
+        if (topBar != null) {
+            int[] p = getReaderThemePalette();
+            styleBtnContainer(topBar, p[3], p[2], p[4]);
+        }
     }
 
     private float getActivePenWidthNorm() {
-        float base = activePenSizeIdx == 0 ? 0.0042f : (activePenSizeIdx == 2 ? 0.0145f : 0.0080f);
-        return "marker".equals(activePenTool) ? base * 2.75f : base;
+        float base = activePenSizeIdx == 0 ? 0.0040f : (activePenSizeIdx == 2 ? 0.0140f : 0.0076f);
+        return "marker".equals(activePenTool) ? base * 2.85f : base;
     }
 
     private int resolvePenColorArgb(String colorKey, boolean forWebCanvas) {
         if (colorKey == null || "auto".equalsIgnoreCase(colorKey)) {
-            return readMode == MODE_DARK ? Color.parseColor("#dedad0") : Color.parseColor("#111827");
+            if (readMode == MODE_DARK) return Color.parseColor("#e5e2d8");
+            if (readMode == MODE_SEPIA) return Color.parseColor("#3d2f1e");
+            if (readMode == MODE_SAGE) return Color.parseColor("#1b2d22");
+            return Color.parseColor("#0f172a");
         }
         try { return Color.parseColor(colorKey); } catch (Exception e) { return Color.parseColor("#268663"); }
     }
 
     private void syncPenPaletteUi() {
         if (penPaletteBar == null) return;
-        int activeFill = Color.parseColor("#268663");
-        int idleFill = readMode == MODE_DARK ? Color.parseColor("#25272b") : Color.parseColor("#e2e8f0");
-        int idleFg = readMode == MODE_DARK ? Color.parseColor("#dedad0") : Color.parseColor("#0f172a");
-        int strokeClr = Color.argb(45, Color.red(idleFg), Color.green(idleFg), Color.blue(idleFg));
+        int[] p = getReaderThemePalette();
+        int barBg = p[1], idleFg = p[2], idleFill = p[3], activeFill = p[4];
+        int strokeClr = Color.argb(50, Color.red(idleFg), Color.green(idleFg), Color.blue(idleFg));
+        int autoInkFill = resolvePenColorArgb("auto", false);
+        int markerBgFill = Color.parseColor("#eab308");
 
         if (penPaletteScroll != null) {
-            penPaletteScroll.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#F01b1c1f")
-                    : (readMode == MODE_SEPIA ? Color.parseColor("#F4ebe0c5")
-                    : (readMode == MODE_SAGE ? Color.parseColor("#F4d8e6da") : Color.parseColor("#F4ffffff"))));
+            penPaletteScroll.setBackgroundColor(barBg);
         }
 
         for (int i = 0; i < penPaletteBar.getChildCount(); i++) {
@@ -991,13 +1294,23 @@ public class ReaderActivity extends Activity {
             if (tag instanceof String) {
                 String cKey = (String) tag;
                 boolean on = cKey.equalsIgnoreCase(activePenColor) && !"eraser".equals(activePenTool);
-                int fill = "auto".equals(cKey) ? (readMode == MODE_DARK ? Color.parseColor("#dedad0") : Color.parseColor("#111827")) : Color.parseColor(cKey);
+                int fill = "auto".equals(cKey) ? autoInkFill : Color.parseColor(cKey);
                 GradientDrawable gd = new GradientDrawable();
                 gd.setColor(fill);
                 gd.setCornerRadius(dp(99));
-                gd.setStroke(dp(on ? 3 : 1), on ? Color.parseColor("#ffffff") : strokeClr);
+                gd.setStroke(dp(on ? 3 : 1), on ? activeFill : strokeClr);
                 tv.setBackground(gd);
-                tv.setTextColor("auto".equals(cKey) && readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE);
+                if ("auto".equals(cKey)) {
+                    tv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE);
+                } else {
+                    tv.setTextColor(Color.WHITE);
+                }
+                tv.setAlpha(on ? 1.0f : 0.85f);
+                continue;
+            }
+            if (tv == penDoneBtn) {
+                stylePillStatic(tv, activeFill, readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE, activeFill);
+                tv.setAlpha(1.0f);
                 continue;
             }
             boolean isOn = (tv == penToolPenBtn && "pen".equals(activePenTool))
@@ -1006,40 +1319,78 @@ public class ReaderActivity extends Activity {
             for (int si = 0; si < penSizeBtns.size(); si++) {
                 if (tv == penSizeBtns.get(si) && si == activePenSizeIdx) isOn = true;
             }
+            int chipFill = isOn ? ((tv == penToolMarkerBtn) ? markerBgFill : activeFill) : idleFill;
+            int chipFg = isOn
+                    ? ((tv == penToolMarkerBtn) ? Color.parseColor("#0f172a") : (readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE))
+                    : idleFg;
             GradientDrawable gd = new GradientDrawable();
-            gd.setColor(isOn ? activeFill : idleFill);
+            gd.setColor(chipFill);
             gd.setCornerRadius(dp(10));
-            gd.setStroke(dp(1), isOn ? activeFill : strokeClr);
+            gd.setStroke(dp(1), isOn ? chipFill : strokeClr);
             tv.setBackground(gd);
-            tv.setTextColor(isOn ? Color.WHITE : idleFg);
+            tv.setTextColor(chipFg);
         }
+        updateUndoRedoVisuals();
+    }
+
+    private void updateUndoRedoVisuals() {
+        boolean canUndoPen = isWebDisplaying() ? (webPenUndoCount > 0) : !penUndoOps.isEmpty();
+        boolean canRedoPen = isWebDisplaying() ? (webPenRedoCount > 0) : !penRedoOps.isEmpty();
+        boolean canUndoHl = !hlUndoOps.isEmpty();
+        boolean canRedoHl = !hlRedoOps.isEmpty();
+        if (penUndoBtn != null) penUndoBtn.setAlpha(canUndoPen ? 1.0f : 0.44f);
+        if (penRedoBtn != null) penRedoBtn.setAlpha(canRedoPen ? 1.0f : 0.44f);
+        if (hlUndoBtn != null) hlUndoBtn.setAlpha(canUndoHl ? 1.0f : 0.44f);
+        if (hlRedoBtn != null) hlRedoBtn.setAlpha(canRedoHl ? 1.0f : 0.44f);
+        if (undoQuickBtn != null) undoQuickBtn.setAlpha((canUndoPen || canUndoHl) ? 1.0f : 0.50f);
+        if (redoQuickBtn != null) redoQuickBtn.setAlpha((canRedoPen || canRedoHl) ? 1.0f : 0.50f);
     }
 
     private void pushPenStateToWeb() {
         if (!isWebDisplaying() || epubWeb == null) return;
-        int argb = resolvePenColorArgb(activePenColor, true);
-        String hex = String.format(Locale.US, "#%06X", (0xFFFFFF & argb));
+        String logicalColor = ("auto".equalsIgnoreCase(activePenColor) || TextUtils.isEmpty(activePenColor))
+                ? "auto" : activePenColor;
+        int autoArgb = resolvePenColorArgb("auto", true);
+        String autoHex = String.format(Locale.US, "#%06X", (0xFFFFFF & autoArgb));
         float wNorm = getActivePenWidthNorm();
         epubWeb.evaluateJavascript(
-                "window._mdSetPenState&&window._mdSetPenState(" + (penMode ? "true" : "false")
+                "window._mdPenAutoColor=" + JSONObject.quote(autoHex) + ";"
+                        + "window._mdPenDarkBg=" + (readMode == MODE_DARK ? "true" : "false") + ";"
+                        + "window._mdSetPenState&&window._mdSetPenState(" + (penMode ? "true" : "false")
                         + "," + JSONObject.quote(activePenTool)
-                        + "," + JSONObject.quote(hex)
+                        + "," + JSONObject.quote(logicalColor)
                         + "," + wNorm + ");",
                 null);
     }
 
     private void togglePenMode() {
+        togglePenModeFor(activePenTool);
+    }
+
+    private void togglePenModeFor(String requestedTool) {
         if (pdfHighlightMode) {
             pdfHighlightMode = false;
             if (hlPaletteBar != null) hlPaletteBar.setVisibility(View.GONE);
         }
-        penMode = !penMode;
+        String wantTool = TextUtils.isEmpty(requestedTool) ? "pen" : requestedTool;
+        if (!penMode) {
+            activePenTool = wantTool;
+            activePenColor = "marker".equals(wantTool) ? activeMarkerColor : activePenInkColor;
+            penMode = true;
+        } else if (!wantTool.equals(activePenTool)) {
+            setPenTool(wantTool);
+            return;
+        } else {
+            penMode = false;
+        }
         if (penPaletteScroll != null) penPaletteScroll.setVisibility(penMode ? View.VISIBLE : View.GONE);
         if (penMode) {
             barsVisible = true;
             if (topBar != null) topBar.setVisibility(View.VISIBLE);
             if (botBar != null) botBar.setVisibility(View.VISIBLE);
-            Toast.makeText(this, "وضع القلم مفعّل — اكتب أو ارسم مباشرة (وبأصبعين للتكبير والتمرير)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "marker".equals(activePenTool)
+                    ? "وضع الماركر مفعّل — مرر على النص للتظليل (وبأصبعين للتمرير)"
+                    : "وضع القلم مفعّل — اكتب أو ارسم مباشرة (وبأصبعين للتكبير والتمرير)", Toast.LENGTH_SHORT).show();
         }
         syncPenPaletteUi();
         syncSideToolUi();
@@ -1047,51 +1398,144 @@ public class ReaderActivity extends Activity {
         pushPenStateToWeb();
     }
 
+    private void refreshPdfOverlaysNoFlicker() {
+        if (pdfList == null) return;
+        for (int i = 0; i < pdfList.getChildCount(); i++) {
+            View ch = pdfList.getChildAt(i);
+            if (ch instanceof HighlightPageContainer) {
+                ((HighlightPageContainer) ch).overlay.invalidate();
+            }
+        }
+    }
+
     private void undoLastPenStroke() {
         if (isWebDisplaying() && epubWeb != null) {
-            epubWeb.evaluateJavascript("window._mdPenUndo&&window._mdPenUndo();", null);
+            epubWeb.evaluateJavascript(
+                    "(function(){if(!window._mdPenUndo){return '0';} return window._mdPenUndo()?'1':'0';})();",
+                    res -> {
+                        if (res == null || !res.contains("1")) {
+                            Toast.makeText(ReaderActivity.this, "لا يوجد رسم للتراجع عنه حالياً", Toast.LENGTH_SHORT).show();
+                        }
+                    });
             return;
         }
-        List<PenStroke> list = penStrokesByPage.get(currentPdfPage);
-        if (list == null || list.isEmpty()) {
-            Toast.makeText(this, "لا يوجد رسم للتراجع عنه في هذه الصفحة", Toast.LENGTH_SHORT).show();
+        if (penUndoOps.isEmpty()) {
+            Toast.makeText(this, "لا يوجد رسم للتراجع عنه", Toast.LENGTH_SHORT).show();
             return;
         }
-        PenStroke removed = list.remove(list.size() - 1);
-        List<PenStroke> rList = penRedoByPage.get(currentPdfPage);
-        if (rList == null) {
-            rList = new ArrayList<>();
-            penRedoByPage.put(currentPdfPage, rList);
+        int pickIdx = penUndoOps.size() - 1;
+        for (int i = penUndoOps.size() - 1; i >= 0; i--) {
+            if (penUndoOps.get(i).page == currentPdfPage) { pickIdx = i; break; }
         }
-        rList.add(removed);
+        PenOp op = penUndoOps.remove(pickIdx);
+        List<PenStroke> pageList = penStrokesByPage.get(op.page);
+        if (pageList == null) {
+            pageList = new ArrayList<>();
+            penStrokesByPage.put(op.page, pageList);
+        }
+        if (op.type == PenOp.ADD) {
+            for (PenStroke s : op.strokes) {
+                for (int j = pageList.size() - 1; j >= 0; j--) {
+                    if (s.id != null && s.id.equals(pageList.get(j).id)) {
+                        pageList.remove(j);
+                        break;
+                    }
+                }
+            }
+        } else {
+            // Restore erased or cleared strokes
+            for (PenStroke s : op.strokes) {
+                boolean exists = false;
+                for (PenStroke cur : pageList) {
+                    if (s.id != null && s.id.equals(cur.id)) { exists = true; break; }
+                }
+                if (!exists) pageList.add(s);
+            }
+        }
+        penRedoOps.add(op);
         savePenAnnotations();
-        if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+        refreshPdfOverlaysNoFlicker();
+        updateUndoRedoVisuals();
+        if (op.page != currentPdfPage) {
+            Toast.makeText(this, "تم التراجع في صفحة " + (op.page + 1), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void redoLastPenStroke() {
         if (isWebDisplaying() && epubWeb != null) {
-            epubWeb.evaluateJavascript("window._mdPenRedo&&window._mdPenRedo();", null);
+            epubWeb.evaluateJavascript(
+                    "(function(){if(!window._mdPenRedo){return '0';} return window._mdPenRedo()?'1':'0';})();",
+                    res -> {
+                        if (res == null || !res.contains("1")) {
+                            Toast.makeText(ReaderActivity.this, "لا يوجد خط للإعادة حالياً", Toast.LENGTH_SHORT).show();
+                        }
+                    });
             return;
         }
-        List<PenStroke> rList = penRedoByPage.get(currentPdfPage);
-        if (rList == null || rList.isEmpty()) {
-            Toast.makeText(this, "لا يوجد خط للإعادة في هذه الصفحة", Toast.LENGTH_SHORT).show();
+        if (penRedoOps.isEmpty()) {
+            Toast.makeText(this, "لا يوجد خط للإعادة", Toast.LENGTH_SHORT).show();
             return;
         }
-        PenStroke restored = rList.remove(rList.size() - 1);
-        List<PenStroke> list = penStrokesByPage.get(currentPdfPage);
-        if (list == null) {
-            list = new ArrayList<>();
-            penStrokesByPage.put(currentPdfPage, list);
+        int pickIdx = penRedoOps.size() - 1;
+        for (int i = penRedoOps.size() - 1; i >= 0; i--) {
+            if (penRedoOps.get(i).page == currentPdfPage) { pickIdx = i; break; }
         }
-        list.add(restored);
+        PenOp op = penRedoOps.remove(pickIdx);
+        List<PenStroke> pageList = penStrokesByPage.get(op.page);
+        if (pageList == null) {
+            pageList = new ArrayList<>();
+            penStrokesByPage.put(op.page, pageList);
+        }
+        if (op.type == PenOp.ADD) {
+            for (PenStroke s : op.strokes) pageList.add(s);
+        } else {
+            for (PenStroke s : op.strokes) {
+                for (int j = pageList.size() - 1; j >= 0; j--) {
+                    if (s.id != null && s.id.equals(pageList.get(j).id)) {
+                        pageList.remove(j);
+                        break;
+                    }
+                }
+            }
+        }
+        penUndoOps.add(op);
         savePenAnnotations();
-        if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+        refreshPdfOverlaysNoFlicker();
+        updateUndoRedoVisuals();
+    }
+
+    private void performSmartUndo() {
+        if (isWebDisplaying()) {
+            undoLastPenStroke();
+            return;
+        }
+        if (pdfHighlightMode || (penUndoOps.isEmpty() && !hlUndoOps.isEmpty())) {
+            undoLastPdfHighlight();
+        } else {
+            undoLastPenStroke();
+        }
+    }
+
+    private void performSmartRedo() {
+        if (isWebDisplaying()) {
+            redoLastPenStroke();
+            return;
+        }
+        if (pdfHighlightMode || (penRedoOps.isEmpty() && !hlRedoOps.isEmpty())) {
+            redoLastPdfHighlight();
+        } else {
+            redoLastPenStroke();
+        }
     }
 
     private void confirmClearPagePen() {
         if (isWebDisplaying() && epubWeb != null) {
-            epubWeb.evaluateJavascript("window._mdPenClear&&window._mdPenClear();", null);
+            newThemedDialogBuilder()
+                    .setTitle("مسح رسومات القلم والماركر")
+                    .setMessage("هل تريد مسح جميع رسومات الصفحة الحالية؟ (يمكنك التراجع عن المسح بعد ذلك)")
+                    .setPositiveButton("مسح", (d, w) -> epubWeb.evaluateJavascript("window._mdPenClear&&window._mdPenClear();", null))
+                    .setNegativeButton("إلغاء", null)
+                    .show();
             return;
         }
         List<PenStroke> list = penStrokesByPage.get(currentPdfPage);
@@ -1099,14 +1543,17 @@ public class ReaderActivity extends Activity {
             Toast.makeText(this, "هذه الصفحة خالية من الرسومات", Toast.LENGTH_SHORT).show();
             return;
         }
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("مسح رسومات الصفحة")
-                .setMessage("هل تريد مسح جميع خطوط القلم من الصفحة " + (currentPdfPage + 1) + "؟")
+                .setMessage("هل تريد مسح جميع خطوط القلم والماركر من الصفحة " + (currentPdfPage + 1) + "؟")
                 .setPositiveButton("مسح", (d, w) -> {
+                    penUndoOps.add(new PenOp(PenOp.CLEAR, currentPdfPage, list));
+                    penRedoOps.clear();
                     list.clear();
                     penRedoByPage.remove(currentPdfPage);
                     savePenAnnotations();
-                    if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+                    refreshPdfOverlaysNoFlicker();
+                    updateUndoRedoVisuals();
                 })
                 .setNegativeButton("إلغاء", null)
                 .show();
@@ -1145,36 +1592,13 @@ public class ReaderActivity extends Activity {
 
     private void applyThemeChrome() {
         final boolean animateThemeNow = animateThemeNext;
-        int bg, barBg, fg, btnBg, btnFg;
-        if (readMode == MODE_DARK) {
-            bg = Color.parseColor("#141517");
-            barBg = Color.parseColor("#F01b1c1f");
-            fg = Color.parseColor("#dedad0");
-            btnBg = Color.parseColor("#25272b");
-            btnFg = Color.parseColor("#58b892");
-            modeBtn.setText("داكن");
-        } else if (readMode == MODE_SEPIA) {
-            bg = Color.parseColor("#efe5cd");
-            barBg = Color.parseColor("#F0ebe0c5");
-            fg = Color.parseColor("#3d2f1e");
-            btnBg = Color.parseColor("#dfd1b0");
-            btnFg = Color.parseColor("#7c4a12");
-            modeBtn.setText("دافئ");
-        } else if (readMode == MODE_SAGE) {
-            bg = Color.parseColor("#e3ece4");
-            barBg = Color.parseColor("#F0d8e6da");
-            fg = Color.parseColor("#1b2d22");
-            btnBg = Color.parseColor("#c6dac9");
-            btnFg = Color.parseColor("#047857");
-            modeBtn.setText("مريح");
-        } else {
-            bg = Color.parseColor("#f1f5f9");
-            barBg = Color.parseColor("#F0ffffff");
-            fg = Color.parseColor("#0f172a");
-            btnBg = Color.parseColor("#e2e8f0");
-            btnFg = Color.parseColor("#059669");
-            modeBtn.setText("نهاري");
-        }
+        int[] p = getReaderThemePalette();
+        final int bg = p[0], barBg = p[1], fg = p[2], btnBg = p[3], btnFg = p[4];
+        if (readMode == MODE_DARK) modeBtn.setText("داكن");
+        else if (readMode == MODE_SEPIA) modeBtn.setText("دافئ");
+        else if (readMode == MODE_SAGE) modeBtn.setText("مريح");
+        else modeBtn.setText("نهاري");
+
         try {
             Window w = getWindow();
             int barSolid = Color.rgb(Color.red(barBg), Color.green(barBg), Color.blue(barBg));
@@ -1244,6 +1668,7 @@ public class ReaderActivity extends Activity {
         }
         syncSideToolUi();
         syncPenPaletteUi();
+        syncHlPaletteUi();
         updateBookmarkBtnState();
 
         if (pdfList != null && pdfAdapter != null) {
@@ -1251,11 +1676,12 @@ public class ReaderActivity extends Activity {
         }
         if (epubWeb != null && isWebDisplaying()) {
             injectEpubTheme();
+            pushPenStateToWeb();
         }
     }
 
     private void styleBtnContainer(ViewGroup parent, int btnBg, int fg, int accent) {
-        int strokeClr = Color.argb(36, Color.red(fg), Color.green(fg), Color.blue(fg));
+        int strokeClr = Color.argb(38, Color.red(fg), Color.green(fg), Color.blue(fg));
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             if (child == botChapRow) continue;
@@ -1264,16 +1690,17 @@ public class ReaderActivity extends Activity {
             } else if (child instanceof TextView && child != titleTv && child != pageInfoTv && child != botChapTv) {
                 TextView tv = (TextView) child;
                 boolean hlActive = (child == hlModeBtn && pdfHighlightMode);
-                boolean penActive = (child == penModeBtn && penMode);
+                boolean penActive = (child == penModeBtn && penMode && !"marker".equals(activePenTool));
+                boolean markerActive = (child == markerQuickBtn && penMode && "marker".equals(activePenTool));
                 GradientDrawable gd = new GradientDrawable();
-                gd.setColor(hlActive ? Color.parseColor("#fde047") : (penActive ? Color.parseColor("#268663") : btnBg));
-                gd.setStroke(dp(1), strokeClr);
+                gd.setColor(hlActive || markerActive ? Color.parseColor("#eab308") : (penActive ? accent : btnBg));
+                gd.setStroke(dp(1), (hlActive || markerActive || penActive) ? accent : strokeClr);
                 gd.setCornerRadius(dp(11));
                 tv.setBackground(gd);
-                if (hlActive) {
+                if (hlActive || markerActive) {
                     tv.setTextColor(Color.parseColor("#0f172a"));
                 } else if (penActive) {
-                    tv.setTextColor(Color.WHITE);
+                    tv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE);
                 } else {
                     tv.setTextColor(child == modeBtn ? accent : fg);
                 }
@@ -1470,7 +1897,7 @@ public class ReaderActivity extends Activity {
                 sideToolOnLeft ? "نقل الأداة إلى الجانب الأيمن" : "نقل الأداة إلى الجانب الأيسر",
                 "إخفاء الأداة الجانبية"
         };
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("تخصيص الأداة الجانبية السريعة\n(اضغط مطولاً عليها للتغيير بأي وقت)")
                 .setItems(names, (d, which) -> {
                     String sel = ids[which];
@@ -1489,64 +1916,147 @@ public class ReaderActivity extends Activity {
                 .show();
     }
 
+    private void runDockableToolById(String id) {
+        if ("search".equals(id)) showInBookSearchDialog();
+        else if ("pen".equals(id)) togglePenModeFor("pen");
+        else if ("marker".equals(id)) togglePenModeFor("marker");
+        else if ("undo".equals(id)) performSmartUndo();
+        else if ("redo".equals(id)) performSmartRedo();
+        else if ("hl".equals(id)) togglePdfHighlightMode();
+        else if ("translate".equals(id)) showTranslateMenuDialog("");
+        else if ("screenshot_tr".equals(id)) startCropTranslateFlow(true);
+        else if ("mode".equals(id)) cycleMode();
+        else if ("bookmark".equals(id)) toggleCurrentBookmark();
+        else if ("notes".equals(id)) showAnnotationsDialog();
+        else if ("settings".equals(id)) showReaderSettingsDialog();
+        else if ("chapters".equals(id)) handleExtraAction();
+        else if ("rating".equals(id)) showRatingDialog();
+        else if ("shelf".equals(id)) showShelfSubmenuDialog();
+        else if ("share".equals(id)) shareBookFile();
+        else if ("external".equals(id)) {
+            if (!BookStorage.openBookUri(ReaderActivity.this, bookUriStr, bookName)) {
+                Toast.makeText(ReaderActivity.this, "لا يوجد قارئ خارجي مثبت", Toast.LENGTH_SHORT).show();
+            }
+        } else if ("details".equals(id)) showBookDetailsDialog();
+        else if ("side_tool".equals(id)) showSideToolPickerDialog();
+    }
+
+    private void showCustomizeToolbarDialog() {
+        final List<String> availableIds = new ArrayList<>();
+        final List<String> labels = new ArrayList<>();
+        for (String id : ALL_DOCKABLE_TOOL_IDS) {
+            if (!isToolVisibleForBookFormat(id)) continue;
+            availableIds.add(id);
+            labels.add(getDockableToolLabel(id));
+        }
+        final boolean[] checked = new boolean[availableIds.size()];
+        for (int i = 0; i < availableIds.size(); i++) {
+            checked[i] = pinnedTopTools.contains(availableIds.get(i));
+        }
+        newThemedDialogBuilder()
+                .setTitle("تخصيص الشريط العلوي والقائمة\n(اختر ما يظهر بره في الشريط، والباقي يبقى في القائمة)")
+                .setMultiChoiceItems(labels.toArray(new String[0]), checked, (d, which, isChecked) -> {
+                    checked[which] = isChecked;
+                    pinnedTopTools.clear();
+                    for (int i = 0; i < availableIds.size(); i++) {
+                        if (checked[i]) pinnedTopTools.add(availableIds.get(i));
+                    }
+                    savePinnedTopTools();
+                    rebuildTopToolbarActions();
+                })
+                .setNeutralButton("الافتراضي", (d, w) -> {
+                    prefs.edit().putString("reader_pinned_tools", DEFAULT_PINNED_TOOLS).apply();
+                    loadPinnedTopTools();
+                    rebuildTopToolbarActions();
+                    Toast.makeText(this, "تم استعادة الأزرار الافتراضية", Toast.LENGTH_SHORT).show();
+                })
+                .setPositiveButton("تم", null)
+                .show();
+    }
+
     private void showReaderMainMenuDialog() {
         int curStars = prefs != null ? prefs.getInt("rating_" + bookKey, 0) : 0;
-        boolean hasBm = false;
-        int curIdx = bookKind == KIND_WEB ? currentChapter : currentPdfPage;
-        for (int i = 0; i < bookmarksArr.length(); i++) {
-            JSONObject o = bookmarksArr.optJSONObject(i);
-            if (o != null && o.optInt("idx", -1) == curIdx) { hasBm = true; break; }
-        }
+        boolean hasBm = isPageBookmarked(currentLocIndex());
+
         final List<String> items = new ArrayList<>();
         final List<Runnable> actions = new ArrayList<>();
 
-        items.add("تقييمي للكتاب" + (curStars > 0 ? (" (" + curStars + "/5)") : ""));
-        actions.add(this::showRatingDialog);
+        items.add("⚙ تخصيص الشريط العلوي (إظهار بره / إخفاء في القائمة)");
+        actions.add(this::showCustomizeToolbarDialog);
 
-        items.add("إضافة إلى...  ◀");
-        actions.add(this::showShelfSubmenuDialog);
+        items.add("↩ تراجع عن آخر خطوة (قلم / ماركر / تظليل)");
+        actions.add(this::performSmartUndo);
 
-        items.add("فهرس الفصول" + (!chapters.isEmpty() ? (" (" + chapters.size() + ")") : ""));
-        actions.add(this::showChapterDialog);
+        items.add("↪ إعادة الخط المُتراجع عنه");
+        actions.add(this::performSmartRedo);
 
-        items.add(hasBm ? "إزالة علامة الصفحة الحالية" : "تعليم الصفحة بإشارة مرجعية");
-        actions.add(this::toggleCurrentBookmark);
+        if (!readerRestrictComicWeb) {
+            items.add("✎ قلم الحبر والرسم" + (pinnedTopTools.contains("pen") ? "  [بره]" : ""));
+            actions.add(() -> togglePenModeFor("pen"));
 
-        items.add("الإشارات والملاحظات والتظليلات");
-        actions.add(this::showAnnotationsDialog);
+            items.add("🖍 ماركر التظليل الملون" + (pinnedTopTools.contains("marker") ? "  [بره]" : ""));
+            actions.add(() -> togglePenModeFor("marker"));
+        }
 
         if (bookKind == KIND_PDF) {
-            items.add("تظليل سطور PDF بالمستطيل");
+            items.add("تظليل سطور PDF بالمستطيل" + (pinnedTopTools.contains("hl") ? "  [بره]" : ""));
             actions.add(this::togglePdfHighlightMode);
         }
 
-        items.add("لقطة شاشة → ترجمة Google Translate");
+        items.add("تقييمي للكتاب" + (curStars > 0 ? (" (" + curStars + "/5)") : "") + (pinnedTopTools.contains("rating") ? "  [بره]" : ""));
+        actions.add(this::showRatingDialog);
+
+        items.add("إضافة إلى...  ◀" + (pinnedTopTools.contains("shelf") ? "  [بره]" : ""));
+        actions.add(this::showShelfSubmenuDialog);
+
+        items.add("فهرس الفصول" + (!chapters.isEmpty() ? (" (" + chapters.size() + ")") : "") + (pinnedTopTools.contains("chapters") ? "  [بره]" : ""));
+        actions.add(this::showChapterDialog);
+
+        items.add((hasBm ? "إزالة علامة الصفحة الحالية" : "تعليم الصفحة بإشارة مرجعية") + (pinnedTopTools.contains("bookmark") ? "  [بره]" : ""));
+        actions.add(this::toggleCurrentBookmark);
+
+        items.add("الإشارات والملاحظات والتظليلات" + (pinnedTopTools.contains("notes") ? "  [بره]" : ""));
+        actions.add(this::showAnnotationsDialog);
+
+        items.add("بحث في الكتاب" + (pinnedTopTools.contains("search") ? "  [بره]" : ""));
+        actions.add(this::showInBookSearchDialog);
+
+        if (!readerRestrictComicWeb) {
+            items.add("ترجمة (فوري / صفحة)" + (pinnedTopTools.contains("translate") ? "  [بره]" : ""));
+            actions.add(() -> showTranslateMenuDialog(""));
+        }
+
+        items.add("لقطة شاشة → ترجمة Google Translate" + (pinnedTopTools.contains("screenshot_tr") ? "  [بره]" : ""));
         actions.add(() -> startCropTranslateFlow(true));
 
-        items.add("خصائص القراءة والمظهر (Aa)");
+        items.add("تبديل المظهر (داكن / دافئ / مريح / نهاري)" + (pinnedTopTools.contains("mode") ? "  [بره]" : ""));
+        actions.add(this::cycleMode);
+
+        items.add("خصائص القراءة والمظهر (Aa)" + (pinnedTopTools.contains("settings") ? "  [بره]" : ""));
         actions.add(this::showReaderSettingsDialog);
 
-        items.add("تخصيص الأداة الجانبية السريعة");
+        items.add("تخصيص الأداة الجانبية السريعة" + (pinnedTopTools.contains("side_tool") ? "  [بره]" : ""));
         actions.add(this::showSideToolPickerDialog);
 
-        items.add("مشاركة الملف");
+        items.add("مشاركة الملف" + (pinnedTopTools.contains("share") ? "  [بره]" : ""));
         actions.add(this::shareBookFile);
 
-        items.add("فتح في قارئ خارجي");
+        items.add("فتح في قارئ خارجي" + (pinnedTopTools.contains("external") ? "  [بره]" : ""));
         actions.add(() -> {
             if (!BookStorage.openBookUri(ReaderActivity.this, bookUriStr, bookName)) {
                 Toast.makeText(ReaderActivity.this, "لا يوجد قارئ خارجي مثبت", Toast.LENGTH_SHORT).show();
             }
         });
 
-        items.add("حول المستند والكتاب");
+        items.add("حول المستند والكتاب" + (pinnedTopTools.contains("details") ? "  [بره]" : ""));
         actions.add(this::showBookDetailsDialog);
 
-        new AlertDialog.Builder(this)
-                .setTitle("مداد • " + (bookTitle.length() > 26 ? bookTitle.substring(0, 26) + "..." : bookTitle))
+        newThemedDialogBuilder()
+                .setTitle("قائمة مداد • " + (bookTitle.length() > 22 ? bookTitle.substring(0, 22) + "..." : bookTitle))
                 .setItems(items.toArray(new String[0]), (d, which) -> {
                     if (which >= 0 && which < actions.size()) actions.get(which).run();
                 })
+                .setNeutralButton("تخصيص الشريط", (d, w) -> showCustomizeToolbarDialog())
                 .setNegativeButton("إغلاق", null)
                 .show();
     }
@@ -1777,6 +2287,7 @@ public class ReaderActivity extends Activity {
             topBar.setVisibility(View.VISIBLE);
             botBar.setVisibility(View.VISIBLE);
         }
+        syncHlPaletteUi();
         applyThemeChrome();
     }
 
@@ -2204,6 +2715,8 @@ public class ReaderActivity extends Activity {
             pdfHighlightsByPage.put(page, list);
         }
         list.add(st);
+        hlUndoOps.add(st);
+        hlRedoOps.clear();
 
         try {
             JSONObject o = new JSONObject();
@@ -2218,17 +2731,65 @@ public class ReaderActivity extends Activity {
             highlightsArr.put(o);
             saveAnnotations();
         } catch (Exception ignored) { }
+        updateUndoRedoVisuals();
     }
 
     private void undoLastPdfHighlight() {
-        List<HighlightStroke> list = pdfHighlightsByPage.get(currentPdfPage);
-        if (list == null || list.isEmpty()) {
-            Toast.makeText(this, "لا يوجد تظليل للتراجع عنه في هذه الصفحة", Toast.LENGTH_SHORT).show();
+        HighlightStroke removed = null;
+        if (!hlUndoOps.isEmpty()) {
+            int pick = hlUndoOps.size() - 1;
+            for (int i = hlUndoOps.size() - 1; i >= 0; i--) {
+                if (hlUndoOps.get(i).page == currentPdfPage) { pick = i; break; }
+            }
+            removed = hlUndoOps.remove(pick);
+        } else {
+            List<HighlightStroke> list = pdfHighlightsByPage.get(currentPdfPage);
+            if (list != null && !list.isEmpty()) {
+                removed = list.get(list.size() - 1);
+            }
+        }
+        if (removed == null) {
+            Toast.makeText(this, "لا يوجد تظليل للتراجع عنه", Toast.LENGTH_SHORT).show();
             return;
         }
-        HighlightStroke removed = list.remove(list.size() - 1);
+        hlRedoOps.add(removed);
         removeHighlightById(removed.id);
-        if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+        refreshPdfOverlaysNoFlicker();
+        updateUndoRedoVisuals();
+    }
+
+    private void redoLastPdfHighlight() {
+        if (hlRedoOps.isEmpty()) {
+            Toast.makeText(this, "لا يوجد تظليل للإعادة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int pick = hlRedoOps.size() - 1;
+        for (int i = hlRedoOps.size() - 1; i >= 0; i--) {
+            if (hlRedoOps.get(i).page == currentPdfPage) { pick = i; break; }
+        }
+        HighlightStroke st = hlRedoOps.remove(pick);
+        List<HighlightStroke> list = pdfHighlightsByPage.get(st.page);
+        if (list == null) {
+            list = new ArrayList<>();
+            pdfHighlightsByPage.put(st.page, list);
+        }
+        list.add(st);
+        hlUndoOps.add(st);
+        try {
+            JSONObject o = new JSONObject();
+            o.put("id", st.id);
+            o.put("type", "pdf");
+            o.put("page", st.page);
+            o.put("x1", st.x1);
+            o.put("y1", st.y1);
+            o.put("x2", st.x2);
+            o.put("y2", st.y2);
+            o.put("color", st.color);
+            highlightsArr.put(o);
+            saveAnnotations();
+        } catch (Exception ignored) { }
+        refreshPdfOverlaysNoFlicker();
+        updateUndoRedoVisuals();
     }
 
     private void removeHighlightById(String id) {
@@ -2252,7 +2813,8 @@ public class ReaderActivity extends Activity {
     // =========================================================================
 
     private void setupPdfMode() {
-        hlModeBtn.setVisibility(View.VISIBLE);
+        readerRestrictComicWeb = false;
+        rebuildTopToolbarActions();
         extraBtn.setText("100%");
 
         initPageListView();
@@ -2516,6 +3078,8 @@ public class ReaderActivity extends Activity {
             ps.cachedT = bounds.top;
         }
 
+        private final List<PenStroke> erasedInGesture = new ArrayList<>();
+
         private boolean erasePenNear(float nx, float ny) {
             List<PenStroke> pStrokes = penStrokesByPage.get(pageIndex);
             if (pStrokes == null || pStrokes.isEmpty()) return false;
@@ -2527,7 +3091,7 @@ public class ReaderActivity extends Activity {
                     float dx = ps.pts.get(j) - nx;
                     float dy = ps.pts.get(j + 1) - ny;
                     if (dx * dx + dy * dy <= threshSq) {
-                        pStrokes.remove(idx);
+                        erasedInGesture.add(pStrokes.remove(idx));
                         removed = true;
                         break;
                     }
@@ -2597,6 +3161,7 @@ public class ReaderActivity extends Activity {
                         float nx = Math.max(0f, Math.min(1f, (x - bmpBounds.left) / bmpBounds.width()));
                         float ny = Math.max(0f, Math.min(1f, (y - bmpBounds.top) / bmpBounds.height()));
                         if ("eraser".equals(activePenTool)) {
+                            erasedInGesture.clear();
                             if (erasePenNear(nx, ny)) {
                                 savePenAnnotations();
                                 overlay.invalidate();
@@ -2667,7 +3232,13 @@ public class ReaderActivity extends Activity {
                     }
                     case MotionEvent.ACTION_UP: {
                         if ("eraser".equals(activePenTool)) {
+                            if (!erasedInGesture.isEmpty()) {
+                                penUndoOps.add(new PenOp(PenOp.ERASE, pageIndex, erasedInGesture));
+                                penRedoOps.clear();
+                                erasedInGesture.clear();
+                            }
                             savePenAnnotations();
+                            updateUndoRedoVisuals();
                         } else if (livePenStroke != null) {
                             float x = ev.getX();
                             float y = ev.getY();
@@ -2680,10 +3251,13 @@ public class ReaderActivity extends Activity {
                                 penStrokesByPage.put(pageIndex, pageList);
                             }
                             pageList.add(livePenStroke);
+                            penUndoOps.add(new PenOp(PenOp.ADD, pageIndex, Collections.singletonList(livePenStroke)));
+                            penRedoOps.clear();
                             penRedoByPage.remove(pageIndex);
                             livePenStroke = null;
                             livePenPath.reset();
                             savePenAnnotations();
+                            updateUndoRedoVisuals();
                         }
                         overlay.invalidate();
                         if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
@@ -2921,7 +3495,8 @@ public class ReaderActivity extends Activity {
     // =========================================================================
 
     private void setupCbzMode() {
-        hlModeBtn.setVisibility(View.GONE);
+        readerRestrictComicWeb = false;
+        rebuildTopToolbarActions();
         extraBtn.setText("100%");
 
         initPageListView();
@@ -3189,13 +3764,8 @@ public class ReaderActivity extends Activity {
 
     @SuppressLint("SetJavaScriptEnabled")
     private void setupWebStreamReaderMode(final String targetOrDocId, final boolean scribdMode) {
-        hlModeBtn.setVisibility(View.GONE);
-        if (bookmarkBtn != null) bookmarkBtn.setVisibility(View.VISIBLE);
-        if (notesBtn != null) notesBtn.setVisibility(View.VISIBLE);
-        if (searchBtn != null) searchBtn.setVisibility(View.VISIBLE);
-        if (translateBtn != null) translateBtn.setVisibility(View.VISIBLE);
-        if (settingsBtn != null) settingsBtn.setVisibility(View.VISIBLE);
-        if (modeBtn != null) modeBtn.setVisibility(View.VISIBLE);
+        readerRestrictComicWeb = false;
+        rebuildTopToolbarActions();
         if (botBar != null) botBar.setVisibility(View.VISIBLE);
         extraBtn.setText(Math.round((fontSizePx / 19.0f) * 100f) + "%");
         loadingTv.setText(scribdMode ? "جاري فتح وضع القراءة الكامل..." : "جاري فتح القارئ داخل مداد...");
@@ -3296,10 +3866,8 @@ public class ReaderActivity extends Activity {
 
     @SuppressLint("SetJavaScriptEnabled")
     private void setupWebtoonReaderMode(final String initialUrl) {
-        hlModeBtn.setVisibility(View.GONE);
-        if (penModeBtn != null) penModeBtn.setVisibility(View.GONE);
-        if (translateBtn != null) translateBtn.setVisibility(View.GONE);
-        if (searchBtn != null) searchBtn.setVisibility(View.GONE);
+        readerRestrictComicWeb = true;
+        rebuildTopToolbarActions();
         extraBtn.setText("الحلقات");
         loadingTv.setText("جاري تجهيز حلقات وصفحات WEBTOON...");
         loadingTv.setVisibility(View.VISIBLE);
@@ -3854,6 +4422,15 @@ public class ReaderActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void onWebPenUndoState(int undoCnt, int redoCnt) {
+            ui.post(() -> {
+                webPenUndoCount = Math.max(0, undoCnt);
+                webPenRedoCount = Math.max(0, redoCnt);
+                updateUndoRedoVisuals();
+            });
+        }
+
+        @JavascriptInterface
         public void goWebtoonEpisode(int epIdx) {
             ui.post(() -> {
                 if (!isWebtoonMode) return;
@@ -3915,6 +4492,10 @@ public class ReaderActivity extends Activity {
 
     private void loadWebChapter(int idx) {
         if (idx < 0 || idx >= chapters.size() || epubWeb == null) return;
+        if (isWebtoonMode) {
+            loadWebtoonEpisode(idx, pendingRestoreScrollPct);
+            return;
+        }
         currentChapter = idx;
         if (continuousFlow && continuousFlowFile != null && continuousFlowFile.exists()) {
             String targetUrl = "file://" + continuousFlowFile.getAbsolutePath();
@@ -3960,6 +4541,21 @@ public class ReaderActivity extends Activity {
 
     private void injectEpubTheme() {
         if (epubWeb == null || !webChapterReady) return;
+        if (isWebtoonMode && !showingTranslatedBook) {
+            float restorePct = pendingRestoreScrollPct;
+            pendingRestoreScrollPct = -1f;
+            String bg = readMode == MODE_DARK ? "#0b0d12"
+                    : (readMode == MODE_SEPIA ? "#efe5cd"
+                    : (readMode == MODE_SAGE ? "#e3ece4" : "#ffffff"));
+            String fg = readMode == MODE_DARK ? "#e5e7eb" : "#1f2937";
+            String maxW = marginIdx == 0 ? "100%" : (marginIdx == 1 ? "860px" : "680px");
+            String wtJs = "(function(){"
+                    + "if(window._wtApplyTheme)window._wtApplyTheme(" + JSONObject.quote(bg) + "," + JSONObject.quote(fg) + "," + JSONObject.quote(maxW) + ");"
+                    + "if(" + restorePct + ">0.01){setTimeout(function(){var el=document.scrollingElement||document.documentElement;var mx=Math.max(0,(el.scrollHeight||0)-(window.innerHeight||0));if(mx>0)window.scrollTo(0,Math.round(" + restorePct + "*mx));},260);}"
+                    + "})();";
+            epubWeb.evaluateJavascript(wtJs, null);
+            return;
+        }
         if (isWebStream && !showingTranslatedBook) {
             float restorePct = pendingRestoreScrollPct;
             pendingRestoreScrollPct = -1f;
@@ -4378,37 +4974,44 @@ public class ReaderActivity extends Activity {
                 + "  cv.style.cssText='position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:9990;touch-action:none;';"
                 + "  document.body.appendChild(cv);"
                 + "  var ctx=cv.getContext('2d');"
-                + "  window._mdPenState={on:false,tool:'pen',color:'#10b981',w:0.008};"
+                + "  window._mdPenAutoColor=" + JSONObject.quote(String.format(Locale.US, "#%06X", 0xFFFFFF & resolvePenColorArgb("auto", true))) + ";"
+                + "  window._mdPenDarkBg=" + (readMode == MODE_DARK ? "true" : "false") + ";"
+                + "  window._mdPenState={on:false,tool:'pen',color:'auto',w:0.008};"
                 + "  try{window._mdPenStrokes=JSON.parse(" + JSONObject.quote(webPenPayloadJson) + "||'[]')||[];}catch(_){window._mdPenStrokes=[];}"
-                + "  window._mdPenRedo=[];var curSt=null,lx=0,ly=0,twoPan=false,twoMidY=0;"
+                + "  window._mdPenUndoOps=window._mdPenStrokes.map(function(s){return {type:'add',items:[s]};});"
+                + "  window._mdPenRedoOps=[];var curSt=null,eraseBatch=[],lx=0,ly=0,twoPan=false,twoMidY=0;"
+                + "  var notifyUndo=function(){if(window.WaraqReader&&WaraqReader.onWebPenUndoState){try{WaraqReader.onWebPenUndoState(window._mdPenUndoOps.length,window._mdPenRedoOps.length);}catch(_){}}};"
                 + "  var syncSize=function(){var w=Math.max(300,document.documentElement.clientWidth||window.innerWidth||360);var h=Math.max(window.innerHeight||720,document.documentElement.scrollHeight||720);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.height=h+'px';}};"
                 + "  var drawOne=function(st){if(!st||!st.pts||st.pts.length<2)return;var w=cv.width,h=cv.height;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';"
-                + "    ctx.globalAlpha=st.tool==='marker'?0.38:1.0;ctx.strokeStyle=st.color||'#10b981';ctx.lineWidth=Math.max(2,(st.w||0.008)*w);"
+                + "    var resolvedClr=(!st.color||st.color==='auto')?(window._mdPenAutoColor||'#10b981'):st.color;"
+                + "    ctx.globalAlpha=st.tool==='marker'?(window._mdPenDarkBg?0.42:0.36):1.0;ctx.strokeStyle=resolvedClr;ctx.lineWidth=Math.max(2,(st.w||0.008)*w);"
                 + "    ctx.beginPath();var x0=st.pts[0]*w,y0=st.pts[1]*h;ctx.moveTo(x0,y0);"
                 + "    if(st.pts.length===2){ctx.lineTo(x0+0.5,y0+0.5);}else{var px=x0,py=y0;for(var i=2;i+1<st.pts.length;i+=2){var cx=st.pts[i]*w,cy=st.pts[i+1]*h;ctx.quadraticCurveTo(px,py,(px+cx)/2,(py+cy)/2);px=cx;py=cy;}ctx.lineTo(px,py);}"
                 + "    ctx.stroke();ctx.restore();};"
                 + "  window._mdPenRedraw=function(){syncSize();ctx.clearRect(0,0,cv.width,cv.height);(window._mdPenStrokes||[]).forEach(drawOne);if(curSt)drawOne(curSt);};"
-                + "  var persistWebPen=function(){if(window.WaraqReader&&WaraqReader.saveWebPenStrokes){try{WaraqReader.saveWebPenStrokes(JSON.stringify(window._mdPenStrokes||[]));}catch(_){}}};"
+                + "  var persistWebPen=function(){if(window.WaraqReader&&WaraqReader.saveWebPenStrokes){try{WaraqReader.saveWebPenStrokes(JSON.stringify(window._mdPenStrokes||[]));}catch(_){}}notifyUndo();};"
                 + "  var eraseAt=function(nx,ny){var r=0.03*cv.width,rSq=r*r,hit=false;var w=cv.width,h=cv.height,tx=nx*w,ty=ny*h;"
-                + "    for(var i=window._mdPenStrokes.length-1;i>=0;i--){var ps=window._mdPenStrokes[i].pts||[];for(var j=0;j+1<ps.length;j+=2){var dx=ps[j]*w-tx,dy=ps[j+1]*h-ty;if(dx*dx+dy*dy<=rSq){window._mdPenStrokes.splice(i,1);hit=true;break;}}}"
+                + "    for(var i=window._mdPenStrokes.length-1;i>=0;i--){var ps=window._mdPenStrokes[i].pts||[];for(var j=0;j+1<ps.length;j+=2){var dx=ps[j]*w-tx,dy=ps[j+1]*h-ty;if(dx*dx+dy*dy<=rSq){eraseBatch.push(window._mdPenStrokes.splice(i,1)[0]);hit=true;break;}}}"
                 + "    return hit;};"
                 + "  cv.addEventListener('touchstart',function(ev){if(!window._mdPenState.on)return;if(ev.touches.length>=2){if(curSt&&(!curSt.pts||curSt.pts.length<=6)){curSt=null;window._mdPenRedraw();}twoPan=true;twoMidY=(ev.touches[0].clientY+ev.touches[1].clientY)*0.5;ev.preventDefault();return;}if(ev.touches.length!==1)return;twoPan=false;ev.preventDefault();ev.stopPropagation();syncSize();var t=ev.touches[0],r=cv.getBoundingClientRect();"
                 + "    var x=t.clientX-r.left,y=t.clientY-r.top,nx=x/cv.width,ny=y/cv.height;"
-                + "    if(window._mdPenState.tool==='eraser'){if(eraseAt(nx,ny)){window._mdPenRedraw();persistWebPen();}return;}"
+                + "    if(window._mdPenState.tool==='eraser'){eraseBatch=[];if(eraseAt(nx,ny)){window._mdPenRedraw();}return;}"
                 + "    curSt={id:'wp_'+Date.now(),tool:window._mdPenState.tool,color:window._mdPenState.color,w:window._mdPenState.w,pts:[nx,ny]};lx=x;ly=y;window._mdPenRedraw();},{passive:false});"
                 + "  cv.addEventListener('touchmove',function(ev){if(!window._mdPenState.on)return;if(ev.touches.length>=2){ev.preventDefault();var my=(ev.touches[0].clientY+ev.touches[1].clientY)*0.5;if(twoPan){var dy=my-twoMidY;if(Math.abs(dy)>0.5)window.scrollBy(0,-dy);}twoPan=true;twoMidY=my;return;}if(twoPan||ev.touches.length!==1)return;ev.preventDefault();ev.stopPropagation();var t=ev.touches[0],r=cv.getBoundingClientRect();"
                 + "    var x=t.clientX-r.left,y=t.clientY-r.top,nx=x/cv.width,ny=y/cv.height;"
                 + "    if(window._mdPenState.tool==='eraser'){if(eraseAt(nx,ny))window._mdPenRedraw();return;}"
                 + "    if(curSt&&Math.abs(x-lx)+Math.abs(y-ly)>=2){curSt.pts.push(Math.round(nx*10000)/10000,Math.round(ny*10000)/10000);lx=x;ly=y;window._mdPenRedraw();}},{passive:false});"
-                + "  var endDraw=function(ev){if(ev&&ev.touches&&ev.touches.length>0)return;twoPan=false;if(window._mdPenState.tool==='eraser'){persistWebPen();return;}if(curSt){window._mdPenStrokes.push(curSt);window._mdPenRedo=[];curSt=null;window._mdPenRedraw();persistWebPen();}};"
+                + "  var endDraw=function(ev){if(ev&&ev.touches&&ev.touches.length>0)return;twoPan=false;if(window._mdPenState.tool==='eraser'){if(eraseBatch.length){window._mdPenUndoOps.push({type:'erase',items:eraseBatch});eraseBatch=[];window._mdPenRedoOps=[];}persistWebPen();return;}if(curSt){window._mdPenStrokes.push(curSt);window._mdPenUndoOps.push({type:'add',items:[curSt]});window._mdPenRedoOps=[];curSt=null;window._mdPenRedraw();persistWebPen();}};"
                 + "  cv.addEventListener('touchend',endDraw,{passive:true});cv.addEventListener('touchcancel',endDraw,{passive:true});"
-                + "  window._mdSetPenState=function(on,tool,clr,wNorm){window._mdPenState={on:!!on,tool:tool||'pen',color:clr||'#10b981',w:wNorm||0.008};cv.style.pointerEvents=on?'auto':'none';cv.style.touchAction=on?'none':'auto';window._mdPenRedraw();};"
-                + "  window._mdPenUndo=function(){if(window._mdPenStrokes.length){window._mdPenRedo.push(window._mdPenStrokes.pop());window._mdPenRedraw();persistWebPen();}};"
-                + "  window._mdPenRedo=function(){if(window._mdPenRedo.length){window._mdPenStrokes.push(window._mdPenRedo.pop());window._mdPenRedraw();persistWebPen();}};"
-                + "  window._mdPenClear=function(){if(window._mdPenStrokes.length){window._mdPenStrokes=[];window._mdPenRedo=[];window._mdPenRedraw();persistWebPen();}};"
-                + "  setTimeout(window._mdPenRedraw,180);window.addEventListener('resize',window._mdPenRedraw);"
+                + "  window._mdSetPenState=function(on,tool,clr,wNorm){window._mdPenState={on:!!on,tool:tool||'pen',color:clr||'auto',w:wNorm||0.008};cv.style.pointerEvents=on?'auto':'none';cv.style.touchAction=on?'none':'auto';window._mdPenRedraw();notifyUndo();};"
+                + "  window._mdPenUndo=function(){if(!window._mdPenUndoOps.length)return false;var op=window._mdPenUndoOps.pop();if(op.type==='add'){op.items.forEach(function(s){var idx=window._mdPenStrokes.findIndex(function(x){return x.id===s.id;});if(idx>=0)window._mdPenStrokes.splice(idx,1);else if(window._mdPenStrokes.length)window._mdPenStrokes.pop();});}else{op.items.forEach(function(s){window._mdPenStrokes.push(s);});}window._mdPenRedoOps.push(op);window._mdPenRedraw();persistWebPen();return true;};"
+                + "  window._mdPenRedo=function(){if(!window._mdPenRedoOps.length)return false;var op=window._mdPenRedoOps.pop();if(op.type==='add'){op.items.forEach(function(s){window._mdPenStrokes.push(s);});}else{op.items.forEach(function(s){var idx=window._mdPenStrokes.findIndex(function(x){return x.id===s.id;});if(idx>=0)window._mdPenStrokes.splice(idx,1);});}window._mdPenUndoOps.push(op);window._mdPenRedraw();persistWebPen();return true;};"
+                + "  window._mdPenClear=function(){if(!window._mdPenStrokes.length)return;window._mdPenUndoOps.push({type:'clear',items:window._mdPenStrokes.slice()});window._mdPenStrokes=[];window._mdPenRedoOps=[];window._mdPenRedraw();persistWebPen();};"
+                + "  setTimeout(function(){window._mdPenRedraw();notifyUndo();},180);window.addEventListener('resize',window._mdPenRedraw);"
                 + "}"
-                + "window._mdSetPenState&&window._mdSetPenState(" + (penMode ? "true" : "false") + "," + JSONObject.quote(activePenTool) + "," + JSONObject.quote(String.format(Locale.US, "#%06X", 0xFFFFFF & resolvePenColorArgb(activePenColor, true))) + "," + getActivePenWidthNorm() + ");"
+                + "window._mdPenAutoColor=" + JSONObject.quote(String.format(Locale.US, "#%06X", 0xFFFFFF & resolvePenColorArgb("auto", true))) + ";"
+                + "window._mdPenDarkBg=" + (readMode == MODE_DARK ? "true" : "false") + ";"
+                + "window._mdSetPenState&&window._mdSetPenState(" + (penMode ? "true" : "false") + "," + JSONObject.quote(activePenTool) + "," + JSONObject.quote("auto".equalsIgnoreCase(activePenColor) ? "auto" : activePenColor) + "," + getActivePenWidthNorm() + ");"
                 + "})();";
         epubWeb.evaluateJavascript(js, null);
     }
@@ -6636,7 +7239,7 @@ public class ReaderActivity extends Activity {
                 if (first != null) ed.putInt("pageY_" + bookKey, first.getTop());
             }
         }
-        if (currentPdfPage > 0 || currentChapter > 0 || currentScrollPct > 0.01f || isScribdStream) {
+        if (currentPdfPage > 0 || currentChapter > 0 || currentScrollPct > 0.01f || isScribdStream || isWebtoonMode) {
             ed.putLong("lastReadAt_" + bookKey, System.currentTimeMillis());
         }
         ed.apply();

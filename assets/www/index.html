@@ -846,11 +846,29 @@
       <button type="button" id="coldStartSkipTop" class="link-btn">تخطي الآن</button>
     </div>
     <div class="modal-body cs-modal-body">
-      <p class="cs-lead">اختر تصنيفاتك وكتبك المفضلة لبناء ترشيحات مخصّصة لك فوراً.</p>
+      <p class="cs-lead">اختر طول الكتب وتصنيفاتك وكتبك المفضلة لبناء ترشيحات مخصّصة لك فوراً.</p>
+
+      <div id="csLenSection" class="cs-len-section">
+        <div class="cs-step-head">
+          <strong>1. بتحب الكتب القصيرة ولا الطويلة؟</strong>
+          <span id="csLenBadge" class="cs-counter ready">الاثنان</span>
+        </div>
+        <div id="csLenGrid" class="cs-len-grid">
+          <button type="button" class="cs-cat-card cs-len-card" data-cslen="short">
+            <div><strong>كتب قصيرة (&lt; 250 صفحة)</strong><small>قراءة سريعة ومكثفة</small></div>
+          </button>
+          <button type="button" class="cs-cat-card cs-len-card" data-cslen="long">
+            <div><strong>كتب طويلة (250+ صفحة)</strong><small>محتوى معمّق وموسّع</small></div>
+          </button>
+          <button type="button" class="cs-cat-card cs-len-card" data-cslen="all">
+            <div><strong>الاثنان معاً</strong><small>مزيج متنوع حسب وقتك</small></div>
+          </button>
+        </div>
+      </div>
 
       <div id="csCatSection" class="cs-cat-section">
         <div class="cs-step-head">
-          <strong>1. اختر 3 تصنيفات مفضلة</strong>
+          <strong>2. اختر 3 تصنيفات مفضلة</strong>
           <div style="display:inline-flex;align-items:center;gap:6px">
             <button type="button" id="csCatToggleBtn" class="link-btn cs-cat-toggle">إخفاء ↑</button>
             <span id="csCatCounter" class="cs-counter">0 / 3</span>
@@ -860,7 +878,7 @@
       </div>
 
       <div class="cs-step-head cs-books-head">
-        <strong>2. حدّد 3 كتب أعجبتك سابقاً</strong>
+        <strong>3. حدّد 3 كتب أعجبتك سابقاً</strong>
         <span id="csBookCounter" class="cs-counter">0 / 3</span>
       </div>
       <input id="csBookSearch" type="search" class="lib-fld-input cs-search" placeholder="ابحث عن كتاب مفضل (مثال: العادات الذرية، المخ الأبله...)" autocomplete="off">
