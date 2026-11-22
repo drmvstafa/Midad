@@ -77,6 +77,7 @@
     prefLang: localStorage.getItem('wq_pref_lang') || 'both',
     prefFormat: localStorage.getItem('wq_pref_format') === 'epub' ? 'epub' : 'pdf',
     prefLength: (localStorage.getItem('wq_pref_length') === 'short' || localStorage.getItem('wq_pref_length') === 'long') ? localStorage.getItem('wq_pref_length') : 'all',
+    showComics: localStorage.getItem('wq_show_comics') !== '0',
     prefCats: loadJson('wq_pref_cats', ['mystery_classics', 'psychology_habits', 'medicine_neuro', 'marketing_strategy', 'arabic_novels']),
     trendingCats: loadJson('wq_trending_cats', ['all']),
     sidebarHidden: localStorage.getItem('wq_rail_hidden') === '1',
@@ -234,8 +235,30 @@
     refreshOwnedCardBadges();
   }
 
+  function isComicsVisible() {
+    return state.showComics !== false;
+  }
+
+  function getVisibleCategories(includeAll) {
+    const showC = isComicsVisible();
+    return (CATS.CATEGORIES || []).filter(c => {
+      if (!includeAll && c.id === 'all') return false;
+      if (!showC && c.id === 'comics_manga') return false;
+      return true;
+    });
+  }
+
+  function syncComicsSearchScopeVisibility() {
+    const chip = document.querySelector('#searchScopeChips [data-scope="comics"], [data-scope="comics"]');
+    if (chip) chip.classList.toggle('hidden', !isComicsVisible());
+    if (!isComicsVisible() && state.searchScope === 'comics') {
+      state.searchScope = 'all';
+    }
+  }
+
   function matchesPrefLang(b) {
     if (!b) return false;
+    if (!isComicsVisible() && (b.isComic || b.cat === 'comics_manga')) return false;
     if (state.prefLang === 'ar') return b.lang === 'ar';
     if (state.prefLang === 'en') return b.lang !== 'ar';
     return true;
@@ -247,6 +270,36 @@
     if (raw > 0) return raw;
     if (REC && REC.enrichBook) return Number(REC.enrichBook(b).pages) || 260;
     return 260;
+  }
+
+  function interleaveByLengthMix(arr) {
+    if (!Array.isArray(arr) || !arr.length) return arr || [];
+    const pl = state.prefLength;
+    if (pl !== 'short' && pl !== 'long') return arr;
+    const isMatch = (b) => {
+      const pg = getBookPagesNum(b);
+      return pl === 'short' ? (pg < 250) : (pg >= 250);
+    };
+    const primary = [];
+    const secondary = [];
+    for (const x of arr) {
+      if (isMatch(x)) primary.push(x);
+      else secondary.push(x);
+    }
+    if (!primary.length || !secondary.length) return arr;
+    const mixed = [];
+    let pi = 0, si = 0;
+    while (pi < primary.length || si < secondary.length) {
+      for (let k = 0; k < 4 && pi < primary.length; k++) mixed.push(primary[pi++]);
+      if (si < secondary.length) mixed.push(secondary[si++]);
+      if (pi >= primary.length && si < secondary.length) {
+        while (si < secondary.length) mixed.push(secondary[si++]);
+      }
+      if (si >= secondary.length && pi < primary.length) {
+        while (pi < primary.length) mixed.push(primary[pi++]);
+      }
+    }
+    return mixed;
   }
 
   function scorePrefLength(b) {
@@ -2060,8 +2113,9 @@
   }
 
   function renderHomePills() {
-    const totalContentCats = CATS.CATEGORIES.filter(c => c.id !== 'all').length;
-    const pillsHtml = CATS.CATEGORIES.map((c, idx) => {
+    const visibleCats = getVisibleCategories(true);
+    if (!isComicsVisible() && state.homeCat === 'comics_manga') state.homeCat = 'all';
+    const pillsHtml = visibleCats.map((c, idx) => {
       const btn = '<button class="chip ' + (state.homeCat === c.id ? 'on' : '') + '" data-hcat="' + c.id + '">'
         + catIcon(c.iconKey) + '<span>' + esc(c.name) + '</span></button>';
       if (idx === 0) {
@@ -2094,8 +2148,11 @@
   function renderTrendingPills() {
     const el = $('trendingCatPills');
     if (!el) return;
+    if (!isComicsVisible() && Array.isArray(state.trendingCats) && state.trendingCats[0] === 'comics_manga') {
+      state.trendingCats = ['all'];
+    }
     const chosenId = (Array.isArray(state.trendingCats) && state.trendingCats[0]) || 'all';
-    el.innerHTML = CATS.CATEGORIES.map(c => {
+    el.innerHTML = getVisibleCategories(true).map(c => {
       const active = chosenId === c.id;
       return '<button type="button" class="chip ' + (active ? 'on' : '') + '" data-tcat="' + c.id + '">'
         + catIcon(c.iconKey) + '<span>' + esc(c.name) + '</span></button>';
@@ -2208,10 +2265,11 @@
           seen.add(bk);
           return true;
         }).map(b => REC ? REC.enrichBook(b) : b).sort((a, b) => {
-          const scA = scoreBookFame(a) + (REC && REC.scoreBookForTimeContext ? Number(REC.scoreBookForTimeContext(a, state.recTimeMode)) || 0 : 0);
-          const scB = scoreBookFame(b) + (REC && REC.scoreBookForTimeContext ? Number(REC.scoreBookForTimeContext(b, state.recTimeMode)) || 0 : 0);
+          const scA = scoreBookFame(a) + scorePrefLength(a) + (REC && REC.scoreBookForTimeContext ? Number(REC.scoreBookForTimeContext(a, state.recTimeMode)) || 0 : 0);
+          const scB = scoreBookFame(b) + scorePrefLength(b) + (REC && REC.scoreBookForTimeContext ? Number(REC.scoreBookForTimeContext(b, state.recTimeMode)) || 0 : 0);
           return scB - scA;
-        }).slice(0, 60);
+        });
+        merged = interleaveByLengthMix(merged).slice(0, 60);
       } else {
         merged = Array.isArray(alloc.combinedFeed) && alloc.combinedFeed.length
           ? alloc.combinedFeed.slice(0, 84)
@@ -2237,13 +2295,14 @@
         return true;
       }).map(b => REC ? REC.enrichBook(b) : b).sort((a, b) => {
         const sA = isFiltered
-          ? (scoreBookFame(a) + scoreBookByTaste(a) * 0.5)
-          : (scoreBookByTaste(a) * 1.8 + scoreBookFame(a) * 0.45 + tasteJitter(a, state.tasteRotation));
+          ? (scoreBookFame(a) + scorePrefLength(a) + scoreBookByTaste(a) * 0.5)
+          : (scoreBookByTaste(a) * 1.8 + scorePrefLength(a) + scoreBookFame(a) * 0.45 + tasteJitter(a, state.tasteRotation));
         const sB = isFiltered
-          ? (scoreBookFame(b) + scoreBookByTaste(b) * 0.5)
-          : (scoreBookByTaste(b) * 1.8 + scoreBookFame(b) * 0.45 + tasteJitter(b, state.tasteRotation));
+          ? (scoreBookFame(b) + scorePrefLength(b) + scoreBookByTaste(b) * 0.5)
+          : (scoreBookByTaste(b) * 1.8 + scorePrefLength(b) + scoreBookFame(b) * 0.45 + tasteJitter(b, state.tasteRotation));
         return sB - sA;
       });
+      merged = interleaveByLengthMix(merged);
     }
     if ($('homeSmartSub') && isFiltered) {
       $('homeSmartSub').textContent = 'تصفية حسب تصنيف: ' + cat.name + ' (' + merged.length + ' كتاب)';
@@ -2861,7 +2920,11 @@
   }
 
   function renderDiscover(scrollToList) {
-    $('catCards').innerHTML = CATS.CATEGORIES.filter(c => c.id !== 'all').map(c => {
+    const visibleContentCats = getVisibleCategories(false);
+    if (!visibleContentCats.some(c => c.id === state.discCat)) {
+      state.discCat = (visibleContentCats[0] && visibleContentCats[0].id) || 'mystery_classics';
+    }
+    $('catCards').innerHTML = visibleContentCats.map(c => {
       return '<div class="cat-tile ' + (state.discCat === c.id ? 'on' : '') + '" data-dcat="' + c.id + '">'
         + '<div class="cat-tile-ic">' + catIcon(c.iconKey) + '</div>'
         + '<div class="cat-tile-body">'
@@ -2929,7 +2992,7 @@
       const sB = scoreBookFame(b) + scoreBookByTaste(b) * 0.45 + tB + scorePrefLength(b) + tasteJitter(b, state.tasteRotation);
       return sB - sA;
     });
-    renderCards($('discGrid'), list);
+    renderCards($('discGrid'), interleaveByLengthMix(list));
     renderTelegramHub();
     if (!live.length && !state.catFetching[activeCat.id]) {
       setTimeout(() => {
@@ -6628,13 +6691,32 @@
     refreshRecommendationShelves();
   }
 
+  function applyComicsVisibility(show) {
+    state.showComics = show !== false;
+    try { localStorage.setItem('wq_show_comics', state.showComics ? '1' : '0'); } catch (_) { }
+    if (!state.showComics) {
+      if (state.homeCat === 'comics_manga') state.homeCat = 'all';
+      if (state.discCat === 'comics_manga') state.discCat = 'mystery_classics';
+      if (Array.isArray(state.trendingCats) && state.trendingCats[0] === 'comics_manga') {
+        state.trendingCats = ['all'];
+        saveJson('wq_trending_cats', state.trendingCats);
+      }
+    }
+    syncComicsSearchScopeVisibility();
+    state._lastHomeAlloc = null;
+    renderHomePills();
+    renderTrendingPills();
+    refreshRecommendationShelves();
+    if ($('tab-discover') && $('tab-discover').classList.contains('active')) renderDiscover();
+  }
+
   function openSettings() {
     $('settingsModal').classList.remove('hidden');
     const isAndroid = KTB.isAndroid();
     const prefFmt = getPreferredFormat();
     const prefCats = Array.isArray(state.prefCats) ? state.prefCats : [];
     const focusMode = state.heroFocusMode || (state.showContinueHero !== false ? 'continue_only' : 'discovery');
-    const catChips = CATS.CATEGORIES.filter(c => c.id !== 'all').map(c => {
+    const catChips = getVisibleCategories(false).map(c => {
       const on = prefCats.includes(c.id);
       return '<button type="button" class="chip ' + (on ? 'on' : '') + '" data-pref-cat="' + c.id + '">'
         + catIcon(c.iconKey) + '<span>' + esc(c.name) + '</span></button>';
@@ -6688,11 +6770,15 @@
       + '</div></div>'
 
       + '<div class="set-card">'
-      + '<div class="set-card-head"><strong>طول الكتب المفضّل</strong><small>يؤثر على ترشيحات الصفحة الرئيسية</small></div>'
+      + '<div class="set-card-head"><strong>طول الكتب وتصنيف الكوميكس</strong><small>نسبة 80% للطول المفضّل وإظهار أو إخفاء الكوميكس</small></div>'
       + '<div class="seg-row" id="setLengthSeg">'
       + '<button type="button" data-plen="short" class="' + (state.prefLength === 'short' ? 'on' : '') + '">صغيرة (&lt; 250 صفحة)</button>'
       + '<button type="button" data-plen="long" class="' + (state.prefLength === 'long' ? 'on' : '') + '">طويلة (250+ صفحة)</button>'
       + '<button type="button" data-plen="all" class="' + (state.prefLength === 'all' ? 'on' : '') + '">الاثنان</button>'
+      + '</div>'
+      + '<div class="seg-row" id="setComicsSeg">'
+      + '<button type="button" data-pcomics="1" class="' + (isComicsVisible() ? 'on' : '') + '">إظهار تصنيف الكوميكس</button>'
+      + '<button type="button" data-pcomics="0" class="' + (!isComicsVisible() ? 'on' : '') + '">إخفاء الكوميكس</button>'
       + '</div></div>'
 
       + '<div class="set-card">'
@@ -6767,8 +6853,20 @@
           applyLengthPreference(pl);
           openSettings();
           KTB.toast(pl === 'short'
-            ? 'تم تفضيل الكتب القصيرة (أقل من 250 صفحة)'
-            : (pl === 'long' ? 'تم تفضيل الكتب الطويلة (250 صفحة فأكثر)' : 'تم اختيار العرض المتنوع للطولين'));
+            ? 'تم تفضيل الكتب القصيرة (80% أقل من 250 صفحة)'
+            : (pl === 'long' ? 'تم تفضيل الكتب الطويلة (80% 250 صفحة فأكثر)' : 'تم اختيار العرض المتنوع للطولين'));
+        };
+      });
+    }
+
+    if ($('setComicsSeg')) {
+      $('setComicsSeg').querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          if (KTB.haptic) KTB.haptic('light');
+          const show = btn.dataset.pcomics !== '0';
+          applyComicsVisibility(show);
+          openSettings();
+          KTB.toast(show ? 'تم إظهار تصنيف الكوميكس والمانجا' : 'تم إخفاء تصنيف الكوميكس والمانجا');
         };
       });
     }
@@ -9187,7 +9285,7 @@
     function renderCsCats() {
       const grid = $('csCatGrid');
       if (!grid) return;
-      grid.innerHTML = CATS.CATEGORIES.filter(c => c.id !== 'all').map(c => {
+      grid.innerHTML = getVisibleCategories(false).map(c => {
         const on = selectedCats.has(c.id);
         return '<button type="button" class="cs-cat-card ' + (on ? 'on' : '') + '" data-cscat="' + esc(c.id) + '">'
           + catIcon(c.iconKey)
@@ -9373,6 +9471,7 @@
     const fillEl = $('splashBarFill');
     if (fillEl) fillEl.style.width = '50%';
     wireUi();
+    syncComicsSearchScopeVisibility();
     syncTelemetryAndSignals();
     try {
       const savedAud = KTB.audioGetState && KTB.audioGetState();

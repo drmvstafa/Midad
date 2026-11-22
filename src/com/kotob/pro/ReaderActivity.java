@@ -5,6 +5,7 @@ import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -183,10 +184,13 @@ public class ReaderActivity extends Activity {
     private LinearLayout topBar;
     private LinearLayout actionsRow;
     private LinearLayout hlPaletteBar;
-    private TextView hlHintTv, hlUndoBtn, hlRedoBtn, hlDoneBtn;
-    private final List<TextView> hlColorSwatches = new ArrayList<>();
-    private HorizontalScrollView penPaletteScroll;
+    private VectorIconView hlUndoBtn, hlRedoBtn, hlDoneBtn;
+    private final List<View> hlColorSwatches = new ArrayList<>();
+    private LinearLayout penPaletteScroll;
     private LinearLayout penPaletteBar;
+    private LinearLayout penRowTools;
+    private LinearLayout penRowColors;
+    private TextView penStatusTv;
     private LinearLayout botBar;
     private TextView titleTv;
     private TextView pageInfoTv;
@@ -229,10 +233,10 @@ public class ReaderActivity extends Activity {
     private int lastChromeBarBg = Color.parseColor("#F01b1c1f");
     private ValueAnimator themeBgAnim;
     private TextView loadingTv;
-    private TextView penToolPenBtn, penToolMarkerBtn, penToolEraserBtn;
-    private TextView penUndoBtn, penRedoBtn, penClearBtn, penDoneBtn;
-    private final List<TextView> penSizeBtns = new ArrayList<>();
-    private final List<TextView> penColorSwatches = new ArrayList<>();
+    private VectorIconView penToolPenBtn, penToolMarkerBtn, penToolEraserBtn;
+    private VectorIconView penUndoBtn, penRedoBtn, penClearBtn, penDoneBtn;
+    private final List<VectorIconView> penSizeBtns = new ArrayList<>();
+    private final List<View> penColorSwatches = new ArrayList<>();
 
     // PDF / CBZ page list state
     private ParcelFileDescriptor pdfFd;
@@ -726,18 +730,12 @@ public class ReaderActivity extends Activity {
         topBar.addView(actionsScroll);
         topWrap.addView(topBar);
 
-        // Highlight palette bar (shown during PDF Highlight Mode, theme-adaptive + Undo/Redo)
+        // Highlight palette bar (compact centered vector icons + color dots, fits screen width)
         hlPaletteBar = new LinearLayout(this);
         hlPaletteBar.setOrientation(LinearLayout.HORIZONTAL);
-        hlPaletteBar.setGravity(Gravity.CENTER_VERTICAL);
+        hlPaletteBar.setGravity(Gravity.CENTER);
         hlPaletteBar.setPadding(dp(10), dp(6), dp(10), dp(8));
         hlPaletteBar.setVisibility(View.GONE);
-
-        hlHintTv = new TextView(this);
-        hlHintTv.setText("تظليل: ");
-        hlHintTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        hlHintTv.setTypeface(null, Typeface.BOLD);
-        hlPaletteBar.addView(hlHintTv);
 
         hlColorSwatches.clear();
         addColorSwatch(hlPaletteBar, "أصفر", "#fde047");
@@ -745,19 +743,17 @@ public class ReaderActivity extends Activity {
         addColorSwatch(hlPaletteBar, "أزرق", "#93c5fd");
         addColorSwatch(hlPaletteBar, "وردي", "#f9a8d4");
 
-        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ulp.setMarginStart(dp(6));
-        hlUndoBtn = makePillBtn("↩ تراجع", v -> undoLastPdfHighlight());
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(dp(34), dp(32));
+        ulp.setMarginStart(dp(8));
+        hlUndoBtn = makeIconBtn("undo", "تراجع عن التظليل", v -> undoLastPdfHighlight());
         hlPaletteBar.addView(hlUndoBtn, ulp);
-        hlRedoBtn = makePillBtn("↪ إعادة", v -> redoLastPdfHighlight());
-        hlPaletteBar.addView(hlRedoBtn, ulp);
-        hlDoneBtn = makePillBtn("تم", v -> togglePdfHighlightMode());
-        hlPaletteBar.addView(hlDoneBtn, ulp);
-
-        HorizontalScrollView hlScroll = new HorizontalScrollView(this);
-        hlScroll.setHorizontalScrollBarEnabled(false);
-        hlScroll.addView(hlPaletteBar);
-        topWrap.addView(hlScroll);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(dp(34), dp(32));
+        rlp.setMarginStart(dp(6));
+        hlRedoBtn = makeIconBtn("redo", "إعادة التظليل", v -> redoLastPdfHighlight());
+        hlPaletteBar.addView(hlRedoBtn, rlp);
+        hlDoneBtn = makeIconBtn("check", "إنهاء التظليل", v -> togglePdfHighlightMode());
+        hlPaletteBar.addView(hlDoneBtn, rlp);
+        topWrap.addView(hlPaletteBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         buildPenPaletteBar(topWrap);
 
@@ -1105,15 +1101,286 @@ public class ReaderActivity extends Activity {
                 .show();
     }
 
+    private class VectorIconView extends View {
+        String kind;
+        int iconColor = Color.WHITE;
+        int secondaryColor = Color.DKGRAY;
+        final Paint pStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Paint pFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Path path = new Path();
+
+        VectorIconView(String kind) {
+            super(ReaderActivity.this);
+            this.kind = kind;
+            pStroke.setStyle(Paint.Style.STROKE);
+            pStroke.setStrokeCap(Paint.Cap.ROUND);
+            pStroke.setStrokeJoin(Paint.Join.ROUND);
+            pFill.setStyle(Paint.Style.FILL);
+        }
+
+        void setColors(int primary, int secondary) {
+            this.iconColor = primary;
+            this.secondaryColor = secondary;
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float s = Math.min(w, h) * 0.56f;
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float sw = Math.max(1.8f, s * 0.115f);
+            pStroke.setColor(iconColor);
+            pStroke.setStrokeWidth(sw);
+            pFill.setColor(iconColor);
+
+            float u = s / 24f;
+            float ox = cx - s * 0.5f;
+            float oy = cy - s * 0.5f;
+
+            if ("size0".equals(kind) || "size1".equals(kind) || "size2".equals(kind)) {
+                float dens = getResources().getDisplayMetrics().density;
+                float r = ("size0".equals(kind) ? 2.2f : ("size2".equals(kind) ? 5.4f : 3.7f)) * dens;
+                c.drawCircle(cx, cy, r, pFill);
+                return;
+            }
+            if ("dot_auto".equals(kind)) {
+                float r = Math.min(w, h) * 0.34f;
+                pFill.setColor(iconColor);
+                c.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), 90f, 180f, true, pFill);
+                pFill.setColor(secondaryColor);
+                c.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), -90f, 180f, true, pFill);
+                return;
+            }
+            if ("pen".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 17 * u, oy + 3 * u);
+                path.lineTo(ox + 21 * u, oy + 7 * u);
+                path.lineTo(ox + 8 * u, oy + 20 * u);
+                path.lineTo(ox + 3 * u, oy + 21 * u);
+                path.lineTo(ox + 4 * u, oy + 16 * u);
+                path.close();
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 14.5f * u, oy + 5.5f * u, ox + 18.5f * u, oy + 9.5f * u, pStroke);
+            } else if ("marker".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 9 * u, oy + 11 * u);
+                path.lineTo(ox + 15 * u, oy + 5 * u);
+                path.lineTo(ox + 20 * u, oy + 10 * u);
+                path.lineTo(ox + 14 * u, oy + 16 * u);
+                path.close();
+                c.drawPath(path, pStroke);
+                path.reset();
+                path.moveTo(ox + 10 * u, oy + 12 * u);
+                path.lineTo(ox + 6 * u, oy + 16 * u);
+                path.lineTo(ox + 4 * u, oy + 20 * u);
+                path.lineTo(ox + 9 * u, oy + 19 * u);
+                path.lineTo(ox + 13 * u, oy + 15 * u);
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 4 * u, oy + 21 * u, ox + 20 * u, oy + 21 * u, pStroke);
+            } else if ("eraser".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 14 * u, oy + 4 * u);
+                path.lineTo(ox + 21 * u, oy + 11 * u);
+                path.lineTo(ox + 11 * u, oy + 20 * u);
+                path.lineTo(ox + 5 * u, oy + 20 * u);
+                path.lineTo(ox + 3 * u, oy + 18 * u);
+                path.lineTo(ox + 14 * u, oy + 4 * u);
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 9 * u, oy + 10 * u, ox + 16 * u, oy + 16 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 20 * u, ox + 21 * u, oy + 20 * u, pStroke);
+            } else if ("undo".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 9 * u, oy + 14 * u);
+                path.lineTo(ox + 4 * u, oy + 9 * u);
+                path.lineTo(ox + 9 * u, oy + 4 * u);
+                c.drawPath(path, pStroke);
+                path.reset();
+                path.moveTo(ox + 4 * u, oy + 9 * u);
+                path.lineTo(ox + 14.5f * u, oy + 9 * u);
+                path.quadTo(ox + 20 * u, oy + 9 * u, ox + 20 * u, oy + 14.5f * u);
+                path.quadTo(ox + 20 * u, oy + 20 * u, ox + 14.5f * u, oy + 20 * u);
+                path.lineTo(ox + 11 * u, oy + 20 * u);
+                c.drawPath(path, pStroke);
+            } else if ("redo".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 15 * u, oy + 14 * u);
+                path.lineTo(ox + 20 * u, oy + 9 * u);
+                path.lineTo(ox + 15 * u, oy + 4 * u);
+                c.drawPath(path, pStroke);
+                path.reset();
+                path.moveTo(ox + 20 * u, oy + 9 * u);
+                path.lineTo(ox + 9.5f * u, oy + 9 * u);
+                path.quadTo(ox + 4 * u, oy + 9 * u, ox + 4 * u, oy + 14.5f * u);
+                path.quadTo(ox + 4 * u, oy + 20 * u, ox + 9.5f * u, oy + 20 * u);
+                path.lineTo(ox + 13 * u, oy + 20 * u);
+                c.drawPath(path, pStroke);
+            } else if ("trash".equals(kind)) {
+                c.drawLine(ox + 4 * u, oy + 7 * u, ox + 20 * u, oy + 7 * u, pStroke);
+                c.drawLine(ox + 9 * u, oy + 4 * u, ox + 15 * u, oy + 4 * u, pStroke);
+                path.reset();
+                path.moveTo(ox + 6 * u, oy + 7 * u);
+                path.lineTo(ox + 7.5f * u, oy + 20 * u);
+                path.lineTo(ox + 16.5f * u, oy + 20 * u);
+                path.lineTo(ox + 18 * u, oy + 7 * u);
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 10 * u, oy + 11 * u, ox + 10 * u, oy + 16 * u, pStroke);
+                c.drawLine(ox + 14 * u, oy + 11 * u, ox + 14 * u, oy + 16 * u, pStroke);
+            } else if ("check".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 5 * u, oy + 12.5f * u);
+                path.lineTo(ox + 10 * u, oy + 17.5f * u);
+                path.lineTo(ox + 19.5f * u, oy + 7 * u);
+                c.drawPath(path, pStroke);
+            } else if ("close".equals(kind)) {
+                c.drawLine(ox + 6 * u, oy + 6 * u, ox + 18 * u, oy + 18 * u, pStroke);
+                c.drawLine(ox + 18 * u, oy + 6 * u, ox + 6 * u, oy + 18 * u, pStroke);
+            } else if ("pin".equals(kind) || "pin_off".equals(kind)) {
+                boolean filled = "pin".equals(kind);
+                path.reset();
+                path.moveTo(ox + 9 * u, oy + 4 * u);
+                path.lineTo(ox + 15 * u, oy + 4 * u);
+                path.lineTo(ox + 14 * u, oy + 10 * u);
+                path.lineTo(ox + 18 * u, oy + 13.5f * u);
+                path.lineTo(ox + 6 * u, oy + 13.5f * u);
+                path.lineTo(ox + 10 * u, oy + 10 * u);
+                path.close();
+                if (filled) c.drawPath(path, pFill);
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 12 * u, oy + 13.5f * u, ox + 12 * u, oy + 21 * u, pStroke);
+            } else if ("hl".equals(kind)) {
+                c.drawRect(ox + 4 * u, oy + 6 * u, ox + 17 * u, oy + 11 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 16 * u, ox + 20 * u, oy + 16 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 20 * u, ox + 15 * u, oy + 20 * u, pStroke);
+            } else if ("search".equals(kind)) {
+                c.drawCircle(ox + 10.5f * u, oy + 10.5f * u, 6.2f * u, pStroke);
+                c.drawLine(ox + 15 * u, oy + 15 * u, ox + 20 * u, oy + 20 * u, pStroke);
+            } else if ("translate".equals(kind)) {
+                c.drawLine(ox + 4 * u, oy + 6 * u, ox + 14 * u, oy + 6 * u, pStroke);
+                c.drawLine(ox + 9 * u, oy + 4 * u, ox + 9 * u, oy + 6 * u, pStroke);
+                c.drawLine(ox + 6 * u, oy + 13 * u, ox + 12 * u, oy + 6 * u, pStroke);
+                path.reset();
+                path.moveTo(ox + 13 * u, oy + 20 * u);
+                path.lineTo(ox + 16.5f * u, oy + 11 * u);
+                path.lineTo(ox + 20 * u, oy + 20 * u);
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 14.5f * u, oy + 17 * u, ox + 18.5f * u, oy + 17 * u, pStroke);
+            } else if ("screenshot_tr".equals(kind)) {
+                c.drawLine(ox + 4 * u, oy + 8 * u, ox + 4 * u, oy + 4 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 4 * u, ox + 8 * u, oy + 4 * u, pStroke);
+                c.drawLine(ox + 16 * u, oy + 4 * u, ox + 20 * u, oy + 4 * u, pStroke);
+                c.drawLine(ox + 20 * u, oy + 4 * u, ox + 20 * u, oy + 8 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 16 * u, ox + 4 * u, oy + 20 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 20 * u, ox + 8 * u, oy + 20 * u, pStroke);
+                c.drawLine(ox + 16 * u, oy + 20 * u, ox + 20 * u, oy + 20 * u, pStroke);
+                c.drawLine(ox + 20 * u, oy + 20 * u, ox + 20 * u, oy + 16 * u, pStroke);
+                c.drawCircle(cx, cy, 3 * u, pStroke);
+            } else if ("mode".equals(kind)) {
+                c.drawCircle(cx, cy, 7.5f * u, pStroke);
+                pFill.setColor(iconColor);
+                c.drawArc(new RectF(cx - 4.2f * u, cy - 4.2f * u, cx + 4.2f * u, cy + 4.2f * u), -90f, 180f, true, pFill);
+            } else if ("bookmark".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 6 * u, oy + 4 * u);
+                path.lineTo(ox + 18 * u, oy + 4 * u);
+                path.lineTo(ox + 18 * u, oy + 20 * u);
+                path.lineTo(ox + 12 * u, oy + 15.5f * u);
+                path.lineTo(ox + 6 * u, oy + 20 * u);
+                path.close();
+                c.drawPath(path, pStroke);
+            } else if ("notes".equals(kind)) {
+                c.drawRoundRect(new RectF(ox + 5 * u, oy + 4 * u, ox + 19 * u, oy + 20 * u), 2.5f * u, 2.5f * u, pStroke);
+                c.drawLine(ox + 8.5f * u, oy + 9 * u, ox + 15.5f * u, oy + 9 * u, pStroke);
+                c.drawLine(ox + 8.5f * u, oy + 13 * u, ox + 15.5f * u, oy + 13 * u, pStroke);
+                c.drawLine(ox + 8.5f * u, oy + 17 * u, ox + 13 * u, oy + 17 * u, pStroke);
+            } else if ("settings".equals(kind)) {
+                c.drawLine(ox + 4 * u, oy + 7 * u, ox + 20 * u, oy + 7 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 12 * u, ox + 20 * u, oy + 12 * u, pStroke);
+                c.drawLine(ox + 4 * u, oy + 17 * u, ox + 20 * u, oy + 17 * u, pStroke);
+                pFill.setColor(iconColor);
+                c.drawCircle(ox + 9 * u, oy + 7 * u, 2.2f * u, pFill);
+                c.drawCircle(ox + 15 * u, oy + 12 * u, 2.2f * u, pFill);
+                c.drawCircle(ox + 10 * u, oy + 17 * u, 2.2f * u, pFill);
+            } else if ("chapters".equals(kind)) {
+                for (float y : new float[]{7f, 12f, 17f}) {
+                    c.drawCircle(ox + 5.5f * u, oy + y * u, 1.3f * u, pFill);
+                    c.drawLine(ox + 9.5f * u, oy + y * u, ox + 19.5f * u, oy + y * u, pStroke);
+                }
+            } else if ("rating".equals(kind)) {
+                path.reset();
+                for (int i = 0; i < 10; i++) {
+                    double ang = Math.toRadians(-90 + i * 36);
+                    float r = (i % 2 == 0) ? 8.5f * u : 3.8f * u;
+                    float px = cx + (float) (Math.cos(ang) * r);
+                    float py = cy + (float) (Math.sin(ang) * r);
+                    if (i == 0) path.moveTo(px, py); else path.lineTo(px, py);
+                }
+                path.close();
+                c.drawPath(path, pStroke);
+            } else if ("shelf".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 4 * u, oy + 6 * u);
+                path.lineTo(ox + 10 * u, oy + 6 * u);
+                path.lineTo(ox + 12 * u, oy + 8.5f * u);
+                path.lineTo(ox + 20 * u, oy + 8.5f * u);
+                path.lineTo(ox + 20 * u, oy + 19 * u);
+                path.lineTo(ox + 4 * u, oy + 19 * u);
+                path.close();
+                c.drawPath(path, pStroke);
+            } else if ("side_tool".equals(kind)) {
+                c.drawRoundRect(new RectF(ox + 9.5f * u, oy + 4 * u, ox + 14.5f * u, oy + 20 * u), 2.5f * u, 2.5f * u, pFill);
+            } else if ("share".equals(kind)) {
+                c.drawCircle(ox + 17 * u, oy + 6 * u, 2.5f * u, pStroke);
+                c.drawCircle(ox + 7 * u, oy + 12 * u, 2.5f * u, pStroke);
+                c.drawCircle(ox + 17 * u, oy + 18 * u, 2.5f * u, pStroke);
+                c.drawLine(ox + 9.2f * u, oy + 10.8f * u, ox + 14.8f * u, oy + 7.2f * u, pStroke);
+                c.drawLine(ox + 9.2f * u, oy + 13.2f * u, ox + 14.8f * u, oy + 16.8f * u, pStroke);
+            } else if ("external".equals(kind)) {
+                path.reset();
+                path.moveTo(ox + 13 * u, oy + 5 * u);
+                path.lineTo(ox + 19 * u, oy + 5 * u);
+                path.lineTo(ox + 19 * u, oy + 11 * u);
+                c.drawPath(path, pStroke);
+                c.drawLine(ox + 11 * u, oy + 13 * u, ox + 19 * u, oy + 5 * u, pStroke);
+                path.reset();
+                path.moveTo(ox + 10 * u, oy + 6 * u);
+                path.lineTo(ox + 5 * u, oy + 6 * u);
+                path.lineTo(ox + 5 * u, oy + 19 * u);
+                path.lineTo(ox + 18 * u, oy + 19 * u);
+                path.lineTo(ox + 18 * u, oy + 14 * u);
+                c.drawPath(path, pStroke);
+            } else {
+                // "details" or default info circle
+                c.drawCircle(cx, cy, 8 * u, pStroke);
+                c.drawCircle(cx, oy + 8.5f * u, 1.1f * u, pFill);
+                c.drawLine(cx, oy + 11.5f * u, cx, oy + 16.5f * u, pStroke);
+            }
+        }
+    }
+
+    private VectorIconView makeIconBtn(String kind, String contentDesc, View.OnClickListener onClick) {
+        VectorIconView iv = new VectorIconView(kind);
+        iv.setContentDescription(contentDesc);
+        iv.setOnClickListener(v -> {
+            hapticTap(v);
+            if (smoothBarMotion) {
+                v.animate().cancel();
+                v.animate().scaleX(0.90f).scaleY(0.90f).setDuration(60)
+                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(90).start())
+                        .start();
+            }
+            if (onClick != null) onClick.onClick(v);
+        });
+        return iv;
+    }
+
     private void addColorSwatch(LinearLayout parent, String label, String hex) {
-        TextView sw = new TextView(this);
-        sw.setText(label);
-        sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        sw.setTypeface(null, Typeface.BOLD);
-        sw.setTextColor(Color.parseColor("#0f172a"));
-        sw.setPadding(dp(10), dp(5), dp(10), dp(5));
+        View sw = new View(this);
+        sw.setContentDescription(label);
         sw.setTag(hex);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(26), dp(26));
         lp.setMarginStart(dp(6));
         sw.setOnClickListener(v -> {
             hapticTap(v);
@@ -1131,69 +1398,106 @@ public class ReaderActivity extends Activity {
         int barBg = p[1], fg = p[2], btnBg = p[3], accent = p[4];
         int strokeClr = Color.argb(55, Color.red(fg), Color.green(fg), Color.blue(fg));
         hlPaletteBar.setBackgroundColor(barBg);
-        if (hlHintTv != null) hlHintTv.setTextColor(fg);
-        for (TextView sw : hlColorSwatches) {
+        for (View sw : hlColorSwatches) {
             String hex = String.valueOf(sw.getTag());
             boolean on = hex.equalsIgnoreCase(activeHighlightColor);
             GradientDrawable gd = new GradientDrawable();
             try { gd.setColor(Color.parseColor(hex)); } catch (Exception e) { gd.setColor(Color.YELLOW); }
-            gd.setCornerRadius(dp(9));
+            gd.setShape(GradientDrawable.OVAL);
             gd.setStroke(dp(on ? 3 : 1), on ? fg : strokeClr);
             sw.setBackground(gd);
-            sw.setTextColor(Color.parseColor("#0f172a"));
-            sw.setAlpha(on ? 1.0f : 0.85f);
+            sw.setScaleX(on ? 1.12f : 1f);
+            sw.setScaleY(on ? 1.12f : 1f);
         }
-        stylePillStatic(hlUndoBtn, btnBg, fg, strokeClr);
-        stylePillStatic(hlRedoBtn, btnBg, fg, strokeClr);
-        stylePillStatic(hlDoneBtn, accent, Color.WHITE, accent);
+        styleIconPill(hlUndoBtn, btnBg, fg, strokeClr);
+        styleIconPill(hlRedoBtn, btnBg, fg, strokeClr);
+        styleIconPill(hlDoneBtn, accent, readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE, accent);
         updateUndoRedoVisuals();
     }
 
-    private void stylePillStatic(TextView tv, int fill, int fg, int stroke) {
-        if (tv == null) return;
+    private void styleIconPill(VectorIconView v, int fill, int fg, int stroke) {
+        if (v == null) return;
         GradientDrawable gd = new GradientDrawable();
         gd.setColor(fill);
-        gd.setCornerRadius(dp(10));
+        gd.setCornerRadius(dp(9));
         gd.setStroke(dp(1), stroke);
-        tv.setBackground(gd);
-        tv.setTextColor(fg);
+        v.setBackground(gd);
+        v.setColors(fg, stroke);
     }
 
     private void buildPenPaletteBar(LinearLayout topWrap) {
-        penPaletteScroll = new HorizontalScrollView(this);
-        penPaletteScroll.setHorizontalScrollBarEnabled(false);
+        penPaletteScroll = new LinearLayout(this);
+        penPaletteScroll.setOrientation(LinearLayout.VERTICAL);
+        penPaletteScroll.setGravity(Gravity.CENTER_HORIZONTAL);
         penPaletteScroll.setVisibility(View.GONE);
+        penPaletteScroll.setPadding(dp(8), dp(4), dp(8), dp(6));
 
-        penPaletteBar = new LinearLayout(this);
-        penPaletteBar.setOrientation(LinearLayout.HORIZONTAL);
-        penPaletteBar.setGravity(Gravity.CENTER_VERTICAL);
-        penPaletteBar.setPadding(dp(10), dp(6), dp(10), dp(8));
+        penPaletteBar = penPaletteScroll;
 
-        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        gap.setMarginStart(dp(6));
+        // Row 1: Compact Icon Tools | Thickness Dots | Undo / Redo / Clear / Done (fits cleanly on 360dp+ width)
+        penRowTools = new LinearLayout(this);
+        penRowTools.setOrientation(LinearLayout.HORIZONTAL);
+        penRowTools.setGravity(Gravity.CENTER);
 
-        penToolPenBtn = makePillBtn("قلم حبر", v -> setPenTool("pen"));
-        penToolMarkerBtn = makePillBtn("ماركر", v -> setPenTool("marker"));
-        penToolEraserBtn = makePillBtn("ممحاة", v -> setPenTool("eraser"));
-        penPaletteBar.addView(penToolPenBtn);
-        penPaletteBar.addView(penToolMarkerBtn, gap);
-        penPaletteBar.addView(penToolEraserBtn, gap);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(30), dp(30));
+        LinearLayout.LayoutParams iconGap = new LinearLayout.LayoutParams(dp(30), dp(30));
+        iconGap.setMarginStart(dp(4));
 
-        String[] sizeLabels = new String[]{"رفيع", "وسط", "عريض"};
+        penToolPenBtn = makeIconBtn("pen", "قلم حبر", v -> setPenTool("pen"));
+        penToolMarkerBtn = makeIconBtn("marker", "ماركر", v -> setPenTool("marker"));
+        penToolEraserBtn = makeIconBtn("eraser", "ممحاة", v -> setPenTool("eraser"));
+        penRowTools.addView(penToolPenBtn, iconLp);
+        penRowTools.addView(penToolMarkerBtn, iconGap);
+        penRowTools.addView(penToolEraserBtn, iconGap);
+
+        View div1 = new View(this);
+        LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(dp(1), dp(18));
+        dLp.setMarginStart(dp(6));
+        dLp.setMarginEnd(dp(2));
+        div1.setBackgroundColor(Color.argb(60, 148, 163, 184));
+        penRowTools.addView(div1, dLp);
+
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(24), dp(28));
+        dotLp.setMarginStart(dp(3));
         penSizeBtns.clear();
-        for (int i = 0; i < sizeLabels.length; i++) {
+        for (int i = 0; i < 3; i++) {
             final int sIdx = i;
-            TextView sb = makePillBtn(sizeLabels[i], v -> {
+            VectorIconView sb = makeIconBtn("size" + i, i == 0 ? "رفيع" : (i == 1 ? "وسط" : "عريض"), v -> {
                 activePenSizeIdx = sIdx;
                 syncPenPaletteUi();
                 pushPenStateToWeb();
             });
             penSizeBtns.add(sb);
-            penPaletteBar.addView(sb, gap);
+            penRowTools.addView(sb, dotLp);
         }
 
+        View div2 = new View(this);
+        penRowTools.addView(div2, dLp);
+
+        penUndoBtn = makeIconBtn("undo", "تراجع", v -> undoLastPenStroke());
+        penRedoBtn = makeIconBtn("redo", "إعادة", v -> redoLastPenStroke());
+        penClearBtn = makeIconBtn("trash", "مسح الصفحة", v -> confirmClearPagePen());
+        penDoneBtn = makeIconBtn("check", "تم", v -> togglePenMode());
+        penRowTools.addView(penUndoBtn, iconGap);
+        penRowTools.addView(penRedoBtn, iconGap);
+        penRowTools.addView(penClearBtn, iconGap);
+        penRowTools.addView(penDoneBtn, iconGap);
+        penPaletteScroll.addView(penRowTools, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Row 2: Compact Circular Color Swatches + mini status tag
+        penRowColors = new LinearLayout(this);
+        penRowColors.setOrientation(LinearLayout.HORIZONTAL);
+        penRowColors.setGravity(Gravity.CENTER);
+        penRowColors.setPadding(0, dp(5), 0, dp(1));
+
+        penStatusTv = new TextView(this);
+        penStatusTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        penStatusTv.setTypeface(null, Typeface.BOLD);
+        penStatusTv.setPadding(dp(4), 0, dp(8), 0);
+        penRowColors.addView(penStatusTv);
+
         String[][] colors = new String[][]{
-                {"auto", "حبر"},
+                {"auto", "حبر متكيّف"},
                 {"#facc15", "أصفر"},
                 {"#10b981", "أخضر"},
                 {"#3b82f6", "أزرق"},
@@ -1203,13 +1507,11 @@ public class ReaderActivity extends Activity {
         penColorSwatches.clear();
         for (String[] col : colors) {
             final String cHex = col[0];
-            TextView sw = new TextView(this);
-            sw.setText("auto".equals(cHex) ? "حبر" : "  ");
-            sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-            sw.setTypeface(null, Typeface.BOLD);
-            sw.setGravity(Gravity.CENTER);
-            sw.setPadding(dp(9), dp(5), dp(9), dp(5));
+            View sw = "auto".equals(cHex) ? new VectorIconView("dot_auto") : new View(this);
+            sw.setContentDescription(col[1]);
             sw.setTag(cHex);
+            LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(dp(23), dp(23));
+            swLp.setMarginStart(dp(7));
             sw.setOnClickListener(v -> {
                 hapticTap(v);
                 if ("eraser".equals(activePenTool)) activePenTool = "pen";
@@ -1226,20 +1528,10 @@ public class ReaderActivity extends Activity {
                 pushPenStateToWeb();
             });
             penColorSwatches.add(sw);
-            penPaletteBar.addView(sw, gap);
+            penRowColors.addView(sw, swLp);
         }
-
-        penUndoBtn = makePillBtn("↩ تراجع", v -> undoLastPenStroke());
-        penRedoBtn = makePillBtn("↪ إعادة", v -> redoLastPenStroke());
-        penClearBtn = makePillBtn("مسح", v -> confirmClearPagePen());
-        penDoneBtn = makePillBtn("تم", v -> togglePenMode());
-        penPaletteBar.addView(penUndoBtn, gap);
-        penPaletteBar.addView(penRedoBtn, gap);
-        penPaletteBar.addView(penClearBtn, gap);
-        penPaletteBar.addView(penDoneBtn, gap);
-
-        penPaletteScroll.addView(penPaletteBar);
-        topWrap.addView(penPaletteScroll);
+        penPaletteScroll.addView(penRowColors, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        topWrap.addView(penPaletteScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         syncPenPaletteUi();
     }
 
@@ -1278,57 +1570,69 @@ public class ReaderActivity extends Activity {
         if (penPaletteBar == null) return;
         int[] p = getReaderThemePalette();
         int barBg = p[1], idleFg = p[2], idleFill = p[3], activeFill = p[4];
-        int strokeClr = Color.argb(50, Color.red(idleFg), Color.green(idleFg), Color.blue(idleFg));
+        int strokeClr = Color.argb(46, Color.red(idleFg), Color.green(idleFg), Color.blue(idleFg));
         int autoInkFill = resolvePenColorArgb("auto", false);
         int markerBgFill = Color.parseColor("#eab308");
+        int onDarkFg = Color.parseColor("#0f172a");
+        int activeIconFg = (readMode == MODE_DARK) ? onDarkFg : Color.WHITE;
 
         if (penPaletteScroll != null) {
             penPaletteScroll.setBackgroundColor(barBg);
         }
 
-        for (int i = 0; i < penPaletteBar.getChildCount(); i++) {
-            View ch = penPaletteBar.getChildAt(i);
-            if (!(ch instanceof TextView)) continue;
-            TextView tv = (TextView) ch;
-            Object tag = tv.getTag();
-            if (tag instanceof String) {
-                String cKey = (String) tag;
-                boolean on = cKey.equalsIgnoreCase(activePenColor) && !"eraser".equals(activePenTool);
-                int fill = "auto".equals(cKey) ? autoInkFill : Color.parseColor(cKey);
+        if (penStatusTv != null) {
+            String tLabel = "marker".equals(activePenTool) ? "ماركر" : ("eraser".equals(activePenTool) ? "ممحاة" : "قلم");
+            String sLabel = activePenSizeIdx == 0 ? "رفيع" : (activePenSizeIdx == 2 ? "عريض" : "وسط");
+            penStatusTv.setText(tLabel + " • " + sLabel);
+            penStatusTv.setTextColor(idleFg);
+            penStatusTv.setAlpha(0.78f);
+        }
+
+        VectorIconView[] toolBtns = new VectorIconView[]{penToolPenBtn, penToolMarkerBtn, penToolEraserBtn};
+        String[] toolKeys = new String[]{"pen", "marker", "eraser"};
+        for (int i = 0; i < toolBtns.length; i++) {
+            VectorIconView btn = toolBtns[i];
+            if (btn == null) continue;
+            boolean on = toolKeys[i].equals(activePenTool);
+            int bgFill = on ? ("marker".equals(toolKeys[i]) ? markerBgFill : activeFill) : idleFill;
+            int fgClr = on ? ("marker".equals(toolKeys[i]) ? onDarkFg : activeIconFg) : idleFg;
+            styleIconPill(btn, bgFill, fgClr, on ? bgFill : strokeClr);
+        }
+
+        for (int si = 0; si < penSizeBtns.size(); si++) {
+            VectorIconView sb = penSizeBtns.get(si);
+            boolean on = (si == activePenSizeIdx);
+            styleIconPill(sb, on ? activeFill : idleFill, on ? activeIconFg : idleFg, on ? activeFill : strokeClr);
+        }
+
+        styleIconPill(penUndoBtn, idleFill, idleFg, strokeClr);
+        styleIconPill(penRedoBtn, idleFill, idleFg, strokeClr);
+        styleIconPill(penClearBtn, idleFill, Color.parseColor("#ef4444"), strokeClr);
+        styleIconPill(penDoneBtn, activeFill, activeIconFg, activeFill);
+
+        for (View sw : penColorSwatches) {
+            Object tag = sw.getTag();
+            if (!(tag instanceof String)) continue;
+            String cKey = (String) tag;
+            boolean on = cKey.equalsIgnoreCase(activePenColor) && !"eraser".equals(activePenTool);
+            if ("auto".equals(cKey) && sw instanceof VectorIconView) {
+                GradientDrawable gd = new GradientDrawable();
+                gd.setShape(GradientDrawable.OVAL);
+                gd.setColor(Color.TRANSPARENT);
+                gd.setStroke(dp(on ? 3 : 1), on ? activeFill : strokeClr);
+                sw.setBackground(gd);
+                ((VectorIconView) sw).setColors(Color.parseColor("#111827"), Color.parseColor("#f1f5f9"));
+            } else {
+                int fill = Color.parseColor(cKey);
                 GradientDrawable gd = new GradientDrawable();
                 gd.setColor(fill);
-                gd.setCornerRadius(dp(99));
-                gd.setStroke(dp(on ? 3 : 1), on ? activeFill : strokeClr);
-                tv.setBackground(gd);
-                if ("auto".equals(cKey)) {
-                    tv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE);
-                } else {
-                    tv.setTextColor(Color.WHITE);
-                }
-                tv.setAlpha(on ? 1.0f : 0.85f);
-                continue;
+                gd.setShape(GradientDrawable.OVAL);
+                gd.setStroke(dp(on ? 3 : 1), on ? idleFg : strokeClr);
+                sw.setBackground(gd);
             }
-            if (tv == penDoneBtn) {
-                stylePillStatic(tv, activeFill, readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE, activeFill);
-                tv.setAlpha(1.0f);
-                continue;
-            }
-            boolean isOn = (tv == penToolPenBtn && "pen".equals(activePenTool))
-                    || (tv == penToolMarkerBtn && "marker".equals(activePenTool))
-                    || (tv == penToolEraserBtn && "eraser".equals(activePenTool));
-            for (int si = 0; si < penSizeBtns.size(); si++) {
-                if (tv == penSizeBtns.get(si) && si == activePenSizeIdx) isOn = true;
-            }
-            int chipFill = isOn ? ((tv == penToolMarkerBtn) ? markerBgFill : activeFill) : idleFill;
-            int chipFg = isOn
-                    ? ((tv == penToolMarkerBtn) ? Color.parseColor("#0f172a") : (readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE))
-                    : idleFg;
-            GradientDrawable gd = new GradientDrawable();
-            gd.setColor(chipFill);
-            gd.setCornerRadius(dp(10));
-            gd.setStroke(dp(1), isOn ? chipFill : strokeClr);
-            tv.setBackground(gd);
-            tv.setTextColor(chipFg);
+            sw.setScaleX(on ? 1.14f : 1.0f);
+            sw.setScaleY(on ? 1.14f : 1.0f);
+            sw.setAlpha(on ? 1.0f : 0.88f);
         }
         updateUndoRedoVisuals();
     }
@@ -1954,7 +2258,7 @@ public class ReaderActivity extends Activity {
             checked[i] = pinnedTopTools.contains(availableIds.get(i));
         }
         newThemedDialogBuilder()
-                .setTitle("تخصيص الشريط العلوي والقائمة\n(اختر ما يظهر بره في الشريط، والباقي يبقى في القائمة)")
+                .setTitle("تخصيص الشريط العلوي\nحدّد الأدوات الظاهرة مباشرة في الشريط العلوي")
                 .setMultiChoiceItems(labels.toArray(new String[0]), checked, (d, which, isChecked) -> {
                     checked[which] = isChecked;
                     pinnedTopTools.clear();
@@ -1964,101 +2268,219 @@ public class ReaderActivity extends Activity {
                     savePinnedTopTools();
                     rebuildTopToolbarActions();
                 })
-                .setNeutralButton("الافتراضي", (d, w) -> {
+                .setNeutralButton("استعادة الافتراضي", (d, w) -> {
                     prefs.edit().putString("reader_pinned_tools", DEFAULT_PINNED_TOOLS).apply();
                     loadPinnedTopTools();
                     rebuildTopToolbarActions();
-                    Toast.makeText(this, "تم استعادة الأزرار الافتراضية", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "تمت استعادة الأزرار الافتراضية", Toast.LENGTH_SHORT).show();
                 })
                 .setPositiveButton("تم", null)
                 .show();
     }
 
     private void showReaderMainMenuDialog() {
-        int curStars = prefs != null ? prefs.getInt("rating_" + bookKey, 0) : 0;
-        boolean hasBm = isPageBookmarked(currentLocIndex());
+        final int curStars = prefs != null ? prefs.getInt("rating_" + bookKey, 0) : 0;
+        final boolean hasBm = isPageBookmarked(currentLocIndex());
+        final int[] p = getReaderThemePalette();
+        final int bg = p[0], barBg = p[1], fg = p[2], btnBg = p[3], accent = p[4];
+        final int solidCard = Color.rgb(Color.red(barBg), Color.green(barBg), Color.blue(barBg));
+        final int mutedFg = Color.argb(155, Color.red(fg), Color.green(fg), Color.blue(fg));
+        final int lineClr = Color.argb(30, Color.red(fg), Color.green(fg), Color.blue(fg));
+        final int accentTint = Color.argb(34, Color.red(accent), Color.green(accent), Color.blue(accent));
 
-        final List<String> items = new ArrayList<>();
-        final List<Runnable> actions = new ArrayList<>();
+        final Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
-        items.add("⚙ تخصيص الشريط العلوي (إظهار بره / إخفاء في القائمة)");
-        actions.add(this::showCustomizeToolbarDialog);
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        GradientDrawable sheetBg = new GradientDrawable();
+        sheetBg.setColor(solidCard);
+        sheetBg.setCornerRadius(dp(18));
+        sheetBg.setStroke(dp(1), lineClr);
+        sheet.setBackground(sheetBg);
 
-        items.add("↩ تراجع عن آخر خطوة (قلم / ماركر / تظليل)");
-        actions.add(this::performSmartUndo);
+        // Sleek header bar
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(16), dp(14), dp(12), dp(10));
 
-        items.add("↪ إعادة الخط المُتراجع عنه");
-        actions.add(this::performSmartRedo);
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        TextView hTitle = new TextView(this);
+        hTitle.setText("أدوات القراءة والتحرير");
+        hTitle.setTextColor(fg);
+        hTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+        hTitle.setTypeface(null, Typeface.BOLD);
+        TextView hSub = new TextView(this);
+        hSub.setText("اضغط أي خيار للتنفيذ • أو أيقونة الدبوس لتثبيته بالشريط العلوي");
+        hSub.setTextColor(mutedFg);
+        hSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        hSub.setPadding(0, dp(2), 0, 0);
+        titleCol.addView(hTitle);
+        titleCol.addView(hSub);
+        head.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        if (!readerRestrictComicWeb) {
-            items.add("✎ قلم الحبر والرسم" + (pinnedTopTools.contains("pen") ? "  [بره]" : ""));
-            actions.add(() -> togglePenModeFor("pen"));
+        VectorIconView closeIv = makeIconBtn("close", "إغلاق", v -> dlg.dismiss());
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setColor(btnBg);
+        closeBg.setShape(GradientDrawable.OVAL);
+        closeIv.setBackground(closeBg);
+        closeIv.setColors(fg, mutedFg);
+        head.addView(closeIv, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        sheet.addView(head);
 
-            items.add("🖍 ماركر التظليل الملون" + (pinnedTopTools.contains("marker") ? "  [بره]" : ""));
-            actions.add(() -> togglePenModeFor("marker"));
+        View topDiv = new View(this);
+        topDiv.setBackgroundColor(lineClr);
+        sheet.addView(topDiv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout listWrap = new LinearLayout(this);
+        listWrap.setOrientation(LinearLayout.VERTICAL);
+        listWrap.setPadding(dp(12), dp(8), dp(12), dp(14));
+
+        final class MenuHelper {
+            void addSection(String title) {
+                TextView st = new TextView(ReaderActivity.this);
+                st.setText(title);
+                st.setTextColor(accent);
+                st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                st.setTypeface(null, Typeface.BOLD);
+                st.setPadding(dp(6), dp(10), dp(6), dp(4));
+                listWrap.addView(st);
+            }
+
+            void addItem(final String toolId, String iconKind, String label, String sub, final Runnable action) {
+                LinearLayout row = new LinearLayout(ReaderActivity.this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(dp(10), dp(8), dp(8), dp(8));
+                GradientDrawable rBg = new GradientDrawable();
+                rBg.setColor(Color.argb(110, Color.red(bg), Color.green(bg), Color.blue(bg)));
+                rBg.setCornerRadius(dp(12));
+                rBg.setStroke(dp(1), lineClr);
+                row.setBackground(rBg);
+
+                VectorIconView icView = new VectorIconView(iconKind);
+                GradientDrawable icBg = new GradientDrawable();
+                icBg.setColor(accentTint);
+                icBg.setCornerRadius(dp(10));
+                icView.setBackground(icBg);
+                icView.setColors(accent, mutedFg);
+                row.addView(icView, new LinearLayout.LayoutParams(dp(34), dp(34)));
+
+                LinearLayout txtCol = new LinearLayout(ReaderActivity.this);
+                txtCol.setOrientation(LinearLayout.VERTICAL);
+                txtCol.setPadding(dp(10), 0, dp(10), 0);
+                TextView tvLbl = new TextView(ReaderActivity.this);
+                tvLbl.setText(label);
+                tvLbl.setTextColor(fg);
+                tvLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                tvLbl.setTypeface(null, Typeface.BOLD);
+                txtCol.addView(tvLbl);
+                if (!TextUtils.isEmpty(sub)) {
+                    TextView tvSub = new TextView(ReaderActivity.this);
+                    tvSub.setText(sub);
+                    tvSub.setTextColor(mutedFg);
+                    tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+                    txtCol.addView(tvSub);
+                }
+                row.addView(txtCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                if (!TextUtils.isEmpty(toolId) && toolbarBtnMap.containsKey(toolId)) {
+                    final VectorIconView pinIv = new VectorIconView(pinnedTopTools.contains(toolId) ? "pin" : "pin_off");
+                    final Runnable syncPinStyle = () -> {
+                        boolean pinned = pinnedTopTools.contains(toolId);
+                        pinIv.kind = pinned ? "pin" : "pin_off";
+                        GradientDrawable pBg = new GradientDrawable();
+                        pBg.setColor(pinned ? accentTint : btnBg);
+                        pBg.setCornerRadius(dp(9));
+                        pBg.setStroke(dp(1), pinned ? accent : lineClr);
+                        pinIv.setBackground(pBg);
+                        pinIv.setColors(pinned ? accent : mutedFg, mutedFg);
+                    };
+                    syncPinStyle.run();
+                    pinIv.setOnClickListener(v -> {
+                        hapticTap(v);
+                        if (pinnedTopTools.contains(toolId)) {
+                            pinnedTopTools.remove(toolId);
+                            Toast.makeText(ReaderActivity.this, "تم نقله إلى القائمة فقط", Toast.LENGTH_SHORT).show();
+                        } else {
+                            pinnedTopTools.add(toolId);
+                            Toast.makeText(ReaderActivity.this, "تم تثبيته في الشريط العلوي", Toast.LENGTH_SHORT).show();
+                        }
+                        savePinnedTopTools();
+                        rebuildTopToolbarActions();
+                        syncPinStyle.run();
+                    });
+                    row.addView(pinIv, new LinearLayout.LayoutParams(dp(32), dp(32)));
+                }
+
+                row.setOnClickListener(v -> {
+                    hapticTap(v);
+                    dlg.dismiss();
+                    if (action != null) action.run();
+                });
+
+                LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rLp.setMargins(0, dp(3), 0, dp(3));
+                listWrap.addView(row, rLp);
+            }
         }
 
+        MenuHelper mh = new MenuHelper();
+        mh.addSection("التدوين والرسم والتراجع");
+        mh.addItem("undo", "undo", "تراجع عن آخر خطوة", "إلغاء آخر رسم أو مسح أو تظليل", this::performSmartUndo);
+        mh.addItem("redo", "redo", "إعادة الخطوة المتراجع عنها", "استعادة آخر حركة تم التراجع عنها", this::performSmartRedo);
+        if (!readerRestrictComicWeb) {
+            mh.addItem("pen", "pen", "قلم الحبر والكتابة", "كتابة وملاحظات يدوية على الصفحات", () -> togglePenModeFor("pen"));
+            mh.addItem("marker", "marker", "الماركر الملون", "تظليل مرن بألوان متعددة فوق السطور", () -> togglePenModeFor("marker"));
+        }
         if (bookKind == KIND_PDF) {
-            items.add("تظليل سطور PDF بالمستطيل" + (pinnedTopTools.contains("hl") ? "  [بره]" : ""));
-            actions.add(this::togglePdfHighlightMode);
+            mh.addItem("hl", "hl", "تظليل سطور PDF", "تحديد منظم للأسطر وحفظه في الملاحظات", this::togglePdfHighlightMode);
         }
 
-        items.add("تقييمي للكتاب" + (curStars > 0 ? (" (" + curStars + "/5)") : "") + (pinnedTopTools.contains("rating") ? "  [بره]" : ""));
-        actions.add(this::showRatingDialog);
-
-        items.add("إضافة إلى...  ◀" + (pinnedTopTools.contains("shelf") ? "  [بره]" : ""));
-        actions.add(this::showShelfSubmenuDialog);
-
-        items.add("فهرس الفصول" + (!chapters.isEmpty() ? (" (" + chapters.size() + ")") : "") + (pinnedTopTools.contains("chapters") ? "  [بره]" : ""));
-        actions.add(this::showChapterDialog);
-
-        items.add((hasBm ? "إزالة علامة الصفحة الحالية" : "تعليم الصفحة بإشارة مرجعية") + (pinnedTopTools.contains("bookmark") ? "  [بره]" : ""));
-        actions.add(this::toggleCurrentBookmark);
-
-        items.add("الإشارات والملاحظات والتظليلات" + (pinnedTopTools.contains("notes") ? "  [بره]" : ""));
-        actions.add(this::showAnnotationsDialog);
-
-        items.add("بحث في الكتاب" + (pinnedTopTools.contains("search") ? "  [بره]" : ""));
-        actions.add(this::showInBookSearchDialog);
-
+        mh.addSection("القراءة والبحث والترجمة");
+        mh.addItem("search", "search", "البحث داخل الكتاب", "الوصول السريع لأي كلمة أو فقرة", this::showInBookSearchDialog);
         if (!readerRestrictComicWeb) {
-            items.add("ترجمة (فوري / صفحة)" + (pinnedTopTools.contains("translate") ? "  [بره]" : ""));
-            actions.add(() -> showTranslateMenuDialog(""));
+            mh.addItem("translate", "translate", "الترجمة الفورية والصفحة الكاملة", "ترجمة فورية مع الحفاظ على التنسيق", () -> showTranslateMenuDialog(""));
         }
+        mh.addItem("screenshot_tr", "screenshot_tr", "ترجمة جزء من الشاشة", "التقاط منطقة من الصفحة عبر Google Translate", () -> startCropTranslateFlow(true));
+        mh.addItem("mode", "mode", "تبديل المظهر والألوان", "نهاري، ورق دافئ، مريح للعين، داكن", this::cycleMode);
+        mh.addItem("settings", "settings", "الخط وإعدادات العرض (Aa)", "تعديل الحجم، التباعد، الهوامش والسطوع", this::showReaderSettingsDialog);
 
-        items.add("لقطة شاشة → ترجمة Google Translate" + (pinnedTopTools.contains("screenshot_tr") ? "  [بره]" : ""));
-        actions.add(() -> startCropTranslateFlow(true));
+        mh.addSection("الفهرس والعلامات");
+        mh.addItem("chapters", "chapters", "فهرس الفصول والتنقل", !chapters.isEmpty() ? (chapters.size() + " فصل متاح") : "التنقل السريع في الصفحات", this::showChapterDialog);
+        mh.addItem("bookmark", "bookmark", hasBm ? "إزالة إشارة هذه الصفحة" : "تعليم الصفحة بإشارة مرجعية", "حفظ الموضع الحالي للعودة إليه لاحقاً", this::toggleCurrentBookmark);
+        mh.addItem("notes", "notes", "سجل الإشارات والتظليلات", "استعراض كافة الملاحظات والعلامات", this::showAnnotationsDialog);
 
-        items.add("تبديل المظهر (داكن / دافئ / مريح / نهاري)" + (pinnedTopTools.contains("mode") ? "  [بره]" : ""));
-        actions.add(this::cycleMode);
-
-        items.add("خصائص القراءة والمظهر (Aa)" + (pinnedTopTools.contains("settings") ? "  [بره]" : ""));
-        actions.add(this::showReaderSettingsDialog);
-
-        items.add("تخصيص الأداة الجانبية السريعة" + (pinnedTopTools.contains("side_tool") ? "  [بره]" : ""));
-        actions.add(this::showSideToolPickerDialog);
-
-        items.add("مشاركة الملف" + (pinnedTopTools.contains("share") ? "  [بره]" : ""));
-        actions.add(this::shareBookFile);
-
-        items.add("فتح في قارئ خارجي" + (pinnedTopTools.contains("external") ? "  [بره]" : ""));
-        actions.add(() -> {
+        mh.addSection("المكتبة وإدارة الملف");
+        mh.addItem("rating", "rating", "تقييمي للكتاب", curStars > 0 ? ("تقييمك الحالي: " + curStars + " / 5") : "أضف تقييمك لتحسين التوصيات", this::showRatingDialog);
+        mh.addItem("shelf", "shelf", "إضافة إلى القوائم", "المفضلة، القراءة لاحقاً، المجموعات", this::showShelfSubmenuDialog);
+        mh.addItem("side_tool", "side_tool", "الأداة الجانبية العائمة", "تخصيص الزر الجانبي السريع", this::showSideToolPickerDialog);
+        mh.addItem("share", "share", "مشاركة ملف الكتاب", "إرسال عبر التطبيقات أو الحفظ", this::shareBookFile);
+        mh.addItem("external", "external", "فتح في قارئ خارجي", "تشغيل الملف بتطبيق آخر على جهازك", () -> {
             if (!BookStorage.openBookUri(ReaderActivity.this, bookUriStr, bookName)) {
                 Toast.makeText(ReaderActivity.this, "لا يوجد قارئ خارجي مثبت", Toast.LENGTH_SHORT).show();
             }
         });
+        mh.addItem("details", "details", "تفاصيل المستند", "الصيغة والحجم وإحصائيات القراءة", this::showBookDetailsDialog);
+        mh.addItem("", "settings", "ترتيب وتخصيص الشريط الكامل", "إدارة جماعية لجميع أزرار الشريط العلوي", () -> showCustomizeToolbarDialog());
 
-        items.add("حول المستند والكتاب" + (pinnedTopTools.contains("details") ? "  [بره]" : ""));
-        actions.add(this::showBookDetailsDialog);
+        sv.addView(listWrap);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        sheet.addView(sv, svLp);
 
-        newThemedDialogBuilder()
-                .setTitle("قائمة مداد • " + (bookTitle.length() > 22 ? bookTitle.substring(0, 22) + "..." : bookTitle))
-                .setItems(items.toArray(new String[0]), (d, which) -> {
-                    if (which >= 0 && which < actions.size()) actions.get(which).run();
-                })
-                .setNeutralButton("تخصيص الشريط", (d, w) -> showCustomizeToolbarDialog())
-                .setNegativeButton("إغلاق", null)
-                .show();
+        dlg.setContentView(sheet);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            int maxW = Math.min(dp(440), Math.round(getResources().getDisplayMetrics().widthPixels * 0.93f));
+            int maxH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.84f);
+            dlg.getWindow().setLayout(maxW, maxH);
+        }
+        dlg.show();
     }
 
     private void showRatingDialog() {
@@ -2071,7 +2493,7 @@ public class ReaderActivity extends Activity {
                 "5 نجوم — استثنائي" + (cur == 5 ? " (الحالي)" : ""),
                 "إزالة التقييم"
         };
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("تقييمي لـ: " + bookTitle)
                 .setItems(stars, (d, which) -> {
                     int val = which < 5 ? (which + 1) : 0;
@@ -2089,7 +2511,7 @@ public class ReaderActivity extends Activity {
         for (int i = 0; i < keys.length; i++) {
             checked[i] = prefs.getBoolean(keys[i] + bookKey, false);
         }
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("إضافة إلى...")
                 .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> {
                     checked[which] = isChecked;

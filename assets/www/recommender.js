@@ -1494,17 +1494,46 @@
       return out;
     };
 
+    const interleaveLengthRatio = (arr) => {
+      if (!Array.isArray(arr) || !arr.length) return arr || [];
+      if (prefLength !== 'short' && prefLength !== 'long') return arr;
+      const isMatch = (b) => {
+        const pg = Number(b && b.pages) || 260;
+        return prefLength === 'short' ? (pg < 250) : (pg >= 250);
+      };
+      const primary = [];
+      const secondary = [];
+      for (const x of arr) {
+        if (isMatch(x)) primary.push(x);
+        else secondary.push(x);
+      }
+      if (!primary.length || !secondary.length) return arr;
+      const mixed = [];
+      let pi = 0, si = 0;
+      while (pi < primary.length || si < secondary.length) {
+        for (let k = 0; k < 4 && pi < primary.length; k++) mixed.push(primary[pi++]);
+        if (si < secondary.length) mixed.push(secondary[si++]);
+        if (pi >= primary.length && si < secondary.length) {
+          while (si < secondary.length) mixed.push(secondary[si++]);
+        }
+        if (si >= secondary.length && pi < primary.length) {
+          while (pi < primary.length) mixed.push(primary[pi++]);
+        }
+      }
+      return mixed;
+    };
+
     // Total shelf budget = 40 -> exact 70% = 28 cards, 20% = 8 cards, 10% = 4 cards
-    const personal70 = takeUnique(scoredPersonal, 28);
-    const horizon20 = takeUnique(scoredHorizon, 8);
-    const explore10 = takeUnique(scoredExplore, 4);
+    const personal70 = interleaveLengthRatio(takeUnique(scoredPersonal, 28));
+    const horizon20 = interleaveLengthRatio(takeUnique(scoredHorizon, 8));
+    const explore10 = interleaveLengthRatio(takeUnique(scoredExplore, 4));
 
     // Interleaved 70 / 20 / 10 full feed for the lower browsable grid (7 : 2 : 1 cadence)
     const feed70Pool = scoredPersonal.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'personal' }));
     const feed20Pool = scoredHorizon.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'horizon' }));
     const feed10Pool = scoredExplore.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'explore' }));
 
-    const combinedFeed = [];
+    const combinedFeedRaw = [];
     const seenFeed = new Set();
     const pullNext = (arr) => {
       while (arr.length) {
@@ -1519,11 +1548,12 @@
     };
     while (feed70Pool.length || feed20Pool.length || feed10Pool.length) {
       let pushed = false;
-      for (let i = 0; i < 7; i++) { const x = pullNext(feed70Pool); if (x) { combinedFeed.push(x); pushed = true; } }
-      for (let i = 0; i < 2; i++) { const x = pullNext(feed20Pool); if (x) { combinedFeed.push(x); pushed = true; } }
-      for (let i = 0; i < 1; i++) { const x = pullNext(feed10Pool); if (x) { combinedFeed.push(x); pushed = true; } }
+      for (let i = 0; i < 7; i++) { const x = pullNext(feed70Pool); if (x) { combinedFeedRaw.push(x); pushed = true; } }
+      for (let i = 0; i < 2; i++) { const x = pullNext(feed20Pool); if (x) { combinedFeedRaw.push(x); pushed = true; } }
+      for (let i = 0; i < 1; i++) { const x = pullNext(feed10Pool); if (x) { combinedFeedRaw.push(x); pushed = true; } }
       if (!pushed) break;
     }
+    const combinedFeed = interleaveLengthRatio(combinedFeedRaw);
 
     // Dynamic reason headers
     const topRecentTitle = profile.recentSources[0] ? profile.recentSources[0].title.split('—')[0].trim() : '';
@@ -1542,9 +1572,9 @@
       personal70,
       horizon20,
       explore10,
-      personalFull: scoredPersonal.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'personal' })),
-      horizonFull: scoredHorizon.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'horizon' })),
-      exploreFull: scoredExplore.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'explore' })),
+      personalFull: interleaveLengthRatio(scoredPersonal.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'personal' }))),
+      horizonFull: interleaveLengthRatio(scoredHorizon.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'horizon' }))),
+      exploreFull: interleaveLengthRatio(scoredExplore.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'explore' }))),
       combinedFeed,
       personalSubtitle,
       horizonSubtitle: bridgeReason,
