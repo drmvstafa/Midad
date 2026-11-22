@@ -344,7 +344,7 @@ main#mainScroll::-webkit-scrollbar,
   position: absolute;
   top: 0; left: 0; right: 0;
   display: flex; align-items: center; gap: 12px;
-  padding: 10px 20px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1388,7 +1388,7 @@ html[data-density="dense"] .lib-grid:not(.compact) {
 
 /* ---------- Responsive: Tablet & Phone ---------- */
 @media (max-width: 680px) {
-  .top-bar { padding: 8px 10px; gap: 6px; }
+  .top-bar { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; gap: 6px; }
   .top-brand-txt small { display: none; }
   .midad-logo-wordmark { height: 20px; }
   .top-streak-pill { height: 32px; padding: 0 8px; font-size: 12px; gap: 3px; }

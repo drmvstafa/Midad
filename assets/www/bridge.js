@@ -188,6 +188,7 @@
   }
 
   function isAndroid() { return !!N; }
+  function isIOS() { return !!(N && N._ios) || (/iPad|iPhone|iPod/.test(navigator.userAgent || '') && !window.MSStream); }
   function has1DM() { return N ? (N.has1DM() || '') : ''; }
   function send1DM(url, title, referer) { return N ? !!N.send1DM(url, title, referer || '') : false; }
 
@@ -652,7 +653,7 @@
   }
 
   window.KTB = {
-    isAndroid, http, abortHttp, solveWeb, cancelSolve, cb, ev,
+    isAndroid, isIOS, http, abortHttp, solveWeb, cancelSolve, cb, ev,
     has1DM, send1DM, downloadBook, registerSavedDownload, cancelDownload, removeDownload, getDownloads,
     openBook, openInternalReader: openBook, openExternalReader, pickLocalBook, getLocalBooks, removeLocalBook, deleteBook, restoreHiddenBooks,
     hasStorageAccess, requestStorageAccess, pickBookFolder, scanDeviceBooks, getPdfPageCount, extractPdfCoverAsync, getReaderTelemetry,
