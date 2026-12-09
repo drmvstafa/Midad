@@ -17,11 +17,14 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.pdf.PdfRenderer;
@@ -48,6 +51,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -83,12 +87,17 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -96,6 +105,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.PriorityBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
@@ -103,9 +115,9 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Built-in high-performance multi-format reader for Midad:
- * PDF, EPUB, FB2, TXT/MD, HTML, CBZ, and DRM-free MOBI/PRC.
- * Supports persistent last-page/scroll resume, page bookmarks,
- * and persistent yellow/green/blue/pink sentence highlights.
+ * PDF, EPUB, DOCX, RTF, FB2, TXT/MD, HTML, CBZ, and DRM-free MOBI/PRC.
+ * Features priority-scheduled page rendering, E-Ink & contrast boost, PDF text reflow,
+ * dictionary/Wikipedia lookup, full-text search, and multi-format annotations export.
  */
 public class ReaderActivity extends Activity {
     public static final String EXTRA_URI = "uri";
@@ -116,9 +128,10 @@ public class ReaderActivity extends Activity {
     private static final int MODE_SEPIA = 1;
     private static final int MODE_LIGHT = 2;
     private static final int MODE_SAGE = 3;
+    private static final int MODE_EINK = 4;
 
     private static final int KIND_PDF = 0;
-    private static final int KIND_WEB = 1; // EPUB, FB2, TXT, HTML, MOBI
+    private static final int KIND_WEB = 1; // EPUB, DOCX, RTF, FB2, TXT, HTML, MOBI
     private static final int KIND_CBZ = 2;
 
     private String bookUriStr;
@@ -128,8 +141,51 @@ public class ReaderActivity extends Activity {
     private SharedPreferences prefs;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final ExecutorService renderPool = Executors.newSingleThreadExecutor();
+    private volatile int currentPdfPage = 0;
+    private final ExecutorService renderPool = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new PriorityBlockingQueue<Runnable>(32, (a, b) -> {
+                int pA = (a instanceof PageRenderTask) ? ((PageRenderTask) a).priority : 0;
+                int pB = (b instanceof PageRenderTask) ? ((PageRenderTask) b).priority : 0;
+                if (pA != pB) return Integer.compare(pA, pB);
+                if (a instanceof PageRenderTask && b instanceof PageRenderTask) {
+                    int cur = currentPdfPage;
+                    return Integer.compare(Math.abs(((PageRenderTask) a).page - cur), Math.abs(((PageRenderTask) b).page - cur));
+                }
+                return 0;
+            }));
+    private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
+    private final java.util.Set<Integer> inFlightRenderPages = ConcurrentHashMap.newKeySet();
+    private final ConcurrentHashMap<Integer, Float> pdfPageAspectCache = new ConcurrentHashMap<>();
+    private final RectF tmpStrokeRect = new RectF();
+    private volatile boolean isPdfFlinging = false;
+    private Runnable pendingSaveRunnable;
+    private long lastTelemetryWriteAt = 0L;
     private final Object pdfLock = new Object();
+    private volatile boolean closing = false;
+
+    private static final class PageRenderTask implements Runnable {
+        final int page;
+        final int priority; // 0 = visible, 1 = prefetch
+        final Runnable body;
+        final java.util.Set<Integer> inFlight;
+
+        PageRenderTask(int page, int priority, java.util.Set<Integer> inFlight, Runnable body) {
+            this.page = page;
+            this.priority = priority;
+            this.inFlight = inFlight;
+            this.body = body;
+        }
+
+        @Override
+        public void run() {
+            try {
+                body.run();
+            } finally {
+                if (inFlight != null) inFlight.remove(page);
+            }
+        }
+    }
 
     private int readMode = MODE_DARK;
     private int fontSizePx = 19;
@@ -138,6 +194,10 @@ public class ReaderActivity extends Activity {
     private int fontStyleIdx = 0;  // 0=sans-serif, 1=serif (Naskh-like)
     private boolean justifyText = true;
     private int dimmerPct = 0;     // 0..70 night filter/dimmer
+    private int pdfContrastLevel = 0; // 0=normal, 1=dark ink, 2=high contrast scan
+    private boolean showMiniStatusBar = false;
+    private boolean tapZonesEnabled = false;
+    private boolean pdfReflowActive = false;
     private boolean cropPdfMargins = false;
     private boolean keepScreenAwake = true;
     private boolean volKeysNav = true;
@@ -167,6 +227,21 @@ public class ReaderActivity extends Activity {
     private int activePenSizeIdx = 1; // 0=thin, 1=medium, 2=thick
     private final JSONArray bookmarksArr = new JSONArray();
     private final JSONArray highlightsArr = new JSONArray();
+    private static final String[] BOOKMARK_RIBBON_PALETTE = {
+            "#B91C1C",
+            "#0F766E",
+            "#B45309",
+            "#4338CA",
+            "#9D174D",
+            "#0369A1",
+            "#C2410C",
+            "#6D28D9",
+            "#15803D",
+            "#7C2D12"
+    };
+    private BookmarkRibbonView webBookmarkRibbon;
+    private int lastAnimatedBookmarkIdx = -1;
+    private long lastAnimatedBookmarkTs = 0L;
     private final Map<Integer, List<HighlightStroke>> pdfHighlightsByPage = new HashMap<>();
     private final List<HighlightStroke> hlUndoOps = new ArrayList<>();
     private final List<HighlightStroke> hlRedoOps = new ArrayList<>();
@@ -215,11 +290,12 @@ public class ReaderActivity extends Activity {
     private TextView externalQuickBtn;
     private TextView detailsQuickBtn;
     private TextView sideToolQuickBtn;
+    private TextView cropBtn;
     private TextView translateBtn;
     private TextView menuBtn;
     private final Map<String, TextView> toolbarBtnMap = new HashMap<>();
     private final List<String> pinnedTopTools = new ArrayList<>();
-    private static final String DEFAULT_PINNED_TOOLS = "search,pen,translate,mode";
+    private static final String DEFAULT_PINNED_TOOLS = "search,pen,crop,translate,mode";
     private boolean readerRestrictComicWeb = false;
     private LinearLayout botChapRow;
     private TextView botChapTv;
@@ -244,21 +320,24 @@ public class ReaderActivity extends Activity {
     private File pdfSourceFile;
     private SimplePdfTextExtractor pdfExtractor;
     private int pdfPageCount = 0;
-    private int currentPdfPage = 0;
     private volatile int visFirst = 0;
     private volatile int visLast = 2;
     private float pdfAspectRatio = 1.38f;
     private final RectF pdfCropRect = new RectF(0f, 0f, 1f, 1f);
+    private final java.util.Map<Integer, RectF> pdfCropCache = new java.util.concurrent.ConcurrentHashMap<>();
     private ListView pdfList;
     private PdfAdapter pdfAdapter;
     private LruCache<Integer, Bitmap> pageCache;
     private ColorMatrixColorFilter darkPdfFilter;
     private ColorMatrixColorFilter sepiaPdfFilter;
     private ColorMatrixColorFilter sagePdfFilter;
+    private ColorMatrixColorFilter lightPdfFilter;
+    private ColorMatrixColorFilter einkPdfFilter;
+    private TextView miniStatusTv;
     private boolean userSeeking = false;
     private final List<File> cbzImages = new ArrayList<>();
 
-    // Reflowable WebView state (EPUB, FB2, TXT, HTML, MOBI)
+    // Reflowable WebView state (EPUB, DOCX, RTF, FB2, TXT, HTML, MOBI)
     private WebView epubWeb;
     private File workDir;
     private final List<ChapterEntry> chapters = new ArrayList<>();
@@ -295,7 +374,7 @@ public class ReaderActivity extends Activity {
     }
 
     private boolean isWebDisplaying() {
-        return epubWeb != null && (bookKind == KIND_WEB || (showingTranslatedBook && pdfWasSwitchedToTranslatedWeb));
+        return epubWeb != null && (bookKind == KIND_WEB || pdfReflowActive || (showingTranslatedBook && pdfWasSwitchedToTranslatedWeb));
     }
 
     private static class ChapterEntry {
@@ -348,14 +427,16 @@ public class ReaderActivity extends Activity {
             return;
         }
         prefs = getSharedPreferences("waraq_reader", MODE_PRIVATE);
-        readMode = prefs.getInt("mode", MODE_SEPIA);
+        readMode = Math.max(0, Math.min(4, prefs.getInt("mode", MODE_SEPIA)));
         fontSizePx = prefs.getInt("epub_font", 19);
         lineHeightIdx = Math.max(0, Math.min(2, prefs.getInt("line_h", 1)));
         marginIdx = Math.max(0, Math.min(2, prefs.getInt("margin_idx", 1)));
         fontStyleIdx = Math.max(0, Math.min(1, prefs.getInt("font_style", 0)));
         justifyText = prefs.getBoolean("justify", true);
         dimmerPct = Math.max(0, Math.min(70, prefs.getInt("dimmer_pct", 0)));
-        cropPdfMargins = prefs.getBoolean("crop_pdf", false);
+        pdfContrastLevel = Math.max(0, Math.min(2, prefs.getInt("pdf_contrast", 0)));
+        showMiniStatusBar = prefs.getBoolean("mini_status_v2", false);
+        tapZonesEnabled = prefs.getBoolean("tap_zones_v2", false);
         keepScreenAwake = prefs.getBoolean("keep_awake", true);
         volKeysNav = prefs.getBoolean("vol_keys", true);
         hapticsEnabled = prefs.getBoolean("haptics_enabled", true);
@@ -374,9 +455,10 @@ public class ReaderActivity extends Activity {
         bookTitle = it.getStringExtra(EXTRA_TITLE);
         if (TextUtils.isEmpty(bookTitle)) bookTitle = !TextUtils.isEmpty(bookName) ? bookName : "قارئ مداد";
         bookKey = String.valueOf((bookUriStr == null ? "" : bookUriStr).hashCode());
+        cropPdfMargins = prefs.getBoolean("crop_pdf_" + bookKey, prefs.getBoolean("crop_pdf", false));
 
         Window w = getWindow();
-        int preBg = readMode == MODE_DARK ? Color.parseColor("#141517") : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd") : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : Color.parseColor("#f1f5f9")));
+        int preBg = readMode == MODE_DARK ? Color.parseColor("#141517") : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd") : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : (readMode == MODE_EINK ? Color.WHITE : Color.parseColor("#f1f5f9"))));
         lastChromeBg = preBg;
         lastChromeBarBg = readMode == MODE_DARK ? Color.parseColor("#F01b1c1f") : preBg;
         w.setStatusBarColor(preBg);
@@ -447,6 +529,12 @@ public class ReaderActivity extends Activity {
         } else if (lower.contains(".epub")) {
             bookKind = KIND_WEB;
             setupWebBookMode("epub");
+        } else if (lower.contains(".docx")) {
+            bookKind = KIND_WEB;
+            setupWebBookMode("docx");
+        } else if (lower.contains(".rtf")) {
+            bookKind = KIND_WEB;
+            setupWebBookMode("rtf");
         } else if (lower.contains(".fb2")) {
             bookKind = KIND_WEB;
             setupWebBookMode("fb2");
@@ -469,7 +557,8 @@ public class ReaderActivity extends Activity {
             renderPool.execute(() -> {
                 String detected = sniffFormat();
                 ui.post(() -> {
-                    if ("epub".equals(detected) || "fb2".equals(detected) || "html".equals(detected)
+                    if ("epub".equals(detected) || "docx".equals(detected) || "rtf".equals(detected)
+                            || "fb2".equals(detected) || "html".equals(detected)
                             || "txt".equals(detected) || "mobi".equals(detected)) {
                         bookKind = KIND_WEB;
                         setupWebBookMode(detected);
@@ -489,13 +578,15 @@ public class ReaderActivity extends Activity {
     private String sniffFormat() {
         try (InputStream in = openUriStream()) {
             if (in == null) return "pdf";
-            byte[] head = new byte[128];
+            byte[] head = new byte[256];
             int n = in.read(head);
             if (n <= 0) return "pdf";
             String s = new String(head, 0, n, StandardCharsets.ISO_8859_1);
             if (s.startsWith("%PDF")) return "pdf";
             if (n >= 68 && new String(head, 60, 8, StandardCharsets.ISO_8859_1).equals("BOOKMOBI")) return "mobi";
+            if (s.startsWith("{\\rtf")) return "rtf";
             if (head[0] == 'P' && head[1] == 'K') {
+                if (s.contains("word/") || s.contains("[Content_Types].xml")) return "docx";
                 return s.contains("mimetype") || s.contains("epub") ? "epub" : "cbz";
             }
             String trim = s.trim().toLowerCase(Locale.ROOT);
@@ -522,13 +613,37 @@ public class ReaderActivity extends Activity {
         });
     }
 
-    private void initFilters() {
+    private void rebuildPdfColorFilters() {
+        ColorMatrix contrastPre = new ColorMatrix();
+        if (pdfContrastLevel == 1) {
+            float c = 1.28f, b = -28f;
+            contrastPre.set(new float[]{
+                    c, 0f, 0f, 0f, b,
+                    0f, c, 0f, 0f, b,
+                    0f, 0f, c, 0f, b,
+                    0f, 0f, 0f, 1f, 0f
+            });
+        } else if (pdfContrastLevel == 2) {
+            ColorMatrix sat = new ColorMatrix();
+            sat.setSaturation(0f);
+            float c = 1.65f, b = -76f;
+            ColorMatrix boost = new ColorMatrix(new float[]{
+                    c, 0f, 0f, 0f, b,
+                    0f, c, 0f, 0f, b,
+                    0f, 0f, c, 0f, b,
+                    0f, 0f, 0f, 1f, 0f
+            });
+            sat.postConcat(boost);
+            contrastPre = sat;
+        }
+
         ColorMatrix dark = new ColorMatrix(new float[]{
                 -0.753f, 0f, 0f, 0f, 214f,
                 0f, -0.737f, 0f, 0f, 210f,
                 0f, 0f, -0.690f, 0f, 200f,
                 0f, 0f, 0f, 1f, 0f
         });
+        if (pdfContrastLevel > 0) dark.preConcat(contrastPre);
         darkPdfFilter = new ColorMatrixColorFilter(dark);
 
         ColorMatrix sepia = new ColorMatrix(new float[]{
@@ -537,6 +652,7 @@ public class ReaderActivity extends Activity {
                 0f, 0f, 0.83f, 0f, 0f,
                 0f, 0f, 0f, 1f, 0f
         });
+        if (pdfContrastLevel > 0) sepia.preConcat(contrastPre);
         sepiaPdfFilter = new ColorMatrixColorFilter(sepia);
 
         ColorMatrix sage = new ColorMatrix(new float[]{
@@ -545,7 +661,36 @@ public class ReaderActivity extends Activity {
                 0f, 0f, 0.86f, 0f, 2f,
                 0f, 0f, 0f, 1f, 0f
         });
+        if (pdfContrastLevel > 0) sage.preConcat(contrastPre);
         sagePdfFilter = new ColorMatrixColorFilter(sage);
+
+        lightPdfFilter = pdfContrastLevel > 0 ? new ColorMatrixColorFilter(contrastPre) : null;
+
+        ColorMatrix einkSat = new ColorMatrix();
+        einkSat.setSaturation(0f);
+        float ec = pdfContrastLevel == 2 ? 1.80f : (pdfContrastLevel == 1 ? 1.48f : 1.24f);
+        float eb = pdfContrastLevel == 2 ? -86f : (pdfContrastLevel == 1 ? -46f : -22f);
+        ColorMatrix einkBoost = new ColorMatrix(new float[]{
+                ec, 0f, 0f, 0f, eb,
+                0f, ec, 0f, 0f, eb,
+                0f, 0f, ec, 0f, eb,
+                0f, 0f, 0f, 1f, 0f
+        });
+        einkSat.postConcat(einkBoost);
+        einkPdfFilter = new ColorMatrixColorFilter(einkSat);
+    }
+
+    private ColorMatrixColorFilter getActivePdfColorFilter() {
+        if (bookKind != KIND_PDF) return null;
+        if (readMode == MODE_DARK) return darkPdfFilter;
+        if (readMode == MODE_SEPIA) return sepiaPdfFilter;
+        if (readMode == MODE_SAGE) return sagePdfFilter;
+        if (readMode == MODE_EINK) return einkPdfFilter;
+        return lightPdfFilter;
+    }
+
+    private void initFilters() {
+        rebuildPdfColorFilters();
 
         int maxMemKb = (int) (Runtime.getRuntime().maxMemory() / 1024);
         int cacheKb = Math.min(72 * 1024, Math.max(20 * 1024, maxMemKb / 3));
@@ -590,25 +735,16 @@ public class ReaderActivity extends Activity {
                 WindowInsetsController ic = decor.getWindowInsetsController();
                 if (ic != null) {
                     ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                    if (!barsVisible) {
-                        ic.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-                    } else {
-                        ic.hide(WindowInsets.Type.statusBars());
-                        ic.show(WindowInsets.Type.navigationBars());
-                    }
+                    ic.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
                 }
             }
             int vis = decor.getSystemUiVisibility();
             vis |= View.SYSTEM_UI_FLAG_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
-            if (!barsVisible) {
-                vis |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-            } else {
-                vis &= ~View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
-            }
             decor.setSystemUiVisibility(vis);
         } catch (Exception ignored) { }
     }
@@ -642,6 +778,13 @@ public class ReaderActivity extends Activity {
         dimmerOverlay.setFocusable(false);
         dimmerOverlay.setVisibility(View.GONE);
         root.addView(dimmerOverlay, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        webBookmarkRibbon = new BookmarkRibbonView();
+        webBookmarkRibbon.setVisibility(View.GONE);
+        FrameLayout.LayoutParams webRibbonLp = new FrameLayout.LayoutParams(dp(34), dp(58), Gravity.TOP | Gravity.END);
+        webRibbonLp.topMargin = 0;
+        webRibbonLp.setMarginEnd(dp(18));
+        root.addView(webBookmarkRibbon, webRibbonLp);
 
         // Top container holding main bar + collapsible PDF highlight palette
         LinearLayout topWrap = new LinearLayout(this);
@@ -682,6 +825,7 @@ public class ReaderActivity extends Activity {
         translateBtn = makePillBtn("ترجمة", v -> showTranslateMenuDialog(""));
         screenTrQuickBtn = makePillBtn("ترجمة شاشة", v -> startCropTranslateFlow(true));
         settingsBtn = makePillBtn("خصائص Aa", v -> showReaderSettingsDialog());
+        cropBtn = makePillBtn(cropPdfMargins ? "✓ قص الحواف" : "قص الحواف", v -> toggleCropPdfMargins());
         extraBtn = makePillBtn("الفصول", v -> handleExtraAction());
         modeBtn = makePillBtn("داكن", v -> cycleMode());
         ratingQuickBtn = makePillBtn("تقييم", v -> showRatingDialog());
@@ -709,6 +853,7 @@ public class ReaderActivity extends Activity {
         toolbarBtnMap.put("bookmark", bookmarkBtn);
         toolbarBtnMap.put("notes", notesBtn);
         toolbarBtnMap.put("settings", settingsBtn);
+        toolbarBtnMap.put("crop", cropBtn);
         toolbarBtnMap.put("chapters", extraBtn);
         toolbarBtnMap.put("rating", ratingQuickBtn);
         toolbarBtnMap.put("shelf", shelfQuickBtn);
@@ -874,11 +1019,45 @@ public class ReaderActivity extends Activity {
 
         root.addView(botBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
 
+        miniStatusTv = new TextView(this);
+        miniStatusTv.setTextSize(10.5f);
+        miniStatusTv.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        miniStatusTv.setPadding(dp(10), dp(3), dp(10), dp(3));
+        miniStatusTv.setGravity(Gravity.CENTER);
+        miniStatusTv.setSingleLine(true);
+        miniStatusTv.setEllipsize(TextUtils.TruncateAt.END);
+        miniStatusTv.setVisibility(View.GONE);
+        FrameLayout.LayoutParams miniLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        miniLp.bottomMargin = dp(8);
+        root.addView(miniStatusTv, miniLp);
+
         buildFloatingSideAssistant();
 
         applyResponsiveBarSizing(getResources().getConfiguration());
         setContentView(root);
         applyImmersiveFullscreen();
+    }
+
+    private void updateMinimalStatusStrip() {
+        if (miniStatusTv == null) return;
+        if (!showMiniStatusBar || barsVisible) {
+            if (miniStatusTv.getVisibility() != View.GONE) miniStatusTv.setVisibility(View.GONE);
+            return;
+        }
+        String text = pageInfoTv != null && pageInfoTv.getText() != null ? pageInfoTv.getText().toString() : "";
+        int chIdx = resolveActiveChapterIndex();
+        if (chIdx >= 0 && chIdx < chapters.size()) {
+            String ct = chapters.get(chIdx).title;
+            if (!TextUtils.isEmpty(ct)) {
+                text = TextUtils.isEmpty(text) ? ct : (ct + "  •  " + text);
+            }
+        }
+        if (!text.equals(miniStatusTv.getText().toString())) {
+            miniStatusTv.setText(text);
+        }
+        if (miniStatusTv.getVisibility() != View.VISIBLE) {
+            miniStatusTv.setVisibility(View.VISIBLE);
+        }
     }
 
     private void updatePageLabel(int idx, int total) {
@@ -889,6 +1068,7 @@ public class ReaderActivity extends Activity {
         if (prevChapBtn != null) prevChapBtn.setAlpha(safeIdx > 0 ? 1f : 0.42f);
         if (nextChapBtn != null) nextChapBtn.setAlpha(safeIdx < safeTotal - 1 ? 1f : 0.42f);
         updateBottomChapterBar();
+        updateMinimalStatusStrip();
     }
 
     private int resolveActiveChapterIndex() {
@@ -968,6 +1148,15 @@ public class ReaderActivity extends Activity {
                     Color.parseColor("#047857")
             };
         }
+        else if (readMode == MODE_EINK) {
+            return new int[]{
+                    Color.parseColor("#ffffff"),
+                    Color.parseColor("#F8ffffff"),
+                    Color.parseColor("#000000"),
+                    Color.parseColor("#ececec"),
+                    Color.parseColor("#000000")
+            };
+        }
         return new int[]{
                 Color.parseColor("#f1f5f9"),
                 Color.parseColor("#F5ffffff"),
@@ -985,7 +1174,7 @@ public class ReaderActivity extends Activity {
     }
 
     private static final String[] ALL_DOCKABLE_TOOL_IDS = new String[]{
-            "search", "pen", "marker", "undo", "redo", "hl",
+            "search", "pen", "marker", "undo", "redo", "hl", "crop",
             "translate", "screenshot_tr", "mode", "bookmark", "notes",
             "settings", "chapters", "rating", "shelf", "share", "external", "details", "side_tool"
     };
@@ -997,6 +1186,7 @@ public class ReaderActivity extends Activity {
         if ("undo".equals(id)) return "↩ تراجع (قلم / تظليل)";
         if ("redo".equals(id)) return "↪ إعادة الخط المُتراجع عنه";
         if ("hl".equals(id)) return "تظليل سطور PDF بالمستطيل";
+        if ("crop".equals(id)) return "قص الحواف الفارغة تلقائياً";
         if ("translate".equals(id)) return "ترجمة (فوري / صفحة)";
         if ("screenshot_tr".equals(id)) return "لقطة شاشة ← Google Translate";
         if ("mode".equals(id)) return "المظهر (داكن/دافئ/مريح/نهاري)";
@@ -1024,6 +1214,14 @@ public class ReaderActivity extends Activity {
                 }
             }
         }
+        if (prefs != null && !prefs.getBoolean("migrated_crop_btn_v1", false)) {
+            if (!pinnedTopTools.contains("crop")) {
+                int insertAt = pinnedTopTools.indexOf("pen");
+                pinnedTopTools.add(insertAt >= 0 ? insertAt + 1 : Math.min(2, pinnedTopTools.size()), "crop");
+                savePinnedTopTools();
+            }
+            prefs.edit().putBoolean("migrated_crop_btn_v1", true).apply();
+        }
     }
 
     private boolean toolbarBtnExistsOrValid(String id) {
@@ -1043,6 +1241,7 @@ public class ReaderActivity extends Activity {
 
     private boolean isToolVisibleForBookFormat(String id) {
         if ("hl".equals(id)) return bookKind == KIND_PDF;
+        if ("crop".equals(id)) return bookKind == KIND_PDF || bookKind == KIND_CBZ;
         if (readerRestrictComicWeb) {
             return !"hl".equals(id) && !"pen".equals(id) && !"marker".equals(id)
                     && !"undo".equals(id) && !"redo".equals(id) && !"translate".equals(id) && !"search".equals(id);
@@ -1073,6 +1272,7 @@ public class ReaderActivity extends Activity {
             int[] p = getReaderThemePalette();
             styleBtnContainer(topBar, p[3], p[2], p[4]);
             updateBookmarkBtnState();
+            updateCropBtnState();
             updateUndoRedoVisuals();
         }
     }
@@ -1254,6 +1454,13 @@ public class ReaderActivity extends Activity {
                 c.drawRect(ox + 4 * u, oy + 6 * u, ox + 17 * u, oy + 11 * u, pStroke);
                 c.drawLine(ox + 4 * u, oy + 16 * u, ox + 20 * u, oy + 16 * u, pStroke);
                 c.drawLine(ox + 4 * u, oy + 20 * u, ox + 15 * u, oy + 20 * u, pStroke);
+            } else if ("crop".equals(kind)) {
+                c.drawLine(ox + 6 * u, oy + 3 * u, ox + 6 * u, oy + 18 * u, pStroke);
+                c.drawLine(ox + 6 * u, oy + 18 * u, ox + 21 * u, oy + 18 * u, pStroke);
+                c.drawLine(ox + 3 * u, oy + 6 * u, ox + 18 * u, oy + 6 * u, pStroke);
+                c.drawLine(ox + 18 * u, oy + 6 * u, ox + 18 * u, oy + 21 * u, pStroke);
+                c.drawLine(ox + 9.5f * u, oy + 10.5f * u, ox + 14.5f * u, oy + 10.5f * u, pStroke);
+                c.drawLine(ox + 9.5f * u, oy + 13.5f * u, ox + 14.5f * u, oy + 13.5f * u, pStroke);
             } else if ("search".equals(kind)) {
                 c.drawCircle(ox + 10.5f * u, oy + 10.5f * u, 6.2f * u, pStroke);
                 c.drawLine(ox + 15 * u, oy + 15 * u, ox + 20 * u, oy + 20 * u, pStroke);
@@ -1901,6 +2108,7 @@ public class ReaderActivity extends Activity {
         if (readMode == MODE_DARK) modeBtn.setText("داكن");
         else if (readMode == MODE_SEPIA) modeBtn.setText("دافئ");
         else if (readMode == MODE_SAGE) modeBtn.setText("مريح");
+        else if (readMode == MODE_EINK) modeBtn.setText("حبر");
         else modeBtn.setText("نهاري");
 
         try {
@@ -1974,6 +2182,15 @@ public class ReaderActivity extends Activity {
         syncPenPaletteUi();
         syncHlPaletteUi();
         updateBookmarkBtnState();
+        if (miniStatusTv != null) {
+            GradientDrawable mBg = new GradientDrawable();
+            mBg.setColor(Color.argb(200, Color.red(barBg), Color.green(barBg), Color.blue(barBg)));
+            mBg.setCornerRadius(dp(12));
+            mBg.setStroke(dp(1), Color.argb(38, Color.red(fg), Color.green(fg), Color.blue(fg)));
+            miniStatusTv.setBackground(mBg);
+            miniStatusTv.setTextColor(fg);
+            updateMinimalStatusStrip();
+        }
 
         if (pdfList != null && pdfAdapter != null) {
             pdfAdapter.notifyDataSetChanged();
@@ -1994,16 +2211,17 @@ public class ReaderActivity extends Activity {
             } else if (child instanceof TextView && child != titleTv && child != pageInfoTv && child != botChapTv) {
                 TextView tv = (TextView) child;
                 boolean hlActive = (child == hlModeBtn && pdfHighlightMode);
+                boolean cropActive = (child == cropBtn && cropPdfMargins);
                 boolean penActive = (child == penModeBtn && penMode && !"marker".equals(activePenTool));
                 boolean markerActive = (child == markerQuickBtn && penMode && "marker".equals(activePenTool));
                 GradientDrawable gd = new GradientDrawable();
-                gd.setColor(hlActive || markerActive ? Color.parseColor("#eab308") : (penActive ? accent : btnBg));
-                gd.setStroke(dp(1), (hlActive || markerActive || penActive) ? accent : strokeClr);
+                gd.setColor(hlActive || markerActive ? Color.parseColor("#eab308") : ((penActive || cropActive) ? accent : btnBg));
+                gd.setStroke(dp(1), (hlActive || markerActive || penActive || cropActive) ? accent : strokeClr);
                 gd.setCornerRadius(dp(11));
                 tv.setBackground(gd);
                 if (hlActive || markerActive) {
                     tv.setTextColor(Color.parseColor("#0f172a"));
-                } else if (penActive) {
+                } else if (penActive || cropActive) {
                     tv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE);
                 } else {
                     tv.setTextColor(child == modeBtn ? accent : fg);
@@ -2227,6 +2445,7 @@ public class ReaderActivity extends Activity {
         else if ("undo".equals(id)) performSmartUndo();
         else if ("redo".equals(id)) performSmartRedo();
         else if ("hl".equals(id)) togglePdfHighlightMode();
+        else if ("crop".equals(id)) toggleCropPdfMargins();
         else if ("translate".equals(id)) showTranslateMenuDialog("");
         else if ("screenshot_tr".equals(id)) startCropTranslateFlow(true);
         else if ("mode".equals(id)) cycleMode();
@@ -2449,10 +2668,18 @@ public class ReaderActivity extends Activity {
         }
         mh.addItem("screenshot_tr", "screenshot_tr", "ترجمة جزء من الشاشة", "التقاط منطقة من الصفحة عبر Google Translate", () -> startCropTranslateFlow(true));
         mh.addItem("mode", "mode", "تبديل المظهر والألوان", "نهاري، ورق دافئ، مريح للعين، داكن", this::cycleMode);
+        if (bookKind == KIND_PDF || bookKind == KIND_CBZ) {
+            mh.addItem("crop", "crop", cropPdfMargins ? "إيقاف قص الحواف الفارغة ✓" : "قص الحواف التلقائي للنص", "إزالة الهوامش البيضاء الكبيرة تلقائياً صفحة بصفحة", this::toggleCropPdfMargins);
+        }
+        if (bookKind == KIND_PDF) {
+            mh.addItem("", "settings", pdfReflowActive ? "العودة لصفحات PDF الأصلية" : "إعادة تنسيق نص PDF (Reflow)", "تحويل نص PDF إلى فقرات مريحة متجاوبة مثل EPUB", this::togglePdfReflowMode);
+        }
+        mh.addItem("", "search", "قاموس وموسوعة (ويكيبيديا)", "بحث فوري عن معنى كلمة أو ملخص معرفي", () -> promptDictionaryLookup(""));
         mh.addItem("settings", "settings", "الخط وإعدادات العرض (Aa)", "تعديل الحجم، التباعد، الهوامش والسطوع", this::showReaderSettingsDialog);
 
         mh.addSection("الفهرس والعلامات");
         mh.addItem("chapters", "chapters", "فهرس الفصول والتنقل", !chapters.isEmpty() ? (chapters.size() + " فصل متاح") : "التنقل السريع في الصفحات", this::showChapterDialog);
+        mh.addItem("", "notes", "تصدير العلامات والملاحظات", "حفظ الإشارات والتظليلات كملف TXT أو Markdown أو HTML أو JSON", this::showExportAnnotationsMenu);
         mh.addItem("bookmark", "bookmark", hasBm ? "إزالة إشارة هذه الصفحة" : "تعليم الصفحة بإشارة مرجعية", "حفظ الموضع الحالي للعودة إليه لاحقاً", this::toggleCurrentBookmark);
         mh.addItem("notes", "notes", "سجل الإشارات والتظليلات", "استعراض كافة الملاحظات والعلامات", this::showAnnotationsDialog);
 
@@ -2577,7 +2804,7 @@ public class ReaderActivity extends Activity {
     }
 
     private void cycleMode() {
-        readMode = (readMode + 1) % 4;
+        readMode = (readMode + 1) % 5;
         prefs.edit().putInt("mode", readMode).apply();
         animateThemeNext = true;
         applyThemeChrome();
@@ -2596,6 +2823,10 @@ public class ReaderActivity extends Activity {
     }
 
     private void handleExtraAction() {
+        if (pdfReflowActive) {
+            togglePdfReflowMode();
+            return;
+        }
         if (showingTranslatedBook && pdfWasSwitchedToTranslatedWeb) {
             restoreOriginalWebBook();
             return;
@@ -2663,7 +2894,7 @@ public class ReaderActivity extends Activity {
         if (sideEdgeWrap != null && !"none".equals(sideToolAction)) {
             sideEdgeWrap.animate().alpha(barsVisible ? 1f : 0.7f).setDuration(180).start();
         }
-        applyImmersiveFullscreen();
+        updateMinimalStatusStrip();
     }
 
     @Override
@@ -2830,19 +3061,119 @@ public class ReaderActivity extends Activity {
         return bookKind == KIND_WEB ? currentChapter : currentPdfPage;
     }
 
-    private boolean isPageBookmarked(int idx) {
+    private JSONObject getBookmarkForIndex(int idx) {
         for (int i = 0; i < bookmarksArr.length(); i++) {
             JSONObject o = bookmarksArr.optJSONObject(i);
-            if (o != null && o.optInt("idx", -1) == idx) return true;
+            if (o != null && o.optInt("idx", -1) == idx) return o;
         }
-        return false;
+        return null;
+    }
+
+    private boolean isPageBookmarked(int idx) {
+        return getBookmarkForIndex(idx) != null;
+    }
+
+    private int resolveBookmarkColor(JSONObject bm, int fallbackIdx) {
+        if (bm != null) {
+            String hex = bm.optString("color", "").trim();
+            if (!hex.isEmpty()) {
+                try { return Color.parseColor(hex); } catch (Exception ignored) { }
+            }
+        }
+        String defHex = BOOKMARK_RIBBON_PALETTE[Math.abs(fallbackIdx) % BOOKMARK_RIBBON_PALETTE.length];
+        return Color.parseColor(defHex);
+    }
+
+    private String pickNextBookmarkColor() {
+        int cursor = prefs != null ? prefs.getInt("bm_color_cursor", -1) : -1;
+        int next = (cursor + 1) % BOOKMARK_RIBBON_PALETTE.length;
+        String lastUsedHex = "";
+        if (bookmarksArr.length() > 0) {
+            JSONObject last = bookmarksArr.optJSONObject(bookmarksArr.length() - 1);
+            if (last != null) lastUsedHex = last.optString("color", "").trim();
+        }
+        if (BOOKMARK_RIBBON_PALETTE[next].equalsIgnoreCase(lastUsedHex)) {
+            next = (next + 1) % BOOKMARK_RIBBON_PALETTE.length;
+        }
+        if (prefs != null) prefs.edit().putInt("bm_color_cursor", next).apply();
+        return BOOKMARK_RIBBON_PALETTE[next];
+    }
+
+    private static int adjustColorBrightness(int color, float factor) {
+        int a = Color.alpha(color);
+        int r = Math.max(0, Math.min(255, Math.round(Color.red(color) * factor)));
+        int g = Math.max(0, Math.min(255, Math.round(Color.green(color) * factor)));
+        int b = Math.max(0, Math.min(255, Math.round(Color.blue(color) * factor)));
+        return Color.argb(a, r, g, b);
+    }
+
+    private void syncVisiblePdfBookmarkRibbons(boolean animateTarget) {
+        if (pdfList == null) return;
+        for (int i = 0; i < pdfList.getChildCount(); i++) {
+            View child = pdfList.getChildAt(i);
+            if (child instanceof HighlightPageContainer) {
+                ((HighlightPageContainer) child).syncBookmarkRibbon(animateTarget);
+            }
+        }
     }
 
     private void updateBookmarkBtnState() {
-        if (bookmarkBtn == null) return;
-        boolean marked = isPageBookmarked(currentLocIndex());
-        bookmarkBtn.setText(marked ? "★ مُعلّمة" : "☆ تعليم");
-        if (marked) bookmarkBtn.setTextColor(Color.parseColor("#fbbf24"));
+        int loc = currentLocIndex();
+        JSONObject bm = getBookmarkForIndex(loc);
+        boolean marked = bm != null;
+        if (bookmarkBtn != null) {
+            bookmarkBtn.setText(marked ? "★ مُعلّمة" : "☆ تعليم");
+            if (marked) {
+                int col = resolveBookmarkColor(bm, loc);
+                bookmarkBtn.setTextColor(readMode == MODE_DARK ? adjustColorBrightness(col, 1.35f) : col);
+            } else {
+                bookmarkBtn.setTextColor(getReaderThemePalette()[2]);
+            }
+        }
+        if (webBookmarkRibbon != null) {
+            if (isWebDisplaying() && marked) {
+                boolean wasHidden = webBookmarkRibbon.getVisibility() != View.VISIBLE;
+                webBookmarkRibbon.setRibbonColor(resolveBookmarkColor(bm, loc));
+                webBookmarkRibbon.setVisibility(View.VISIBLE);
+                if ((wasHidden || loc == lastAnimatedBookmarkIdx) && (System.currentTimeMillis() - lastAnimatedBookmarkTs) < 1200L) {
+                    lastAnimatedBookmarkIdx = -1;
+                    webBookmarkRibbon.animateDropIn();
+                } else {
+                    webBookmarkRibbon.setTranslationY(0f);
+                    webBookmarkRibbon.setAlpha(1f);
+                    webBookmarkRibbon.setScaleY(1f);
+                }
+            } else {
+                webBookmarkRibbon.animate().cancel();
+                webBookmarkRibbon.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void updateCropBtnState() {
+        if (cropBtn == null) return;
+        cropBtn.setText(cropPdfMargins ? "✓ قص الحواف" : "قص الحواف");
+    }
+
+    private void toggleCropPdfMargins() {
+        cropPdfMargins = !cropPdfMargins;
+        prefs.edit()
+                .putBoolean("crop_pdf", cropPdfMargins)
+                .putBoolean("crop_pdf_" + bookKey, cropPdfMargins)
+                .apply();
+        pdfCropCache.clear();
+        if (pageCache != null) pageCache.evictAll();
+        applyPdfListPadding();
+        if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+        if (topBar != null) {
+            int[] p = getReaderThemePalette();
+            styleBtnContainer(topBar, p[3], p[2], p[4]);
+            updateBookmarkBtnState();
+            updateCropBtnState();
+        }
+        Toast.makeText(this,
+                cropPdfMargins ? "تم تفعيل القص التلقائي للحواف — عرض الكلام بحجم أوضح" : "تم إيقاف قص الحواف واستعادة الصفحة الكاملة",
+                Toast.LENGTH_SHORT).show();
     }
 
     private void toggleCurrentBookmark() {
@@ -2853,6 +3184,7 @@ public class ReaderActivity extends Activity {
                 bookmarksArr.remove(i);
                 saveAnnotations();
                 updateBookmarkBtnState();
+                syncVisiblePdfBookmarkRibbons(false);
                 Toast.makeText(this, "تم إزالة علامة الصفحة", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -2865,10 +3197,14 @@ public class ReaderActivity extends Activity {
                     ? ((idx + 1 < 1 || idx >= chapters.size()) ? ("الفصل " + (idx + 1)) : chapters.get(idx).title)
                     : ("صفحة " + (idx + 1));
             o.put("label", label);
+            o.put("color", pickNextBookmarkColor());
             o.put("ts", System.currentTimeMillis());
             bookmarksArr.put(o);
+            lastAnimatedBookmarkIdx = idx;
+            lastAnimatedBookmarkTs = System.currentTimeMillis();
             saveAnnotations();
             updateBookmarkBtnState();
+            syncVisiblePdfBookmarkRibbons(true);
             Toast.makeText(this, "تم تعليم: " + label, Toast.LENGTH_SHORT).show();
         } catch (Exception ignored) { }
     }
@@ -2895,6 +3231,7 @@ public class ReaderActivity extends Activity {
                 bookmarksArr.remove(pos);
                 saveAnnotations();
                 updateBookmarkBtnState();
+                syncVisiblePdfBookmarkRibbons(false);
             });
         }
 
@@ -2921,7 +3258,7 @@ public class ReaderActivity extends Activity {
         }
 
         if (labels.isEmpty()) {
-            new AlertDialog.Builder(this)
+            newThemedDialogBuilder()
                     .setTitle("العلامات والملاحظات")
                     .setMessage("لا توجد علامات أو تظليلات لهذا الكتاب بعد.\nيمكنك تعليم الصفحة الحالية أو إضافة ملاحظة سريعة الآن.")
                     .setPositiveButton("أضف ملاحظة هنا", (d, w) -> promptQuickPageNote())
@@ -2930,11 +3267,11 @@ public class ReaderActivity extends Activity {
             return;
         }
 
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("العلامات والتظليلات (" + labels.size() + ")")
                 .setItems(labels.toArray(new String[0]), (d, which) -> {
                     String[] opts = {"الانتقال للموضع", "إضافة / تعديل ملاحظة", "حذف هذا العنصر"};
-                    new AlertDialog.Builder(this)
+                    newThemedDialogBuilder()
                             .setItems(opts, (d2, actIdx) -> {
                                 if (actIdx == 0) {
                                     actions.get(which).run();
@@ -2948,19 +3285,37 @@ public class ReaderActivity extends Activity {
                             .show();
                 })
                 .setPositiveButton("+ ملاحظة", (d, w) -> promptQuickPageNote())
-                .setNeutralButton("مسح الكل", (d, w) -> {
-                    new AlertDialog.Builder(this)
-                            .setMessage("هل تريد مسح جميع العلامات والتظليلات لهذا الكتاب؟")
-                            .setPositiveButton("نعم، امسح", (d2, w2) -> {
-                                while (bookmarksArr.length() > 0) bookmarksArr.remove(0);
-                                while (highlightsArr.length() > 0) highlightsArr.remove(0);
-                                pdfHighlightsByPage.clear();
-                                saveAnnotations();
-                                updateBookmarkBtnState();
-                                if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
-                                if (epubWeb != null) epubWeb.reload();
+                .setNeutralButton("تصدير / مسح ▾", (d, w) -> {
+                    String[] mgmt = {
+                            "تصدير كملف نصي (.txt)",
+                            "تصدير كـ Markdown (.md)",
+                            "تصدير كصفحة ويب (.html)",
+                            "تصدير كبيانات JSON (.json)",
+                            "مسح جميع العلامات والتظليلات"
+                    };
+                    newThemedDialogBuilder()
+                            .setTitle("إدارة وتصدير الملاحظات")
+                            .setItems(mgmt, (d2, actIdx) -> {
+                                if (actIdx == 0) exportAnnotationsAs("txt");
+                                else if (actIdx == 1) exportAnnotationsAs("md");
+                                else if (actIdx == 2) exportAnnotationsAs("html");
+                                else if (actIdx == 3) exportAnnotationsAs("json");
+                                else {
+                                    newThemedDialogBuilder()
+                                            .setMessage("هل تريد مسح جميع العلامات والتظليلات لهذا الكتاب؟")
+                                            .setPositiveButton("نعم، امسح", (d3, w3) -> {
+                                                while (bookmarksArr.length() > 0) bookmarksArr.remove(0);
+                                                while (highlightsArr.length() > 0) highlightsArr.remove(0);
+                                                pdfHighlightsByPage.clear();
+                                                saveAnnotations();
+                                                updateBookmarkBtnState();
+                                                if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+                                                if (epubWeb != null) epubWeb.reload();
+                                            })
+                                            .setNegativeButton("إلغاء", null)
+                                            .show();
+                                }
                             })
-                            .setNegativeButton("إلغاء", null)
                             .show();
                 })
                 .setNegativeButton("إغلاق", null)
@@ -3334,9 +3689,9 @@ public class ReaderActivity extends Activity {
         boolean isLand = screenW > screenH;
         int sidePad = isCbzWebtoonStrip
                 ? (isLand && screenW > dp(760) ? Math.max(0, (screenW - Math.round(screenH * 0.86f)) / 2) : 0)
-                : (marginIdx == 0 ? 0 : (marginIdx == 2 ? dp(14) : dp(4)));
+                : (cropPdfMargins ? 0 : (marginIdx == 0 ? 0 : (marginIdx == 2 ? dp(14) : dp(4))));
         if (!isCbzWebtoonStrip && isLand && screenW > dp(760)) {
-            int maxColW = Math.round(screenH * (marginIdx == 0 ? 1.48f : (marginIdx == 2 ? 0.98f : 1.22f)));
+            int maxColW = Math.round(screenH * (cropPdfMargins ? 1.56f : (marginIdx == 0 ? 1.48f : (marginIdx == 2 ? 0.98f : 1.22f))));
             if (screenW > maxColW + dp(32)) {
                 sidePad = Math.max(sidePad, (screenW - maxColW) / 2);
             }
@@ -3356,16 +3711,25 @@ public class ReaderActivity extends Activity {
         pdfList.setScrollingCacheEnabled(false);
         pdfList.setAnimationCacheEnabled(false);
         pdfList.setClipToPadding(false);
+        pdfList.setFocusable(false);
+        pdfList.setFocusableInTouchMode(false);
+        pdfList.setChoiceMode(AbsListView.CHOICE_MODE_NONE);
+        pdfList.setSelector(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         applyPdfListPadding();
 
         zoomHost = new ZoomPdfHost(pdfList);
         root.addView(zoomHost, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        pdfList.setOnItemClickListener((parent, view, position, id) -> toggleBars());
         pdfList.setOnScrollListener(new AbsListView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(AbsListView view, int scrollState) {
-                if (scrollState == SCROLL_STATE_IDLE) saveProgress();
+                isPdfFlinging = (scrollState == SCROLL_STATE_FLING);
+                if (scrollState == SCROLL_STATE_IDLE) {
+                    scheduleSaveProgress();
+                    prefetchPage(currentPdfPage + 1);
+                    prefetchPage(currentPdfPage + 2);
+                    prefetchPage(currentPdfPage - 1);
+                }
             }
 
             @Override
@@ -3383,17 +3747,164 @@ public class ReaderActivity extends Activity {
                     if (centerIdx != currentPdfPage) {
                         currentPdfPage = centerIdx;
                         updateBookmarkBtnState();
+                        updatePageLabel(currentPdfPage, totalItemCount);
+                        pageSeek.setProgress(currentPdfPage);
                     }
-                    updatePageLabel(currentPdfPage, totalItemCount);
-                    pageSeek.setProgress(currentPdfPage);
                 }
             }
         });
     }
 
+    private void handlePdfTap() {
+        toggleBars();
+    }
+
+    private class BookmarkRibbonView extends View {
+        private int ribbonColor = Color.parseColor("#B91C1C");
+        private final Paint bodyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint foldPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint stitchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint starPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path ribbonPath = new Path();
+        private final Path innerPath = new Path();
+        private final Path starPath = new Path();
+        private int lastShaderH = -1;
+        private int lastShaderColor = 0;
+
+        BookmarkRibbonView() {
+            super(ReaderActivity.this);
+            setClickable(false);
+            setFocusable(false);
+            if (Build.VERSION.SDK_INT >= 21) setElevation(dp(4));
+
+            shadowPaint.setStyle(Paint.Style.FILL);
+            shadowPaint.setColor(Color.argb(68, 0, 0, 0));
+
+            foldPaint.setStyle(Paint.Style.FILL);
+
+            stitchPaint.setStyle(Paint.Style.STROKE);
+            stitchPaint.setStrokeWidth(Math.max(1.2f, dp(1)));
+            stitchPaint.setColor(Color.argb(145, 255, 248, 226));
+            stitchPaint.setPathEffect(new DashPathEffect(new float[]{dp(3), dp(2)}, 0f));
+
+            sheenPaint.setStyle(Paint.Style.FILL);
+            sheenPaint.setColor(Color.argb(46, 255, 255, 255));
+
+            starPaint.setStyle(Paint.Style.FILL);
+            starPaint.setColor(Color.argb(230, 255, 250, 232));
+        }
+
+        void setRibbonColor(int color) {
+            if (this.ribbonColor != color) {
+                this.ribbonColor = color;
+                this.lastShaderColor = 0;
+                invalidate();
+            }
+        }
+
+        void animateDropIn() {
+            animate().cancel();
+            setPivotY(0f);
+            setTranslationY(-dp(54));
+            setAlpha(0f);
+            setScaleY(0.82f);
+            animate().translationY(0f).alpha(1f).scaleY(1f)
+                    .setDuration(340)
+                    .setInterpolator(new OvershootInterpolator(0.9f))
+                    .start();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            int vw = getWidth();
+            int vh = getHeight();
+            if (vw <= 4 || vh <= 4) return;
+
+            float padX = dp(3);
+            float padBottom = dp(4);
+            float w = vw - padX * 2f;
+            float h = vh - padBottom;
+            if (w <= 4f || h <= 6f) return;
+
+            float notchY = h - h * 0.23f;
+            float midX = padX + w * 0.5f;
+
+            ribbonPath.reset();
+            ribbonPath.moveTo(padX, 0f);
+            ribbonPath.lineTo(padX + w, 0f);
+            ribbonPath.lineTo(padX + w, h);
+            ribbonPath.lineTo(midX, notchY);
+            ribbonPath.lineTo(padX, h);
+            ribbonPath.close();
+
+            float dens = getResources().getDisplayMetrics().density;
+            canvas.save();
+            canvas.translate(1.5f * dens, 2.2f * dens);
+            canvas.drawPath(ribbonPath, shadowPaint);
+            canvas.restore();
+
+            int hi = adjustColorBrightness(ribbonColor, 1.15f);
+            int lo = adjustColorBrightness(ribbonColor, 0.78f);
+            int ih = Math.round(h);
+            if (lastShaderH != ih || lastShaderColor != ribbonColor) {
+                lastShaderH = ih;
+                lastShaderColor = ribbonColor;
+                bodyPaint.setShader(new LinearGradient(
+                        0f, 0f, 0f, h,
+                        new int[]{hi, ribbonColor, lo},
+                        new float[]{0f, 0.45f, 1f},
+                        Shader.TileMode.CLAMP
+                ));
+            }
+            canvas.drawPath(ribbonPath, bodyPaint);
+
+            canvas.save();
+            canvas.clipPath(ribbonPath);
+            canvas.drawRect(padX, 0f, padX + w * 0.16f, h, sheenPaint);
+            int foldCol = adjustColorBrightness(ribbonColor, 0.68f);
+            foldPaint.setColor(Color.argb(185, Color.red(foldCol), Color.green(foldCol), Color.blue(foldCol)));
+            canvas.drawRect(padX, 0f, padX + w, dp(4), foldPaint);
+            canvas.restore();
+
+            float insetX = 3.2f * dens;
+            float insetBottom = 4f * dens;
+            float inL = padX + insetX;
+            float inR = padX + w - insetX;
+            float inB = h - insetBottom;
+            float inNotchY = notchY - insetBottom * 0.75f;
+            innerPath.reset();
+            innerPath.moveTo(inL, dp(3));
+            innerPath.lineTo(inL, inB);
+            innerPath.lineTo(midX, inNotchY);
+            innerPath.lineTo(inR, inB);
+            innerPath.lineTo(inR, dp(3));
+            canvas.drawPath(innerPath, stitchPaint);
+
+            float cx = midX;
+            float cy = h * 0.42f;
+            float r = 5.2f * dens;
+            float ir = r * 0.36f;
+            starPath.reset();
+            starPath.moveTo(cx, cy - r);
+            starPath.lineTo(cx + ir, cy - ir);
+            starPath.lineTo(cx + r, cy);
+            starPath.lineTo(cx + ir, cy + ir);
+            starPath.lineTo(cx, cy + r);
+            starPath.lineTo(cx - ir, cy + ir);
+            starPath.lineTo(cx - r, cy);
+            starPath.lineTo(cx - ir, cy - ir);
+            starPath.close();
+            canvas.drawPath(starPath, starPaint);
+        }
+    }
+
     private class HighlightPageContainer extends FrameLayout {
         final ImageView iv;
         final View overlay;
+        final BookmarkRibbonView bookmarkRibbon;
         int pageIndex = -1;
         private float dragStartX, dragStartY, dragCurrX, dragCurrY;
         private boolean dragging = false;
@@ -3448,6 +3959,34 @@ public class ReaderActivity extends Activity {
                 }
             };
             addView(overlay, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+            bookmarkRibbon = new BookmarkRibbonView();
+            bookmarkRibbon.setVisibility(View.GONE);
+            LayoutParams rLp = new LayoutParams(dp(34), dp(58), Gravity.TOP | Gravity.END);
+            rLp.topMargin = 0;
+            rLp.setMarginEnd(dp(16));
+            addView(bookmarkRibbon, rLp);
+        }
+
+        void syncBookmarkRibbon(boolean allowAnimate) {
+            JSONObject bm = getBookmarkForIndex(pageIndex);
+            if (bm == null) {
+                bookmarkRibbon.animate().cancel();
+                bookmarkRibbon.setVisibility(View.GONE);
+                return;
+            }
+            bookmarkRibbon.setRibbonColor(resolveBookmarkColor(bm, pageIndex));
+            if (bookmarkRibbon.getVisibility() != View.VISIBLE) {
+                bookmarkRibbon.setVisibility(View.VISIBLE);
+            }
+            if (allowAnimate && pageIndex == lastAnimatedBookmarkIdx && (System.currentTimeMillis() - lastAnimatedBookmarkTs) < 1200L) {
+                lastAnimatedBookmarkIdx = -1;
+                bookmarkRibbon.animateDropIn();
+            } else {
+                bookmarkRibbon.setTranslationY(0f);
+                bookmarkRibbon.setAlpha(1f);
+                bookmarkRibbon.setScaleY(1f);
+            }
         }
 
         private void drawPenStroke(Canvas c, PenStroke ps) {
@@ -3531,7 +4070,8 @@ public class ReaderActivity extends Activity {
             float t = bmpBounds.top + y1 * bmpBounds.height();
             float r = bmpBounds.left + x2 * bmpBounds.width();
             float b = bmpBounds.top + y2 * bmpBounds.height();
-            c.drawRoundRect(new RectF(l, t, r, b), dp(4), dp(4), hlPaint);
+            tmpStrokeRect.set(l, t, r, b);
+            c.drawRoundRect(tmpStrokeRect, dp(4), dp(4), hlPaint);
         }
 
         private void computeBitmapRect(RectF out) {
@@ -3727,6 +4267,8 @@ public class ReaderActivity extends Activity {
         @Override public int getCount() { return pdfPageCount; }
         @Override public Object getItem(int position) { return position; }
         @Override public long getItemId(int position) { return position; }
+        @Override public boolean areAllItemsEnabled() { return false; }
+        @Override public boolean isEnabled(int position) { return false; }
 
         @Override
         public View getView(int position, View convertView, ViewGroup parent) {
@@ -3738,29 +4280,39 @@ public class ReaderActivity extends Activity {
             }
             ImageView iv = box.iv;
 
-            if (readMode == MODE_DARK && bookKind == KIND_PDF) iv.setColorFilter(darkPdfFilter);
-            else if (readMode == MODE_SEPIA && bookKind == KIND_PDF) iv.setColorFilter(sepiaPdfFilter);
-            else if (readMode == MODE_SAGE && bookKind == KIND_PDF) iv.setColorFilter(sagePdfFilter);
+            ColorMatrixColorFilter cf = getActivePdfColorFilter();
+            if (cf != null) iv.setColorFilter(cf);
             else iv.clearColorFilter();
 
             int padLR = parent != null ? (parent.getPaddingLeft() + parent.getPaddingRight()) : 0;
             int rawW = parent != null && parent.getWidth() > 0 ? parent.getWidth() : getResources().getDisplayMetrics().widthPixels;
             int viewW = Math.max(dp(240), rawW - padLR);
-            int minH = isCbzWebtoonStrip ? dp(12) : Math.max(dp(240), (int) (viewW * pdfAspectRatio));
+            Bitmap cached = pageCache.get(position);
+            RectF cachedRect = cropPdfMargins && bookKind == KIND_PDF ? pdfCropCache.get(position) : null;
+            Float cachedAspect = pdfPageAspectCache.get(position);
+            float effRatio = cachedAspect != null ? cachedAspect : pdfAspectRatio;
+            if (cached != null && !cached.isRecycled()) {
+                effRatio = (float) cached.getHeight() / Math.max(1, cached.getWidth());
+            } else if (cachedRect != null && cachedRect.width() >= 0.3f) {
+                effRatio = Math.max(0.45f, Math.min(2.4f, pdfAspectRatio * (cachedRect.height() / cachedRect.width())));
+            }
+            int minH = isCbzWebtoonStrip ? dp(12) : Math.max(dp(180), Math.round(viewW * effRatio));
             iv.setMinimumHeight(minH);
             box.pageIndex = position;
+            box.syncBookmarkRibbon(false);
             iv.setTag(position);
 
-            Bitmap cached = pageCache.get(position);
             if (cached != null && !cached.isRecycled()) {
                 iv.animate().cancel();
                 iv.setBackgroundColor(Color.TRANSPARENT);
                 iv.setAlpha(1f);
                 iv.setImageBitmap(cached);
                 box.overlay.invalidate();
-                prefetchPage(position + 1);
-                prefetchPage(position + 2);
-                prefetchPage(position - 1);
+                if (!isPdfFlinging) {
+                    prefetchPage(position + 1);
+                    prefetchPage(position + 2);
+                    prefetchPage(position - 1);
+                }
                 return box;
             }
 
@@ -3769,10 +4321,11 @@ public class ReaderActivity extends Activity {
             iv.setAlpha(1f);
             iv.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#141517")
                     : (readMode == MODE_SEPIA ? Color.parseColor("#ebe0c5")
-                    : (readMode == MODE_SAGE ? Color.parseColor("#dae6dc") : Color.parseColor("#f8fafc"))));
+                    : (readMode == MODE_SAGE ? Color.parseColor("#dae6dc")
+                    : (readMode == MODE_EINK ? Color.parseColor("#f4f4f4") : Color.parseColor("#f8fafc")))));
 
-            renderPool.execute(() -> {
-                if (Math.abs(position - currentPdfPage) > 4 && (position < visFirst - 2 || position > visLast + 2)) return;
+            submitPageRenderTask(position, 0, () -> {
+                if (closing || (Math.abs(position - currentPdfPage) > 4 && (position < visFirst - 2 || position > visLast + 2))) return;
                 Bitmap bmp = bookKind == KIND_CBZ ? decodeCbzBitmap(position) : renderPdfPage(position);
                 if (bmp != null) {
                     ui.post(() -> {
@@ -3780,6 +4333,8 @@ public class ReaderActivity extends Activity {
                             iv.animate().cancel();
                             iv.setBackgroundColor(Color.TRANSPARENT);
                             iv.setAlpha(1f);
+                            int adjMinH = isCbzWebtoonStrip ? dp(12) : Math.max(dp(180), Math.round(viewW * ((float) bmp.getHeight() / Math.max(1, bmp.getWidth()))));
+                            if (iv.getMinimumHeight() != adjMinH) iv.setMinimumHeight(adjMinH);
                             iv.setImageBitmap(bmp);
                             box.overlay.invalidate();
                         }
@@ -3790,6 +4345,131 @@ public class ReaderActivity extends Activity {
         }
     }
 
+    private RectF detectCropBoundsFromPixels(int[] px, int sw, int sh) {
+        RectF out = new RectF(0f, 0f, 1f, 1f);
+        if (px == null || sw < 24 || sh < 24) return out;
+
+        // Estimate background paper luminance from outer margin pixels (handles cream/scanned paper, not only #FFFFFF)
+        int[] edgeHist = new int[256];
+        int edgeCount = 0;
+        int rim = Math.max(4, Math.min(10, sw / 16));
+        for (int y = 2; y < sh - 2; y += 2) {
+            int rowOff = y * sw;
+            boolean yEdge = (y < rim + 2 || y >= sh - rim - 2);
+            for (int x = 2; x < sw - 2; x += 2) {
+                if (!yEdge && x >= rim + 2 && x < sw - rim - 2) continue;
+                int c = px[rowOff + x];
+                int lum = (((c >> 16) & 0xff) * 30 + ((c >> 8) & 0xff) * 59 + (c & 0xff) * 11) / 100;
+                if (lum >= 135) {
+                    edgeHist[lum]++;
+                    edgeCount++;
+                }
+            }
+        }
+        int paperLum = 248;
+        if (edgeCount >= 20) {
+            int targetIdx = (edgeCount * 65) / 100;
+            int acc = 0;
+            for (int l = 0; l < 256; l++) {
+                acc += edgeHist[l];
+                if (acc >= targetIdx) {
+                    paperLum = l;
+                    break;
+                }
+            }
+        }
+        int inkThresh = Math.max(115, Math.min(238, paperLum - 22));
+
+        int[] colInk = new int[sw];
+        int[] rowInk = new int[sh];
+        for (int y = 2; y < sh - 2; y += 2) {
+            int rowOff = y * sw;
+            for (int x = 2; x < sw - 2; x += 2) {
+                int c = px[rowOff + x];
+                int lum = (((c >> 16) & 0xff) * 30 + ((c >> 8) & 0xff) * 59 + (c & 0xff) * 11) / 100;
+                if (lum < inkThresh) {
+                    colInk[x] += 2;
+                    rowInk[y] += 2;
+                    if (x + 1 < sw) colInk[x + 1]++;
+                    if (y + 1 < sh) rowInk[y + 1]++;
+                }
+            }
+        }
+
+        // Ignore isolated single scan-dust specks: require >=2 ink pixels or neighbor support
+        boolean[] colHit = new boolean[sw];
+        boolean[] rowHit = new boolean[sh];
+        for (int x = 3; x < sw - 3; x++) {
+            colHit[x] = colInk[x] >= 2 || (colInk[x] == 1 && (colInk[x - 1] >= 2 || colInk[x + 1] >= 2));
+        }
+        for (int y = 3; y < sh - 3; y++) {
+            rowHit[y] = rowInk[y] >= 2 || (rowInk[y] == 1 && (rowInk[y - 1] >= 2 || rowInk[y + 1] >= 2));
+        }
+
+        // Trim isolated thin outer binding/scanner shadow strips in outer 6% if followed by >=4% blank gap
+        int gapX = Math.max(4, sw / 22);
+        int edgeBandX = Math.max(6, sw / 16);
+        int minX = sw, maxX = -1, minY = sh, maxY = -1;
+        for (int x = 3; x < sw - 3; x++) { if (colHit[x]) { minX = x; break; } }
+        for (int x = sw - 4; x >= 3; x--) { if (colHit[x]) { maxX = x; break; } }
+        if (minX < edgeBandX && maxX > minX) {
+            int blankRun = 0, realStart = -1;
+            for (int x = minX; x < Math.min(maxX, sw / 4); x++) {
+                if (!colHit[x]) blankRun++;
+                else {
+                    if (blankRun >= gapX) { realStart = x; break; }
+                    blankRun = 0;
+                }
+            }
+            if (realStart > minX) minX = realStart;
+        }
+        if (maxX > sw - edgeBandX && maxX > minX) {
+            int blankRun = 0, realEnd = -1;
+            for (int x = maxX; x > Math.max(minX, (sw * 3) / 4); x--) {
+                if (!colHit[x]) blankRun++;
+                else {
+                    if (blankRun >= gapX) { realEnd = x; break; }
+                    blankRun = 0;
+                }
+            }
+            if (realEnd > minX && realEnd < maxX) maxX = realEnd;
+        }
+
+        for (int y = 3; y < sh - 3; y++) { if (rowHit[y]) { minY = y; break; } }
+        for (int y = sh - 4; y >= 3; y--) { if (rowHit[y]) { maxY = y; break; } }
+
+        if (maxX > minX && maxY > minY) {
+            float l = Math.max(0f, (minX / (float) sw) - 0.015f);
+            float t = Math.max(0f, (minY / (float) sh) - 0.018f);
+            float r = Math.min(1f, ((maxX + 1) / (float) sw) + 0.015f);
+            float b = Math.min(1f, ((maxY + 1) / (float) sh) + 0.018f);
+            if ((r - l) >= 0.34f && (b - t) >= 0.30f) {
+                out.set(l, t, r, b);
+            }
+        }
+        return out;
+    }
+
+    private RectF detectPdfPageCropRectLocked(PdfRenderer.Page page, int pageIndex) {
+        RectF cached = pdfCropCache.get(pageIndex);
+        if (cached != null) return cached;
+        RectF res = new RectF(0f, 0f, 1f, 1f);
+        if (page == null) return res;
+        try {
+            int sw = 180;
+            int sh = Math.max(70, Math.min(340, Math.round(sw * ((float) page.getHeight() / Math.max(1, page.getWidth())))));
+            Bitmap probe = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
+            probe.eraseColor(Color.WHITE);
+            page.render(probe, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+            int[] px = new int[sw * sh];
+            probe.getPixels(px, 0, sw, 0, 0, sw, sh);
+            probe.recycle();
+            res = detectCropBoundsFromPixels(px, sw, sh);
+            pdfCropCache.put(pageIndex, res);
+        } catch (Throwable ignored) { }
+        return res;
+    }
+
     private void detectPdfCropBoundsLocked() {
         pdfCropRect.set(0f, 0f, 1f, 1f);
         if (pdfRenderer == null || pdfPageCount <= 0) return;
@@ -3797,37 +4477,7 @@ public class ReaderActivity extends Activity {
         PdfRenderer.Page page = null;
         try {
             page = pdfRenderer.openPage(sampleIdx);
-            int sw = 200;
-            int sh = Math.max(60, Math.min(400, Math.round(sw * ((float) page.getHeight() / Math.max(1, page.getWidth())))));
-            Bitmap probe = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
-            probe.eraseColor(Color.WHITE);
-            page.render(probe, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-            int minX = sw, minY = sh, maxX = -1, maxY = -1;
-            int[] px = new int[sw * sh];
-            probe.getPixels(px, 0, sw, 0, 0, sw, sh);
-            probe.recycle();
-            for (int y = 2; y < sh - 2; y++) {
-                int rowOff = y * sw;
-                for (int x = 2; x < sw - 2; x++) {
-                    int c = px[rowOff + x];
-                    int lum = (((c >> 16) & 0xff) + ((c >> 8) & 0xff) + (c & 0xff)) / 3;
-                    if (lum < 238) {
-                        if (x < minX) minX = x;
-                        if (x > maxX) maxX = x;
-                        if (y < minY) minY = y;
-                        if (y > maxY) maxY = y;
-                    }
-                }
-            }
-            if (maxX > minX && maxY > minY) {
-                float l = Math.max(0f, (minX / (float) sw) - 0.03f);
-                float t = Math.max(0f, (minY / (float) sh) - 0.03f);
-                float r = Math.min(1f, (maxX / (float) sw) + 0.03f);
-                float b = Math.min(1f, (maxY / (float) sh) + 0.03f);
-                if (r - l >= 0.45f && b - t >= 0.45f) {
-                    pdfCropRect.set(l, t, r, b);
-                }
-            }
+            pdfCropRect.set(detectPdfPageCropRectLocked(page, sampleIdx));
         } catch (Throwable ignored) {
         } finally {
             if (page != null) try { page.close(); } catch (Exception ignored) { }
@@ -3835,9 +4485,13 @@ public class ReaderActivity extends Activity {
     }
 
     private Bitmap renderPdfPage(int pageIndex) {
+        if (closing) return null;
         Bitmap existing = pageCache.get(pageIndex);
         if (existing != null && !existing.isRecycled()) return existing;
         synchronized (pdfLock) {
+            if (closing) return null;
+            existing = pageCache.get(pageIndex);
+            if (existing != null && !existing.isRecycled()) return existing;
             if (pdfRenderer == null || pageIndex < 0 || pageIndex >= pdfPageCount) return null;
             PdfRenderer.Page page = null;
             try {
@@ -3847,13 +4501,15 @@ public class ReaderActivity extends Activity {
                 int listPad = pdfList != null ? (pdfList.getPaddingLeft() + pdfList.getPaddingRight()) : 0;
                 int rawW = (pdfList != null && pdfList.getWidth() > listPad) ? pdfList.getWidth() : getResources().getDisplayMetrics().widthPixels;
                 int screenW = Math.max(640, rawW - listPad);
-                float sharpMult = pdfScale > 1.35f ? 1.38f : 1.0f;
-                int targetW = Math.min(1800, Math.round(screenW * sharpMult));
-                boolean doCrop = cropPdfMargins && (pdfCropRect.width() < 0.96f || pdfCropRect.height() < 0.96f);
-                float effW = doCrop ? (pw * pdfCropRect.width()) : pw;
-                float effH = doCrop ? (ph * pdfCropRect.height()) : ph;
+                float sharpMult = pdfScale > 1.35f ? 1.35f : 1.0f;
+                int targetW = Math.min(1440, Math.round(screenW * sharpMult));
+                RectF pageCrop = cropPdfMargins ? detectPdfPageCropRectLocked(page, pageIndex) : null;
+                boolean doCrop = cropPdfMargins && pageCrop != null && (pageCrop.width() < 0.985f || pageCrop.height() < 0.985f);
+                float effW = doCrop ? (pw * pageCrop.width()) : pw;
+                float effH = doCrop ? (ph * pageCrop.height()) : ph;
                 float ratio = effH / Math.max(1f, effW);
-                int targetH = Math.max(100, Math.min(2400, Math.round(targetW * ratio)));
+                pdfPageAspectCache.put(pageIndex, ratio);
+                int targetH = Math.max(100, Math.min(2600, Math.round(targetW * ratio)));
                 // Android PdfRenderer.Page.render strictly requires Bitmap.Config.ARGB_8888
                 Bitmap bmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888);
                 bmp.eraseColor(Color.WHITE);
@@ -3862,7 +4518,7 @@ public class ReaderActivity extends Activity {
                     float sx = (float) targetW / Math.max(1f, effW);
                     float sy = (float) targetH / Math.max(1f, effH);
                     m.setScale(sx, sy);
-                    m.preTranslate(-pdfCropRect.left * pw, -pdfCropRect.top * ph);
+                    m.preTranslate(-pageCrop.left * pw, -pageCrop.top * ph);
                     page.render(bmp, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                 } else {
                     page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
@@ -3894,6 +4550,26 @@ public class ReaderActivity extends Activity {
             real.inSampleSize = sample;
             real.inPreferredConfig = Bitmap.Config.RGB_565;
             Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), real);
+            if (bmp != null && cropPdfMargins && !isCbzWebtoonStrip) {
+                int sw = 160;
+                int sh = Math.max(60, Math.min(280, Math.round(sw * ((float) bmp.getHeight() / Math.max(1, bmp.getWidth())))));
+                Bitmap scaled = Bitmap.createScaledBitmap(bmp, sw, sh, false);
+                int[] px = new int[sw * sh];
+                scaled.getPixels(px, 0, sw, 0, 0, sw, sh);
+                if (scaled != bmp) scaled.recycle();
+                RectF r = detectCropBoundsFromPixels(px, sw, sh);
+                if (r.width() < 0.985f || r.height() < 0.985f) {
+                    int cx = Math.max(0, Math.round(r.left * bmp.getWidth()));
+                    int cy = Math.max(0, Math.round(r.top * bmp.getHeight()));
+                    int cw = Math.min(bmp.getWidth() - cx, Math.max(32, Math.round(r.width() * bmp.getWidth())));
+                    int ch = Math.min(bmp.getHeight() - cy, Math.max(32, Math.round(r.height() * bmp.getHeight())));
+                    if (cw > 32 && ch > 32 && (cw < bmp.getWidth() || ch < bmp.getHeight())) {
+                        Bitmap cropped = Bitmap.createBitmap(bmp, cx, cy, cw, ch);
+                        if (cropped != bmp) bmp.recycle();
+                        bmp = cropped;
+                    }
+                }
+            }
             if (bmp != null) pageCache.put(pageIndex, bmp);
             return bmp;
         } catch (Throwable ignored) {
@@ -3901,11 +4577,22 @@ public class ReaderActivity extends Activity {
         }
     }
 
+    private void submitPageRenderTask(int page, int priority, Runnable body) {
+        if (closing || page < 0 || page >= pdfPageCount) return;
+        if (!inFlightRenderPages.add(page)) return;
+        try {
+            renderPool.execute(new PageRenderTask(page, priority, inFlightRenderPages, body));
+        } catch (Throwable ignored) {
+            inFlightRenderPages.remove(page);
+        }
+    }
+
     private void prefetchPage(int idx) {
+        if (closing || isPdfFlinging) return;
         if (idx >= Math.max(0, visFirst - 2) && idx <= Math.min(pdfPageCount - 1, visLast + 2)
                 && pageCache.get(idx) == null) {
-            renderPool.execute(() -> {
-                if (idx < visFirst - 3 || idx > visLast + 3) return;
+            submitPageRenderTask(idx, 1, () -> {
+                if (closing || isPdfFlinging || idx < visFirst - 3 || idx > visLast + 3) return;
                 if (bookKind == KIND_CBZ) decodeCbzBitmap(idx);
                 else renderPdfPage(idx);
             });
@@ -4015,6 +4702,8 @@ public class ReaderActivity extends Activity {
         private final ScaleGestureDetector scaleDet;
         private final GestureDetector tapDet;
         private float downX, downY;
+        private float tapStartX, tapStartY;
+        private boolean tapMoved = false;
         private ValueAnimator zoomAnim;
 
         ZoomPdfHost(View child) {
@@ -4031,6 +4720,15 @@ public class ReaderActivity extends Activity {
             });
 
             tapDet = new GestureDetector(ReaderActivity.this, new GestureDetector.SimpleOnGestureListener() {
+                @Override
+                public boolean onSingleTapConfirmed(MotionEvent e) {
+                    if (!pdfHighlightMode && !penMode && !tapMoved) {
+                        toggleBars();
+                        return true;
+                    }
+                    return false;
+                }
+
                 @Override
                 public boolean onDoubleTap(MotionEvent e) {
                     if (pdfHighlightMode || penMode) return false;
@@ -4095,6 +4793,35 @@ public class ReaderActivity extends Activity {
 
         private float twoMidX, twoMidY;
         private boolean twoPanActive = false;
+
+        @Override
+        public boolean dispatchTouchEvent(MotionEvent ev) {
+            if (pdfHighlightMode || penMode || ev.getPointerCount() >= 2) {
+                if (ev.getPointerCount() >= 2) tapMoved = true;
+                return super.dispatchTouchEvent(ev);
+            }
+            int act = ev.getActionMasked();
+            if (act == MotionEvent.ACTION_DOWN) {
+                tapStartX = ev.getX();
+                tapStartY = ev.getY();
+                downX = tapStartX;
+                downY = tapStartY;
+                tapMoved = false;
+                return super.dispatchTouchEvent(ev);
+            } else if (act == MotionEvent.ACTION_MOVE) {
+                if (!tapMoved) {
+                    double dist = Math.hypot(ev.getX() - tapStartX, ev.getY() - tapStartY);
+                    if (dist < dp(12)) {
+                        return true;
+                    }
+                    tapMoved = true;
+                    downX = ev.getX();
+                    downY = ev.getY();
+                }
+                return super.dispatchTouchEvent(ev);
+            }
+            return super.dispatchTouchEvent(ev);
+        }
 
         @Override
         public boolean onInterceptTouchEvent(MotionEvent ev) {
@@ -4207,6 +4934,9 @@ public class ReaderActivity extends Activity {
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
         ws.setUserAgentString(Http.userAgent);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(epubWeb, true);
@@ -4308,6 +5038,9 @@ public class ReaderActivity extends Activity {
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
         ws.setUserAgentString(Http.userAgent);
         epubWeb.addJavascriptInterface(new WebReaderBridge(), "WaraqReader");
 
@@ -4581,6 +5314,9 @@ public class ReaderActivity extends Activity {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
         ws.setTextZoom(100);
@@ -4645,6 +5381,10 @@ public class ReaderActivity extends Activity {
                     if ("epub".equals(kind)) {
                         extractZip(Uri.parse(bookUriStr), workDir);
                         parseOpfSpine(workDir);
+                    } else if ("docx".equals(kind)) {
+                        buildDocxChapters(workDir);
+                    } else if ("rtf".equals(kind)) {
+                        buildRtfChapters(workDir);
                     } else if ("fb2".equals(kind)) {
                         buildFb2Chapters(workDir);
                     } else if ("html".equals(kind)) {
@@ -4803,6 +5543,16 @@ public class ReaderActivity extends Activity {
                 String clean = txt == null ? "" : txt.trim();
                 if (!clean.isEmpty()) {
                     translateSentenceAsync(clean, targetTranslateLang);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void lookupTerm(String txt) {
+            ui.post(() -> {
+                String clean = txt == null ? "" : txt.trim();
+                if (!clean.isEmpty()) {
+                    promptDictionaryLookup(clean);
                 }
             });
         }
@@ -5151,8 +5901,9 @@ public class ReaderActivity extends Activity {
                 : (readMode == MODE_SAGE ? "#e6efe7" : "#ffffff"));
         String fg = readMode == MODE_DARK ? "#dedad0"
                 : (readMode == MODE_SEPIA ? "#3b2e1d"
-                : (readMode == MODE_SAGE ? "#1b2d22" : "#18181b"));
-        String divClr = readMode == MODE_DARK ? "rgba(222,218,208,0.18)" : "rgba(15,23,42,0.16)";
+                : (readMode == MODE_SAGE ? "#1b2d22"
+                : (readMode == MODE_EINK ? "#000000" : "#18181b")));
+        String divClr = readMode == MODE_DARK ? "rgba(222,218,208,0.18)" : (readMode == MODE_EINK ? "rgba(0,0,0,0.24)" : "rgba(15,23,42,0.16)");
         float lh = lineHeightIdx == 0 ? 1.58f : (lineHeightIdx == 2 ? 2.25f : 1.90f);
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         boolean isLand = dm.widthPixels > dm.heightPixels;
@@ -5209,6 +5960,7 @@ public class ReaderActivity extends Activity {
         String js = "(function(){"
                 + "if(document.head&&!document.querySelector('meta[name=\"viewport\"]')){var mv=document.createElement('meta');mv.name='viewport';mv.content='width=device-width,initial-scale=1.0,maximum-scale=3.0';document.head.appendChild(mv);}"
                 + "window._mdBarsVis=" + (barsVisible ? 1 : 0) + ";"
+                + "window._mdTapZones=" + (tapZonesEnabled ? 1 : 0) + ";"
                 + "var s=document.getElementById('wq-style');if(!s){s=document.createElement('style');s.id='wq-style';document.head.appendChild(s);}"
                 + "s.textContent=" + JSONObject.quote(cssText) + ";"
                 + "if(!window._wqInit){window._wqInit=1;"
@@ -5221,7 +5973,9 @@ public class ReaderActivity extends Activity {
                 + "  if(mk){e.stopPropagation();if(confirm('إزالة التظليل عن هذه الجملة؟')){var id=mk.dataset.hlId;var p=mk.parentNode;while(mk.firstChild)p.insertBefore(mk.firstChild,mk);p.removeChild(mk);p.normalize();if(window.WaraqReader)WaraqReader.removeHighlight(id);}return;}"
                 + "  if(e.target.closest('a[href],button,input,select,textarea,#md-sel-bar')){window._mdHadSelOnDown=false;return;}"
                 + "  if(window._mdHadSelOnDown){window._mdHadSelOnDown=false;return;}"
-                + "  var sel=window.getSelection();if(!sel||sel.toString().trim().length<2){if(window.WaraqReader)WaraqReader.toggle();}"
+                + "  var sel=window.getSelection();if(!sel||sel.toString().trim().length<2){"
+                + "    if(window.WaraqReader)WaraqReader.toggle();"
+                + "  }"
                 + "});"
                 + "var bar=document.createElement('div');bar.id='md-sel-bar';"
                 + "var _bindBtn=function(el,fn){"
@@ -5240,6 +5994,8 @@ public class ReaderActivity extends Activity {
                 + "_bindBtn(cb,function(){var s=window.getSelection();var t=(s&&s.toString().trim().length>=2)?s.toString().trim():(window._mdSelText||'');if(t&&window.WaraqReader)WaraqReader.copyText(t);if(s)s.removeAllRanges();window._mdSelText='';window._mdSelRange=null;bar.style.display='none';});bar.appendChild(cb);"
                 + "var tb=document.createElement('button');tb.textContent='ترجمة';tb.style.cssText='background:#38bdf8;color:#0f172a;';"
                 + "_bindBtn(tb,function(){var s=window.getSelection();var t=(s&&s.toString().trim().length>=2)?s.toString().trim():(window._mdSelText||'');if(t&&window.WaraqReader&&WaraqReader.translateSentence)WaraqReader.translateSentence(t);if(s)s.removeAllRanges();window._mdSelText='';window._mdSelRange=null;bar.style.display='none';});bar.appendChild(tb);"
+                + "var db=document.createElement('button');db.textContent='قاموس';db.style.cssText='background:#c084fc;color:#0f172a;';"
+                + "_bindBtn(db,function(){var s=window.getSelection();var t=(s&&s.toString().trim().length>=2)?s.toString().trim():(window._mdSelText||'');if(t&&window.WaraqReader&&WaraqReader.lookupTerm)WaraqReader.lookupTerm(t);if(s)s.removeAllRanges();window._mdSelText='';window._mdSelRange=null;bar.style.display='none';});bar.appendChild(db);"
                 + "document.body.appendChild(bar);"
                 + "window._mdGetVisibleText=function(){"
                 + "  var vh=window.innerHeight||720;var els=document.querySelectorAll('p,h1,h2,h3,h4,li,blockquote,td,th');"
@@ -5448,6 +6204,18 @@ public class ReaderActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18), dp(14), dp(18), dp(10));
 
+        panel.addView(makeDialogSectionLabel("المظهر والألوان"));
+        panel.addView(makeChoiceRow(
+                new String[]{"داكن", "دافئ", "نهاري", "مريح", "حبر E-Ink"},
+                Math.max(0, Math.min(4, readMode)),
+                i -> {
+                    readMode = i;
+                    prefs.edit().putInt("mode", readMode).apply();
+                    animateThemeNext = true;
+                    applyThemeChrome();
+                    animateThemeNext = false;
+                }));
+
         if (isWebDisplaying()) {
             final TextView fLbl = makeDialogSectionLabel("حجم الخط: " + fontSizePx + "px");
             panel.addView(fLbl);
@@ -5512,19 +6280,36 @@ public class ReaderActivity extends Activity {
                         zLbl.setText("التكبير: " + Math.round(zVals[i] * 100) + "%");
                     }));
 
-            if (bookKind == KIND_PDF) {
+            if (bookKind == KIND_PDF || bookKind == KIND_CBZ) {
                 CheckBox cropCb = new CheckBox(this);
-                cropCb.setText("قص الهوامش البيضاء الفارغة لـ PDF");
+                cropCb.setText("قص الحواف التلقائي لتركيز النص بدون فراغات");
                 cropCb.setChecked(cropPdfMargins);
                 cropCb.setOnCheckedChangeListener((b, ch) -> {
-                    cropPdfMargins = ch;
-                    prefs.edit().putBoolean("crop_pdf", ch).apply();
-                    pageCache.evictAll();
-                    if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
-                    Toast.makeText(this, ch ? "تم تفعيل قص الهوامش البيضاء" : "تم استعادة العرض الكامل", Toast.LENGTH_SHORT).show();
+                    if (ch != cropPdfMargins) toggleCropPdfMargins();
                 });
                 panel.addView(cropCb);
             }
+            if (bookKind == KIND_PDF) {
+                panel.addView(makeDialogSectionLabel("تباين PDF المصوّر (تحسين الحبر)"));
+                panel.addView(makeChoiceRow(
+                        new String[]{"عادي", "حبر داكن", "تباين عالٍ"},
+                        Math.max(0, Math.min(2, pdfContrastLevel)),
+                        i -> {
+                            pdfContrastLevel = i;
+                            prefs.edit().putInt("pdf_contrast", i).apply();
+                            rebuildPdfColorFilters();
+                            if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
+                        }));
+            }
+        }
+        if (bookKind == KIND_PDF) {
+            CheckBox reflowCb = new CheckBox(this);
+            reflowCb.setText("وضع إعادة تنسيق نص PDF (Reflow)");
+            reflowCb.setChecked(pdfReflowActive);
+            reflowCb.setOnCheckedChangeListener((b, ch) -> {
+                if (ch != pdfReflowActive) togglePdfReflowMode();
+            });
+            panel.addView(reflowCb);
         }
 
         final TextView dimLbl = makeDialogSectionLabel("خافت الإضاءة الليلي: " + dimmerPct + "%");
@@ -5584,8 +6369,28 @@ public class ReaderActivity extends Activity {
         });
         panel.addView(hapCb);
 
+        CheckBox miniStCb = new CheckBox(this);
+        miniStCb.setText("إظهار شريط الحالة المصغر أسفل الشاشة");
+        miniStCb.setChecked(showMiniStatusBar);
+        miniStCb.setOnCheckedChangeListener((b, ch) -> {
+            showMiniStatusBar = ch;
+            prefs.edit().putBoolean("mini_status_v2", ch).apply();
+            updateMinimalStatusStrip();
+        });
+        panel.addView(miniStCb);
+
+        CheckBox tapCb = new CheckBox(this);
+        tapCb.setText("تقليب الصفحات بالنقر على أطراف الشاشة");
+        tapCb.setChecked(tapZonesEnabled);
+        tapCb.setOnCheckedChangeListener((b, ch) -> {
+            tapZonesEnabled = ch;
+            prefs.edit().putBoolean("tap_zones_v2", ch).apply();
+            if (isWebDisplaying()) injectEpubTheme();
+        });
+        panel.addView(tapCb);
+
         sv.addView(panel);
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("خصائص القراءة والعرض (Aa)")
                 .setView(sv)
                 .setPositiveButton("تم", null)
@@ -5673,13 +6478,33 @@ public class ReaderActivity extends Activity {
 
     private void showInBookSearchDialog() {
         if (!isWebDisplaying()) {
+            if (bookKind == KIND_PDF) {
+                final EditText et = new EditText(this);
+                et.setHint("ابحث عن كلمة داخل صفحات PDF...");
+                et.setPadding(dp(18), dp(12), dp(18), dp(12));
+                newThemedDialogBuilder()
+                        .setTitle("بحث أو انتقال سريع (1 - " + Math.max(1, pdfPageCount) + ")")
+                        .setView(et)
+                        .setPositiveButton("بحث في النص", (d, w) -> {
+                            String q = et.getText().toString().trim();
+                            if (q.length() < 2) {
+                                Toast.makeText(this, "أدخل حرفين على الأقل للبحث", Toast.LENGTH_SHORT).show();
+                            } else {
+                                runPdfTextSearch(q);
+                            }
+                        })
+                        .setNeutralButton("انتقال لصفحة...", (d, w) -> showJumpToPageDialog())
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+                return;
+            }
             showJumpToPageDialog();
             return;
         }
         final EditText et = new EditText(this);
         et.setHint("اكتب كلمة أو جملة للبحث داخل الكتاب...");
         et.setPadding(dp(18), dp(12), dp(18), dp(12));
-        new AlertDialog.Builder(this)
+        newThemedDialogBuilder()
                 .setTitle("بحث داخل صفحات الكتاب")
                 .setView(et)
                 .setPositiveButton("بحث", (d, w) -> {
@@ -5688,7 +6513,7 @@ public class ReaderActivity extends Activity {
                         Toast.makeText(this, "أدخل كلمتين أو حرفين على الأقل", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    if ((isScribdStream || showingTranslatedBook) && epubWeb != null) {
+                    if ((isScribdStream || showingTranslatedBook || pdfReflowActive) && epubWeb != null) {
                         epubWeb.evaluateJavascript("window._mdHighlightNeedle&&window._mdHighlightNeedle(" + JSONObject.quote(q) + ");", null);
                     } else {
                         runWebBookSearch(q);
@@ -5696,6 +6521,44 @@ public class ReaderActivity extends Activity {
                 })
                 .setNegativeButton("إلغاء", null)
                 .show();
+    }
+
+    private void runPdfTextSearch(final String needle) {
+        Toast.makeText(this, "جاري البحث داخل نص PDF...", Toast.LENGTH_SHORT).show();
+        renderPool.execute(() -> {
+            final List<String> labels = new ArrayList<>();
+            final List<Integer> matchPages = new ArrayList<>();
+            try {
+                SimplePdfTextExtractor ext = getOrBuildPdfExtractor();
+                String lowNeedle = needle.toLowerCase(Locale.ROOT);
+                for (int i = 0; i < pdfPageCount && labels.size() < 40; i++) {
+                    if (closing) return;
+                    String pageTxt = ext.extractPageText(i);
+                    if (TextUtils.isEmpty(pageTxt)) continue;
+                    String clean = pageTxt.replaceAll("\\s+", " ");
+                    int hit = clean.toLowerCase(Locale.ROOT).indexOf(lowNeedle);
+                    if (hit >= 0) {
+                        int s = Math.max(0, hit - 24);
+                        int e = Math.min(clean.length(), hit + needle.length() + 42);
+                        String snip = (s > 0 ? "..." : "") + clean.substring(s, e).trim() + (e < clean.length() ? "..." : "");
+                        labels.add("ص " + (i + 1) + ": " + snip);
+                        matchPages.add(i);
+                    }
+                }
+            } catch (Exception ignored) { }
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (labels.isEmpty()) {
+                    Toast.makeText(this, "لم يتم العثور على \"" + needle + "\" في الطبقة النصية للملف", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                newThemedDialogBuilder()
+                        .setTitle("نتائج البحث (" + labels.size() + ")")
+                        .setItems(labels.toArray(new String[0]), (d, which) -> jumpToLocation(matchPages.get(which), 0f))
+                        .setNegativeButton("إغلاق", null)
+                        .show();
+            });
+        });
     }
 
     private void runWebBookSearch(final String needle) {
@@ -5867,6 +6730,230 @@ public class ReaderActivity extends Activity {
         }
         if (!chunk.isEmpty() || chapIdx == 1) {
             writeHtmlChapter(dir, "chap_" + chapIdx + ".html", "الجزء " + chapIdx, chunk);
+        }
+    }
+
+    private void buildDocxChapters(File dir) throws Exception {
+        byte[] docXmlBytes = null;
+        try (InputStream in = openUriStream();
+             ZipInputStream zis = new ZipInputStream(new BufferedInputStream(in))) {
+            ZipEntry entry;
+            byte[] buf = new byte[16384];
+            while ((entry = zis.getNextEntry()) != null) {
+                if ("word/document.xml".equalsIgnoreCase(entry.getName())) {
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    int n;
+                    while ((n = zis.read(buf)) != -1) bos.write(buf, 0, n);
+                    docXmlBytes = bos.toByteArray();
+                    break;
+                }
+            }
+        }
+        if (docXmlBytes == null || docXmlBytes.length == 0) {
+            throw new Exception("ملف DOCX لا يحتوي على نص مقروء");
+        }
+        XmlPullParserFactory f = XmlPullParserFactory.newInstance();
+        f.setNamespaceAware(false);
+        XmlPullParser xp = f.newPullParser();
+        xp.setInput(new StringReader(new String(docXmlBytes, StandardCharsets.UTF_8)));
+
+        List<String> chunk = new ArrayList<>();
+        StringBuilder pBuf = new StringBuilder();
+        boolean isHeading = false;
+        String currentTitle = bookTitle != null && !bookTitle.isEmpty() ? bookTitle : "الجزء 1";
+        int charAcc = 0;
+        int chapIdx = 1;
+        int ev = xp.getEventType();
+        while (ev != XmlPullParser.END_DOCUMENT) {
+            String tag = xp.getName();
+            if (ev == XmlPullParser.START_TAG) {
+                if ("w:p".equals(tag) || "p".equals(tag)) {
+                    pBuf.setLength(0);
+                    isHeading = false;
+                } else if ("w:pStyle".equals(tag) || "pStyle".equals(tag)) {
+                    String val = xp.getAttributeValue(null, "w:val");
+                    if (val == null) val = xp.getAttributeValue(null, "val");
+                    if (val != null && val.toLowerCase(Locale.ROOT).contains("heading")) {
+                        isHeading = true;
+                    }
+                } else if ("w:br".equals(tag) || "br".equals(tag) || "w:cr".equals(tag)) {
+                    pBuf.append('\n');
+                } else if ("w:tab".equals(tag) || "tab".equals(tag)) {
+                    pBuf.append("  ");
+                } else if ("w:t".equals(tag) || "t".equals(tag)) {
+                    pBuf.append(xp.nextText());
+                }
+            } else if (ev == XmlPullParser.END_TAG && ("w:p".equals(tag) || "p".equals(tag))) {
+                String pText = pBuf.toString().trim();
+                if (!pText.isEmpty()) {
+                    if (isHeading && charAcc >= 4500 && !chunk.isEmpty()) {
+                        writeHtmlChapter(dir, "chap_" + chapIdx + ".html", currentTitle, chunk);
+                        chapIdx++;
+                        chunk.clear();
+                        charAcc = 0;
+                        currentTitle = pText.length() > 64 ? pText.substring(0, 64) + "..." : pText;
+                    }
+                    String htmlLine = escapeHtml(pText).replace("\n", "<br/>");
+                    chunk.add(isHeading ? ("<h3>" + htmlLine + "</h3>") : htmlLine);
+                    charAcc += pText.length();
+                    if (charAcc >= 14000) {
+                        writeHtmlChapter(dir, "chap_" + chapIdx + ".html", currentTitle, chunk);
+                        chapIdx++;
+                        chunk.clear();
+                        charAcc = 0;
+                        currentTitle = "الجزء " + chapIdx;
+                    }
+                }
+            }
+            ev = xp.next();
+        }
+        if (!chunk.isEmpty() || chapIdx == 1) {
+            if (chunk.isEmpty()) throw new Exception("ملف DOCX فارغ من الفقرات");
+            writeHtmlChapter(dir, "chap_" + chapIdx + ".html", currentTitle, chunk);
+        }
+    }
+
+    private void buildRtfChapters(File dir) throws Exception {
+        byte[] data = readAllBytes(openUriStream());
+        String rtf = new String(data, StandardCharsets.ISO_8859_1);
+        if (!rtf.trim().startsWith("{\\rtf")) {
+            throw new Exception("تنسيق ملف RTF غير صالح");
+        }
+        StringBuilder out = new StringBuilder();
+        ByteArrayOutputStream hexBuf = new ByteArrayOutputStream();
+        int n = rtf.length();
+        int i = 0;
+        int skipDepth = -1;
+        int depth = 0;
+        int[] ucStack = new int[32];
+        ucStack[0] = 1;
+        boolean nextDest = false;
+        while (i < n) {
+            char c = rtf.charAt(i);
+            if (c == '{') {
+                flushRtfHex(hexBuf, out);
+                depth++;
+                if (depth < ucStack.length) ucStack[depth] = ucStack[depth - 1];
+                nextDest = false;
+                i++;
+            } else if (c == '}') {
+                flushRtfHex(hexBuf, out);
+                if (skipDepth == depth) skipDepth = -1;
+                depth = Math.max(0, depth - 1);
+                nextDest = false;
+                i++;
+            } else if (c == '\\') {
+                if (i + 1 >= n) break;
+                char nc = rtf.charAt(i + 1);
+                if (nc == '\'' && i + 3 < n) {
+                    if (skipDepth == -1) {
+                        int val = hexPair(rtf.charAt(i + 2), rtf.charAt(i + 3));
+                        if (val >= 0) hexBuf.write(val);
+                    }
+                    i += 4;
+                    continue;
+                }
+                flushRtfHex(hexBuf, out);
+                if (nc == '*') {
+                    nextDest = true;
+                    i += 2;
+                    continue;
+                }
+                if (nc == '\\' || nc == '{' || nc == '}') {
+                    if (skipDepth == -1) out.append(nc);
+                    i += 2;
+                    continue;
+                }
+                if (nc == '~') { if (skipDepth == -1) out.append(' '); i += 2; continue; }
+                if (nc == '\r' || nc == '\n') { if (skipDepth == -1) out.append("\n\n"); i += 2; continue; }
+                int j = i + 1;
+                while (j < n && Character.isLetter(rtf.charAt(j))) j++;
+                String word = rtf.substring(i + 1, j);
+                int k = j;
+                if (k < n && (rtf.charAt(k) == '-' || Character.isDigit(rtf.charAt(k)))) {
+                    if (rtf.charAt(k) == '-') k++;
+                    while (k < n && Character.isDigit(rtf.charAt(k))) k++;
+                }
+                String paramStr = k > j ? rtf.substring(j, k) : "";
+                if (k < n && rtf.charAt(k) == ' ') k++;
+                i = k;
+                if (nextDest || "fonttbl".equals(word) || "colortbl".equals(word) || "stylesheet".equals(word)
+                        || "info".equals(word) || "pict".equals(word) || "object".equals(word)
+                        || "header".equals(word) || "footer".equals(word) || "fldinst".equals(word)
+                        || "listtable".equals(word) || "generator".equals(word)) {
+                    if (skipDepth == -1) skipDepth = depth;
+                    nextDest = false;
+                    continue;
+                }
+                if (skipDepth != -1) continue;
+                if ("uc".equals(word) && !paramStr.isEmpty()) {
+                    try { ucStack[Math.min(depth, ucStack.length - 1)] = Integer.parseInt(paramStr); } catch (Exception ignored) { }
+                } else if ("u".equals(word) && !paramStr.isEmpty()) {
+                    try {
+                        int cp = Integer.parseInt(paramStr);
+                        if (cp < 0) cp += 65536;
+                        out.append((char) cp);
+                        int skipChars = ucStack[Math.min(depth, ucStack.length - 1)];
+                        while (skipChars > 0 && i < n) {
+                            char sc = rtf.charAt(i);
+                            if (sc == '\\' || sc == '{' || sc == '}') break;
+                            i++;
+                            skipChars--;
+                        }
+                    } catch (Exception ignored) { }
+                } else if ("par".equals(word)) {
+                    out.append("\n\n");
+                } else if ("line".equals(word)) {
+                    out.append('\n');
+                } else if ("tab".equals(word)) {
+                    out.append("  ");
+                }
+            } else {
+                flushRtfHex(hexBuf, out);
+                if (skipDepth == -1 && c != '\r' && c != '\n') {
+                    out.append(c);
+                }
+                i++;
+            }
+        }
+        flushRtfHex(hexBuf, out);
+        String plain = out.toString().trim();
+        if (plain.isEmpty()) throw new Exception("ملف RTF فارغ");
+        String[] paras = plain.split("\n{2,}");
+        List<String> chunk = new ArrayList<>();
+        int charAcc = 0;
+        int chapIdx = 1;
+        for (String p : paras) {
+            String trimmed = p.trim();
+            if (trimmed.isEmpty()) continue;
+            chunk.add(escapeHtml(trimmed).replace("\n", "<br/>"));
+            charAcc += trimmed.length();
+            if (charAcc >= 14000) {
+                writeHtmlChapter(dir, "chap_" + chapIdx + ".html", "الجزء " + chapIdx, chunk);
+                chapIdx++;
+                chunk.clear();
+                charAcc = 0;
+            }
+        }
+        if (!chunk.isEmpty() || chapIdx == 1) {
+            writeHtmlChapter(dir, "chap_" + chapIdx + ".html", "الجزء " + chapIdx, chunk);
+        }
+    }
+
+    private static int hexPair(char a, char b) {
+        int hi = Character.digit(a, 16);
+        int lo = Character.digit(b, 16);
+        return (hi >= 0 && lo >= 0) ? ((hi << 4) | lo) : -1;
+    }
+
+    private void flushRtfHex(ByteArrayOutputStream hexBuf, StringBuilder out) {
+        if (hexBuf.size() == 0) return;
+        byte[] bytes = hexBuf.toByteArray();
+        hexBuf.reset();
+        try {
+            out.append(new String(bytes, Charset.forName("windows-1256")));
+        } catch (Exception e) {
+            out.append(new String(bytes, StandardCharsets.ISO_8859_1));
         }
     }
 
@@ -6326,9 +7413,41 @@ public class ReaderActivity extends Activity {
                 if (!outFile.getCanonicalPath().startsWith(canonicalDest)) continue;
                 File parent = outFile.getParentFile();
                 if (parent != null && !parent.exists()) parent.mkdirs();
-                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                String lowName = entry.getName() != null ? entry.getName().toLowerCase(Locale.ROOT) : "";
+                boolean isMarkup = lowName.endsWith(".xhtml") || lowName.endsWith(".html")
+                        || lowName.endsWith(".htm") || lowName.endsWith(".svg");
+                if (isMarkup && entry.getSize() <= 4L * 1024L * 1024L) {
+                    ByteArrayOutputStream ba = new ByteArrayOutputStream();
                     int n;
-                    while ((n = zis.read(buf)) != -1) fos.write(buf, 0, n);
+                    int total = 0;
+                    boolean capped = false;
+                    while ((n = zis.read(buf)) != -1) {
+                        ba.write(buf, 0, n);
+                        total += n;
+                        if (total > 4 * 1024 * 1024) {
+                            capped = true;
+                            break;
+                        }
+                    }
+                    if (!capped) {
+                        String sanitized = ba.toString("UTF-8")
+                                .replaceAll("(?is)<script[^>]*>.*?</script>", "")
+                                .replaceAll("(?i)href\\s*=\\s*(['\"])\\s*javascript:[^'\"]*\\1", "href=$1#$1");
+                        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                            fos.write(sanitized.getBytes(StandardCharsets.UTF_8));
+                        }
+                    } else {
+                        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                            byte[] headBytes = ba.toByteArray();
+                            fos.write(headBytes);
+                            while ((n = zis.read(buf)) != -1) fos.write(buf, 0, n);
+                        }
+                    }
+                } else {
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        int n;
+                        while ((n = zis.read(buf)) != -1) fos.write(buf, 0, n);
+                    }
                 }
             }
         }
@@ -7079,6 +8198,9 @@ public class ReaderActivity extends Activity {
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
         ws.setAllowFileAccess(true);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setJavaScriptCanOpenWindowsAutomatically(false);
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
         ws.setTextZoom(100);
@@ -7535,6 +8657,331 @@ public class ReaderActivity extends Activity {
         Toast.makeText(this, "تمت استعادة النص الأصلي للكتاب", Toast.LENGTH_SHORT).show();
     }
 
+    private void togglePdfReflowMode() {
+        if (bookKind != KIND_PDF) return;
+        if (pdfReflowActive) {
+            pdfReflowActive = false;
+            if (epubWeb != null) epubWeb.setVisibility(View.GONE);
+            if (zoomHost != null) zoomHost.setVisibility(View.VISIBLE);
+            if (pdfList != null) pdfList.setVisibility(View.VISIBLE);
+            if (extraBtn != null) extraBtn.setText(Math.round(pdfScale * 100) + "%");
+            if (hlModeBtn != null) hlModeBtn.setVisibility(View.VISIBLE);
+            if (pageSeek != null) {
+                pageSeek.setMax(Math.max(1, pdfPageCount - 1));
+                pageSeek.setProgress(Math.max(0, Math.min(pdfPageCount - 1, currentPdfPage)));
+            }
+            updatePageLabel(currentPdfPage, pdfPageCount);
+            updateBookmarkBtnState();
+            Toast.makeText(this, "تمت العودة لصفحات PDF الأصلية", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, "جاري استخراج وإعادة تنسيق نص PDF...", Toast.LENGTH_SHORT).show();
+        renderPool.execute(() -> {
+            try {
+                SimplePdfTextExtractor ext = getOrBuildPdfExtractor();
+                File refDir = new File(getCacheDir(), "reflow_" + bookKey);
+                if (!refDir.exists()) refDir.mkdirs();
+                File refFile = new File(refDir, "pdf_reflow.html");
+                StringBuilder html = new StringBuilder();
+                html.append("<!doctype html><html><head><meta charset='utf-8'>")
+                        .append("<meta name='viewport' content='width=device-width,initial-scale=1'>")
+                        .append("<style>.md-rf-page{margin:0 0 26px;padding:0 0 18px;border-bottom:1.5px dashed rgba(148,163,184,0.28);}"
+                                + ".md-rf-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.14);color:#10b981;margin-bottom:8px;}</style>")
+                        .append("</head><body dir='auto'>");
+                int nonEmpty = 0;
+                for (int i = 0; i < pdfPageCount; i++) {
+                    if (closing) return;
+                    String txt = ext.extractPageText(i).trim();
+                    if (txt.isEmpty()) continue;
+                    nonEmpty++;
+                    html.append("<section class='md-rf-page' data-chap='").append(i).append("'>")
+                            .append("<div class='md-rf-tag'>صفحة ").append(i + 1).append(" من ").append(pdfPageCount).append("</div>");
+                    String[] paras = txt.replace("\r\n", "\n").split("\n{2,}");
+                    for (String pr : paras) {
+                        String cleanP = pr.trim();
+                        if (!cleanP.isEmpty()) {
+                            html.append("<p>").append(escapeHtml(cleanP).replace("\n", "<br/>")).append("</p>");
+                        }
+                    }
+                    html.append("</section>");
+                }
+                html.append("</body></html>");
+                if (nonEmpty == 0) {
+                    ui.post(() -> Toast.makeText(this, "هذا الملف مصوّر بالكامل (Scan) ولا يحتوي طبقة نص لإعادة التنسيق — جرب خيار تباين PDF المصوّر أو E-Ink", Toast.LENGTH_LONG).show());
+                    return;
+                }
+                try (FileOutputStream fos = new FileOutputStream(refFile)) {
+                    fos.write(html.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                final float targetPct = pdfPageCount > 1 ? ((float) currentPdfPage / Math.max(1, pdfPageCount - 1)) : 0f;
+                ui.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    pdfReflowActive = true;
+                    if (zoomHost != null) zoomHost.setVisibility(View.GONE);
+                    if (pdfList != null) pdfList.setVisibility(View.GONE);
+                    if (hlModeBtn != null) hlModeBtn.setVisibility(View.GONE);
+                    if (extraBtn != null) extraBtn.setText("PDF أصلي");
+                    ensureTranslatedWebView();
+                    epubWeb.setVisibility(View.VISIBLE);
+                    pendingRestoreScrollPct = targetPct;
+                    webChapterReady = false;
+                    epubWeb.loadUrl("file://" + refFile.getAbsolutePath());
+                });
+            } catch (Exception e) {
+                ui.post(() -> Toast.makeText(this, "تعذر تفعيل وضع إعادة التنسيق: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void promptDictionaryLookup(String prefill) {
+        String clean = prefill == null ? "" : prefill.replaceAll("^[\\p{Punct}\\s]+|[\\p{Punct}\\s]+$", "").trim();
+        if (!clean.isEmpty()) {
+            lookupWordOrWikiAsync(clean);
+            return;
+        }
+        final EditText et = new EditText(this);
+        et.setHint("اكتب كلمة أو مصطلحاً للبحث في القاموس وويكيبيديا...");
+        et.setPadding(dp(18), dp(12), dp(18), dp(12));
+        newThemedDialogBuilder()
+                .setTitle("القاموس والموسوعة (ويكيبيديا)")
+                .setView(et)
+                .setPositiveButton("بحث", (d, w) -> {
+                    String q = et.getText().toString().trim();
+                    if (!q.isEmpty()) lookupWordOrWikiAsync(q);
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    private String httpGetJsonText(String urlStr) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+        conn.setConnectTimeout(6500);
+        conn.setReadTimeout(7500);
+        conn.setRequestProperty("User-Agent", "MidadReader/2.0 (https://midad.app)");
+        int code = conn.getResponseCode();
+        if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+        try (InputStream is = conn.getInputStream(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int r;
+            while ((r = is.read(buf)) != -1) bos.write(buf, 0, r);
+            return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private void lookupWordOrWikiAsync(final String rawTerm) {
+        final String term = rawTerm.replaceAll("\\s+", " ").trim();
+        if (term.isEmpty()) return;
+        Toast.makeText(this, "جاري البحث عن \"" + term + "\"...", Toast.LENGTH_SHORT).show();
+        translatePool.execute(() -> {
+            StringBuilder card = new StringBuilder();
+            String sourceBadge = "ويكيبيديا";
+            boolean hasArabic = term.matches(".*[\\u0600-\\u06FF].*");
+            try {
+                if (!hasArabic && !term.contains(" ")) {
+                    try {
+                        String raw = httpGetJsonText("https://api.dictionaryapi.dev/api/v2/entries/en/" + URLEncoder.encode(term, "UTF-8"));
+                        JSONArray arr = new JSONArray(raw);
+                        if (arr.length() > 0) {
+                            JSONObject entry = arr.getJSONObject(0);
+                            String phonetic = entry.optString("phonetic", "");
+                            card.append(entry.optString("word", term));
+                            if (!phonetic.isEmpty()) card.append("  ").append(phonetic);
+                            card.append("\n\n");
+                            JSONArray meanings = entry.optJSONArray("meanings");
+                            StringBuilder enSummary = new StringBuilder();
+                            if (meanings != null) {
+                                for (int m = 0; m < Math.min(3, meanings.length()); m++) {
+                                    JSONObject mn = meanings.getJSONObject(m);
+                                    String pos = mn.optString("partOfSpeech", "");
+                                    if (!pos.isEmpty()) card.append("• [").append(pos).append("]\n");
+                                    JSONArray defs = mn.optJSONArray("definitions");
+                                    if (defs != null) {
+                                        for (int d = 0; d < Math.min(2, defs.length()); d++) {
+                                            String def = defs.getJSONObject(d).optString("definition", "");
+                                            if (!def.isEmpty()) {
+                                                card.append("  - ").append(def).append("\n");
+                                                if (enSummary.length() < 420) enSummary.append(def).append(" ");
+                                            }
+                                        }
+                                    }
+                                    card.append("\n");
+                                }
+                            }
+                            try {
+                                String arTr = ReaderTranslator.translate(term + " — " + enSummary.toString().trim(), "ar", null, null);
+                                if (!TextUtils.isEmpty(arTr)) {
+                                    card.append("المعنى بالعربية:\n").append(arTr.trim());
+                                }
+                            } catch (Exception ignored) { }
+                            sourceBadge = "القاموس والترجمة";
+                        }
+                    } catch (Exception ignored) { }
+                }
+
+                if (card.length() == 0) {
+                    String wikiHost = hasArabic ? "ar.wikipedia.org" : "en.wikipedia.org";
+                    String enc = URLEncoder.encode(term.replace(' ', '_'), "UTF-8").replace("+", "%20");
+                    String raw = httpGetJsonText("https://" + wikiHost + "/api/rest_v1/page/summary/" + enc);
+                    JSONObject obj = new JSONObject(raw);
+                    String title = obj.optString("title", term);
+                    String desc = obj.optString("description", "");
+                    String extract = obj.optString("extract", "");
+                    card.append(title).append("\n");
+                    if (!desc.isEmpty()) card.append("(").append(desc).append(")\n");
+                    card.append("\n").append(extract);
+                    if (!hasArabic && !extract.isEmpty()) {
+                        try {
+                            String arEx = ReaderTranslator.translate(extract.length() > 800 ? extract.substring(0, 800) : extract, "ar", null, null);
+                            if (!TextUtils.isEmpty(arEx)) {
+                                card.append("\n\n— الملخص بالعربية —\n").append(arEx.trim());
+                            }
+                        } catch (Exception ignored) { }
+                    }
+                    sourceBadge = hasArabic ? "ويكيبيديا العربية" : "Wikipedia";
+                }
+            } catch (Exception e) {
+                try {
+                    String arOnly = ReaderTranslator.translate(term, "ar", null, null);
+                    card.append("الترجمة الفورية لـ \"").append(term).append("\":\n\n").append(arOnly);
+                    sourceBadge = "القاموس السريع";
+                } catch (Exception ex2) {
+                    card.append("تعذر العثور على نتيجة حالياً (تأكد من الاتصال بالإنترنت).");
+                }
+            }
+            final String outTitle = sourceBadge + ": " + term;
+            final String outBody = card.toString().trim();
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                newThemedDialogBuilder()
+                        .setTitle(outTitle)
+                        .setMessage(outBody)
+                        .setPositiveButton("نسخ الشرح", (d, w) -> {
+                            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                            if (cm != null) {
+                                cm.setPrimaryClip(ClipData.newPlainText("Midad Lookup", outBody));
+                                Toast.makeText(this, "تم نسخ الشرح", Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton("إغلاق", null)
+                        .show();
+            });
+        });
+    }
+
+    private void showExportAnnotationsMenu() {
+        String[] fmts = {"ملف نصي (.txt)", "Markdown (.md)", "صفحة HTML (.html)", "JSON (.json)"};
+        String[] codes = {"txt", "md", "html", "json"};
+        newThemedDialogBuilder()
+                .setTitle("تصدير العلامات والملاحظات")
+                .setItems(fmts, (d, which) -> exportAnnotationsAs(codes[which]))
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    private void exportAnnotationsAs(String fmt) {
+        if (bookmarksArr.length() == 0 && highlightsArr.length() == 0) {
+            Toast.makeText(this, "لا توجد علامات أو تظليلات لتصديرها في هذا الكتاب", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            String safeTitle = (!TextUtils.isEmpty(bookTitle) ? bookTitle : "MidadBook")
+                    .replaceAll("[\\\\/:*?\"<>|]+", "_").trim();
+            if (safeTitle.isEmpty()) safeTitle = "MidadBook";
+            String dateStr = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
+            String content;
+            String mime;
+            if ("json".equals(fmt)) {
+                JSONObject rootObj = new JSONObject();
+                rootObj.put("title", bookTitle == null ? "" : bookTitle);
+                rootObj.put("exportedAt", dateStr);
+                rootObj.put("bookmarks", bookmarksArr);
+                rootObj.put("highlights", highlightsArr);
+                content = rootObj.toString(2);
+                mime = "application/json";
+            } else if ("html".equals(fmt)) {
+                StringBuilder hb = new StringBuilder();
+                hb.append("<!doctype html><html dir='rtl' lang='ar'><head><meta charset='utf-8'><title>")
+                        .append(escapeHtml(safeTitle)).append("</title>")
+                        .append("<style>body{font-family:system-ui,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.75;color:#111827;background:#f8fafc;}"
+                                + "h1{margin-bottom:4px;}.meta{color:#64748b;font-size:13px;margin-bottom:22px;}"
+                                + ".card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin-bottom:12px;}"
+                                + ".note{color:#047857;margin-top:6px;font-weight:600;}</style></head><body>");
+                hb.append("<h1>").append(escapeHtml(bookTitle != null ? bookTitle : safeTitle)).append("</h1>")
+                        .append("<div class='meta'>تم التصدير من قارئ مداد • ").append(dateStr).append("</div>");
+                if (bookmarksArr.length() > 0) {
+                    hb.append("<h2>الإشارات المرجعية (").append(bookmarksArr.length()).append(")</h2>");
+                    for (int i = 0; i < bookmarksArr.length(); i++) {
+                        JSONObject o = bookmarksArr.optJSONObject(i);
+                        if (o == null) continue;
+                        hb.append("<div class='card'><strong>").append(escapeHtml(o.optString("label", "علامة"))).append("</strong>");
+                        if (!o.optString("note", "").isEmpty()) hb.append("<div class='note'>ملاحظة: ").append(escapeHtml(o.optString("note"))).append("</div>");
+                        hb.append("</div>");
+                    }
+                }
+                if (highlightsArr.length() > 0) {
+                    hb.append("<h2>التظليلات والاقتباسات (").append(highlightsArr.length()).append(")</h2>");
+                    for (int i = 0; i < highlightsArr.length(); i++) {
+                        JSONObject o = highlightsArr.optJSONObject(i);
+                        if (o == null) continue;
+                        String quote = o.optString("quote", "").trim();
+                        if (quote.isEmpty()) quote = "تظليل صفحة " + (o.optInt("page", 0) + 1);
+                        hb.append("<div class='card'><div>«").append(escapeHtml(quote)).append("»</div>");
+                        if (!o.optString("note", "").isEmpty()) hb.append("<div class='note'>ملاحظة: ").append(escapeHtml(o.optString("note"))).append("</div>");
+                        hb.append("</div>");
+                    }
+                }
+                hb.append("</body></html>");
+                content = hb.toString();
+                mime = "text/html";
+            } else {
+                boolean isMd = "md".equals(fmt);
+                StringBuilder tb = new StringBuilder();
+                tb.append(isMd ? "# " : "").append(bookTitle != null ? bookTitle : safeTitle).append("\n");
+                tb.append("تاريخ التصدير: ").append(dateStr).append("\n\n");
+                if (bookmarksArr.length() > 0) {
+                    tb.append(isMd ? "## الإشارات المرجعية\n" : "=== الإشارات المرجعية ===\n");
+                    for (int i = 0; i < bookmarksArr.length(); i++) {
+                        JSONObject o = bookmarksArr.optJSONObject(i);
+                        if (o == null) continue;
+                        tb.append(isMd ? "- **" : "• ").append(o.optString("label", "علامة")).append(isMd ? "**" : "").append("\n");
+                        if (!o.optString("note", "").isEmpty()) tb.append("  ملاحظة: ").append(o.optString("note")).append("\n");
+                    }
+                    tb.append("\n");
+                }
+                if (highlightsArr.length() > 0) {
+                    tb.append(isMd ? "## التظليلات والملاحظات\n" : "=== التظليلات والملاحظات ===\n");
+                    for (int i = 0; i < highlightsArr.length(); i++) {
+                        JSONObject o = highlightsArr.optJSONObject(i);
+                        if (o == null) continue;
+                        String quote = o.optString("quote", "").trim();
+                        if (quote.isEmpty()) quote = "تظليل صفحة " + (o.optInt("page", 0) + 1);
+                        tb.append(isMd ? "> " : "«").append(quote).append(isMd ? "\n" : "»\n");
+                        if (!o.optString("note", "").isEmpty()) tb.append("  ملاحظة: ").append(o.optString("note")).append("\n\n");
+                    }
+                }
+                content = tb.toString();
+                mime = isMd ? "text/markdown" : "text/plain";
+            }
+            File shareDir = new File(getCacheDir(), "share");
+            if (!shareDir.exists()) shareDir.mkdirs();
+            File outFile = new File(shareDir, safeTitle + "_notes." + fmt);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(content.getBytes(StandardCharsets.UTF_8));
+            }
+            Uri uri = BookFileProvider.uriForCacheShare(this, outFile);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putExtra(Intent.EXTRA_SUBJECT, "ملاحظات: " + safeTitle);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(Intent.createChooser(send, "تصدير الملاحظات (" + fmt.toUpperCase(Locale.ROOT) + ")"));
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر التصدير: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void showTranslatedTextSheet(final String sheetTitle, final String origText, final String initialTrText, final String initialLang, final boolean allowNote) {
         final String[] curLang = {initialLang};
         final String[] curTr = {initialTrText};
@@ -7648,6 +9095,16 @@ public class ReaderActivity extends Activity {
         Toast.makeText(this, "ملف الكتاب غير موجود أو تعذر فتحه", Toast.LENGTH_SHORT).show();
     }
 
+    private void scheduleSaveProgress() {
+        if (closing) return;
+        if (pendingSaveRunnable != null) ui.removeCallbacks(pendingSaveRunnable);
+        pendingSaveRunnable = () -> {
+            pendingSaveRunnable = null;
+            if (!closing) saveProgress();
+        };
+        ui.postDelayed(pendingSaveRunnable, 320);
+    }
+
     private void saveProgress() {
         if (prefs == null || TextUtils.isEmpty(bookKey)) return;
         SharedPreferences.Editor ed = prefs.edit();
@@ -7656,7 +9113,7 @@ public class ReaderActivity extends Activity {
             ed.putFloat("scrollPct_" + bookKey, currentScrollPct);
         } else {
             ed.putInt("page_" + bookKey, currentPdfPage);
-            if (pdfList != null && pdfList.getChildCount() > 0) {
+            if (pdfList != null && pdfList.getChildCount() > 0 && !pdfReflowActive) {
                 View first = pdfList.getChildAt(0);
                 if (first != null) ed.putInt("pageY_" + bookKey, first.getTop());
             }
@@ -7670,58 +9127,71 @@ public class ReaderActivity extends Activity {
 
     private void updateTelemetrySnapshot(boolean touchTimestamp) {
         if (prefs == null || TextUtils.isEmpty(bookKey)) return;
-        try {
-            int curPage = 1;
-            int totPages = 1;
-            float pct = 0f;
-            if (bookKind == KIND_WEB) {
-                if (chapters.size() > 1) {
-                    totPages = Math.max(chapters.size() * 12, webTotalPages);
-                    float rawFrac = (currentChapter + Math.min(1f, Math.max(0f, currentScrollPct))) / (float) chapters.size();
-                    pct = Math.max(0f, Math.min(1f, rawFrac));
-                    curPage = Math.max(1, Math.round(pct * totPages));
-                } else {
-                    totPages = Math.max(1, webTotalPages);
-                    curPage = totPages > 1 ? Math.max(1, Math.min(totPages, webCurrentPage + 1))
-                            : Math.max(1, Math.round(Math.max(0f, currentScrollPct) * 100f));
-                    float frac = totPages > 1 ? ((float) curPage / (float) totPages) : Math.max(0f, currentScrollPct);
-                    pct = Math.max(0f, Math.min(1f, Math.max(frac, currentScrollPct)));
-                }
+        long nowMs = System.currentTimeMillis();
+        if (!touchTimestamp && nowMs - lastTelemetryWriteAt < 450L) return;
+        lastTelemetryWriteAt = nowMs;
+
+        final int curPage;
+        final int totPages;
+        final float pct;
+        if (bookKind == KIND_WEB) {
+            if (chapters.size() > 1) {
+                totPages = Math.max(chapters.size() * 12, webTotalPages);
+                float rawFrac = (currentChapter + Math.min(1f, Math.max(0f, currentScrollPct))) / (float) chapters.size();
+                pct = Math.max(0f, Math.min(1f, rawFrac));
+                curPage = Math.max(1, Math.round(pct * totPages));
             } else {
-                totPages = Math.max(1, pdfPageCount);
-                curPage = Math.max(1, Math.min(totPages, currentPdfPage + 1));
-                pct = totPages <= 1 ? (currentPdfPage > 0 ? 1f : 0f) : Math.max(0f, Math.min(1f, (float) curPage / (float) totPages));
+                totPages = Math.max(1, webTotalPages);
+                curPage = totPages > 1 ? Math.max(1, Math.min(totPages, webCurrentPage + 1))
+                        : Math.max(1, Math.round(Math.max(0f, currentScrollPct) * 100f));
+                float frac = totPages > 1 ? ((float) curPage / (float) totPages) : Math.max(0f, currentScrollPct);
+                pct = Math.max(0f, Math.min(1f, Math.max(frac, currentScrollPct)));
             }
-            String mapKey = !TextUtils.isEmpty(bookUriStr) ? bookUriStr : ("k:" + bookKey);
-            String raw = prefs.getString("telemetry_map", "{}");
-            JSONObject map = new JSONObject(raw);
-            JSONObject entry = map.optJSONObject(mapKey);
-            if (entry == null) entry = new JSONObject();
-            long now = System.currentTimeMillis();
-            if (!entry.has("firstReadAt") || entry.optLong("firstReadAt", 0L) <= 0L) {
-                entry.put("firstReadAt", now);
-            }
-            int prevMaxPage = entry.optInt("maxPage", 0);
-            double prevMaxPct = entry.optDouble("maxPct", 0.0);
-            entry.put("uri", bookUriStr == null ? "" : bookUriStr);
-            entry.put("title", bookTitle == null ? (bookName == null ? "" : bookName) : bookTitle);
-            entry.put("bookKey", bookKey);
-            entry.put("page", curPage);
-            entry.put("totalPages", totPages);
-            entry.put("maxPage", Math.max(prevMaxPage, curPage));
-            entry.put("pct", Math.round(pct * 1000.0) / 1000.0);
-            entry.put("maxPct", Math.round(Math.max(prevMaxPct, (double) pct) * 1000.0) / 1000.0);
-            entry.put("bmCount", bookmarksArr.length());
-            entry.put("hlCount", highlightsArr.length());
-            if (touchTimestamp || !entry.has("lastReadAt")) {
-                entry.put("lastReadAt", now);
-            }
-            map.put(mapKey, entry);
-            prefs.edit().putString("telemetry_map", map.toString()).apply();
-            if (touchTimestamp && curPage > 0) {
-                recordHabitProgress(curPage, totPages);
-            }
-        } catch (Throwable ignored) { }
+        } else {
+            totPages = Math.max(1, pdfPageCount);
+            curPage = Math.max(1, Math.min(totPages, currentPdfPage + 1));
+            pct = totPages <= 1 ? (currentPdfPage > 0 ? 1f : 0f) : Math.max(0f, Math.min(1f, (float) curPage / (float) totPages));
+        }
+        final String mapKey = !TextUtils.isEmpty(bookUriStr) ? bookUriStr : ("k:" + bookKey);
+        final String snapUri = bookUriStr == null ? "" : bookUriStr;
+        final String snapTitle = bookTitle == null ? (bookName == null ? "" : bookName) : bookTitle;
+        final String snapBookKey = bookKey;
+        final int snapBmCount = bookmarksArr.length();
+        final int snapHlCount = highlightsArr.length();
+        final boolean snapTouch = touchTimestamp;
+
+        ioPool.execute(() -> {
+            try {
+                String raw = prefs.getString("telemetry_map", "{}");
+                JSONObject map = new JSONObject(raw);
+                JSONObject entry = map.optJSONObject(mapKey);
+                if (entry == null) entry = new JSONObject();
+                long now = System.currentTimeMillis();
+                if (!entry.has("firstReadAt") || entry.optLong("firstReadAt", 0L) <= 0L) {
+                    entry.put("firstReadAt", now);
+                }
+                int prevMaxPage = entry.optInt("maxPage", 0);
+                double prevMaxPct = entry.optDouble("maxPct", 0.0);
+                entry.put("uri", snapUri);
+                entry.put("title", snapTitle);
+                entry.put("bookKey", snapBookKey);
+                entry.put("page", curPage);
+                entry.put("totalPages", totPages);
+                entry.put("maxPage", Math.max(prevMaxPage, curPage));
+                entry.put("pct", Math.round(pct * 1000.0) / 1000.0);
+                entry.put("maxPct", Math.round(Math.max(prevMaxPct, (double) pct) * 1000.0) / 1000.0);
+                entry.put("bmCount", snapBmCount);
+                entry.put("hlCount", snapHlCount);
+                if (snapTouch || !entry.has("lastReadAt")) {
+                    entry.put("lastReadAt", now);
+                }
+                map.put(mapKey, entry);
+                prefs.edit().putString("telemetry_map", map.toString()).apply();
+                if (snapTouch && curPage > 0) {
+                    recordHabitProgress(curPage, totPages);
+                }
+            } catch (Throwable ignored) { }
+        });
     }
 
     private void recordHabitProgress(int curPage, int totPages) {
@@ -7744,8 +9214,11 @@ public class ReaderActivity extends Activity {
             ed.putInt("last_book_page", curPage);
             ed.putInt("last_book_total", Math.max(1, totPages));
             ed.apply();
-            if (!firstInSession && isNewPage) {
-                ReadingStreakWidgetProvider.updateAllWidgets(this);
+            if (!firstInSession && isNewPage && !closing) {
+                final android.content.Context appCtx = getApplicationContext();
+                new Thread(() -> {
+                    try { ReadingStreakWidgetProvider.updateAllWidgets(appCtx); } catch (Throwable ignored) { }
+                }, "KotobWidgetUpd").start();
             }
         } catch (Throwable ignored) { }
     }
@@ -7879,8 +9352,11 @@ public class ReaderActivity extends Activity {
 
     @Override
     public void finish() {
+        closing = true;
         super.finish();
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        int animIn = getResources().getIdentifier("midad_return_in", "anim", getPackageName());
+        int animOut = getResources().getIdentifier("midad_exit_down", "anim", getPackageName());
+        overridePendingTransition(animIn != 0 ? animIn : android.R.anim.fade_in, animOut != 0 ? animOut : android.R.anim.fade_out);
     }
 
     @Override
@@ -7891,17 +9367,38 @@ public class ReaderActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        closing = true;
         trSessionSeq.incrementAndGet();
-        saveProgress();
-        synchronized (pdfLock) {
-            if (pdfRenderer != null) try { pdfRenderer.close(); } catch (Exception ignored) { }
-            if (pdfFd != null) try { pdfFd.close(); } catch (Exception ignored) { }
+        ui.removeCallbacksAndMessages(null);
+        renderPool.shutdownNow();
+        translatePool.shutdownNow();
+        ioPool.shutdown();
+        if (epubWeb != null) {
+            try {
+                epubWeb.stopLoading();
+                ViewGroup parent = (ViewGroup) epubWeb.getParent();
+                if (parent != null) parent.removeView(epubWeb);
+                epubWeb.removeAllViews();
+                epubWeb.loadUrl("about:blank");
+                epubWeb.destroy();
+            } catch (Throwable ignored) { }
+            epubWeb = null;
         }
+        new Thread(() -> {
+            synchronized (pdfLock) {
+                if (pdfRenderer != null) {
+                    try { pdfRenderer.close(); } catch (Exception ignored) { }
+                    pdfRenderer = null;
+                }
+                if (pdfFd != null) {
+                    try { pdfFd.close(); } catch (Exception ignored) { }
+                    pdfFd = null;
+                }
+            }
+        }, "KotobPdfClose").start();
         if (pageCache != null) pageCache.evictAll();
         // Keep extracted workDir cached on disk (up to 6 books) for instant reopen
         if (workDir != null && workDir.exists()) workDir.setLastModified(System.currentTimeMillis());
-        renderPool.shutdownNow();
-        translatePool.shutdownNow();
         super.onDestroy();
     }
 }

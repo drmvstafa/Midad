@@ -83,6 +83,46 @@ final class AppGuard {
         return null;
     }
 
+    static boolean verifyArchiveCert(Context ctx, java.io.File apkFile) {
+        if (ctx == null || apkFile == null || !apkFile.isFile()) return false;
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            if (pm == null) return false;
+            byte[] expected = VaultConfig.c();
+            String alg = VaultConfig.sha256();
+            String path = apkFile.getAbsolutePath();
+            Signature[] sigs = null;
+            PackageInfo pi = null;
+            if (Build.VERSION.SDK_INT >= 28) {
+                pi = pm.getPackageArchiveInfo(path, PackageManager.GET_SIGNING_CERTIFICATES);
+                if (pi != null && pi.signingInfo != null) {
+                    SigningInfo si = pi.signingInfo;
+                    sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+                }
+            }
+            if (pi == null || sigs == null || sigs.length == 0) {
+                @SuppressWarnings("deprecation")
+                PackageInfo legacyPi = pm.getPackageArchiveInfo(path, PackageManager.GET_SIGNATURES);
+                if (legacyPi != null) {
+                    pi = legacyPi;
+                    @SuppressWarnings("deprecation")
+                    Signature[] legacy = legacyPi.signatures;
+                    sigs = legacy;
+                }
+            }
+            if (pi == null || !VaultConfig.pkg().equals(pi.packageName)) return false;
+            if (sigs == null || sigs.length == 0) return false;
+            MessageDigest md = MessageDigest.getInstance(alg);
+            for (Signature sig : sigs) {
+                if (sig == null) continue;
+                byte[] dig = md.digest(sig.toByteArray());
+                md.reset();
+                if (constantTimeEquals(dig, expected)) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
     private static boolean isTracerAttached() {
         BufferedReader br = null;
         try {

@@ -11,10 +11,38 @@
   function KTB() { return window.KTB; }
 
   function loadJson(k, fb) {
-    try { return JSON.parse(localStorage.getItem(k) || 'null') || fb; } catch (_) { return fb; }
+    try {
+      if (typeof window.Native !== 'undefined' && typeof window.Native.readPersistKv === 'function') {
+        const nv = window.Native.readPersistKv('hb_' + k);
+        if (nv && nv.length > 1) return JSON.parse(nv);
+      }
+    } catch (_) {}
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        try {
+          if (typeof window.Native !== 'undefined' && typeof window.Native.writePersistKv === 'function') {
+            window.Native.writePersistKv('hb_' + k, raw);
+          }
+        } catch (_) {}
+        return JSON.parse(raw);
+      }
+      if (k === HABIT_KEY) {
+        const leg = localStorage.getItem('wq_reading_habit_v2');
+        if (leg) return JSON.parse(leg);
+      }
+    } catch (_) {}
+    return fb;
   }
   function saveJson(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    let raw = '';
+    try { raw = JSON.stringify(v); } catch (_) { return; }
+    try { localStorage.setItem(k, raw); } catch (_) {}
+    try {
+      if (typeof window.Native !== 'undefined' && typeof window.Native.writePersistKv === 'function') {
+        window.Native.writePersistKv('hb_' + k, raw);
+      }
+    } catch (_) {}
   }
 
   function dateKey(ms) {
@@ -57,8 +85,15 @@
   function defaultHabitState() {
     return {
       dailyGoalPages: 15,
-      reminderHour: 20,
+      reminderHour: 21,
       reminderMinute: 0,
+      morningHour: 9,
+      morningMinute: 30,
+      afternoonHour: 15,
+      afternoonMinute: 30,
+      notifStyle: 'smart',
+      notifFrequency: 3,
+      notifPreviewIdx: 0,
       notificationsEnabled: true,
       dailyHistory: {},
       lastReadDate: '',
@@ -71,8 +106,13 @@
       previewMood: 'auto',
       lastBookTitle: '',
       lastBookKey: '',
+      lastBookUri: '',
+      lastBookFileName: '',
       lastBookPage: 0,
       lastBookTotal: 1,
+      libReminderBook: '',
+      similarNextBook: '',
+      friendsDoneToday: 0,
       telemetryWatermark: {},
       quipIndex: 0,
     };
@@ -127,10 +167,32 @@
     return h;
   }
 
-  function saveHabit(h, nowMs) {
+  let _evalCache = null;
+  let _evalCacheDay = '';
+
+  let _socialSyncTimer = null;
+  function scheduleBackgroundSocialSync() {
+    if (_socialSyncTimer) clearTimeout(_socialSyncTimer);
+    _socialSyncTimer = setTimeout(() => {
+      _socialSyncTimer = null;
+      try {
+        const sc = window.MIDAD_SOCIAL;
+        if (sc && sc.getAuthState && sc.syncProfileAndShelves) {
+          const st = sc.getAuthState();
+          if (st.signedIn && st.autoSync !== false) {
+            sc.syncProfileAndShelves().catch(() => {});
+          }
+        }
+      } catch (_) {}
+    }, 2500);
+  }
+
+  function saveHabit(h, nowMs, skipSocialSync) {
     recomputeStreakAndFrozen(h, nowMs);
     saveJson(HABIT_KEY, h);
+    _evalCache = null;
     pushToNativeBridge(h, nowMs);
+    if (!skipSocialSync) scheduleBackgroundSocialSync();
     return h;
   }
 
@@ -142,6 +204,12 @@
       dailyGoalPages: ev.dailyGoalPages,
       reminderHour: ev.reminderHour,
       reminderMinute: ev.reminderMinute,
+      morningHour: ev.morningHour,
+      morningMinute: ev.morningMinute,
+      afternoonHour: ev.afternoonHour,
+      afternoonMinute: ev.afternoonMinute,
+      notifStyle: ev.notifStyle,
+      notifFrequency: ev.notifFrequency,
       notificationsEnabled: ev.notificationsEnabled,
       todayDate: ev.today,
       todayPages: ev.pagesToday,
@@ -149,35 +217,302 @@
       streak: ev.streak,
       mood: ev.mood,
       lastBookTitle: h.lastBookTitle || '',
+      lastBookUri: h.lastBookUri || '',
+      lastBookFileName: h.lastBookFileName || '',
       lastBookPage: h.lastBookPage || 0,
       lastBookTotal: h.lastBookTotal || 1,
+      libReminderBook: h.libReminderBook || '',
+      similarNextBook: h.similarNextBook || '',
+      friendsDoneToday: Math.max(0, Number(h.friendsDoneToday || 0)),
     });
+  }
+
+  const NOTIF_STYLES = [
+    { id: 'smart', label: 'تلقائي حسب الوقت', desc: 'أسلوب هادئ صباحاً، ودّي ظهراً، وحازم مساءً حسب تقدمك' },
+    { id: 'friendly', label: 'صديق واقعي', desc: 'نبرة طبيعية دافئة وبسيطة بعيدة عن الرسائل الآلية' },
+    { id: 'literary', label: 'أدبي هادئ', desc: 'صياغة متزنة وهادئة تشجع على التركيز والاستغراق' },
+    { id: 'firm', label: 'حازم ومُحاسِب', desc: 'تنبيهات صريحة تمنع التأجيل وتحمي سلسلتك قبل نهاية اليوم' },
+    { id: 'metrics', label: 'أرقام وتقدّم', desc: 'يعرض رقم صفحتك الحالية ونسبة الإنجاز والمتبقي بدقة' },
+  ];
+
+  const SLOT_LABELS = {
+    morning: 'صباحاً',
+    afternoon: 'عصراً',
+    evening: 'مساءً',
+  };
+
+  const STYLE_LABELS = {
+    smart: 'تلقائي',
+    friendly: 'صديق واقعي',
+    literary: 'أدبي هادئ',
+    firm: 'حازم ومُحاسِب',
+    metrics: 'أرقام وتقدّم',
+  };
+
+  const NOTIF_POOLS = {
+    near_finish: [
+      ['على أعتاب ختام {book}', 'وصلت إلى {pct}% في {book} ولم يبقَ سوى {bookRem} صفحة على نهايته — أكمل الجزء الأخير الآن قبل انشغال يومك.'],
+      ['الفصل الأخير من {book}', 'توقفت عند صفحة {page} من {total}. {bookRem} صفحة فقط وتطوي {book} كاملاً بإنجاز حقيقي.'],
+      ['{bookRem} صفحة تفصلك عن إنهاء {book}', 'قطعت {pct}% بالفعل! جلسة قصيرة الآن تنهي جزءاً كبيراً مما تبقى وتغلق الورد اليومي ({rem} ص).'],
+      ['أوشكت على إتمام {book}', 'لا تتوقف عند الثلث الأخير من {book}{pageClause} — القليل فقط ويكتمل الكتاب في سجلّك.'],
+    ],
+    no_book: {
+      morning: [
+        ['صباح هادئ لاختيار كتابك التالي', 'ابدأ صباحك باختيار كتاب قصير أو مواصلة كتاب من مكتبتك — هدفك اليومي {goal} صفحة فقط.'],
+        ['عشر دقائق صباحية قبل الزحام', 'لا يوجد كتاب مفتوح حالياً في مداد. اختر عنواناً من رفك واقرأ أول {rem} صفحة اليوم.'],
+        ['بداية يوم بعقل حاضر', 'افتح مكتبتك في مداد وحدّد كتاباً تبدأ به هذا الصباح؛ {goal} صفحة تصنع فارقاً هادئاً.'],
+      ],
+      afternoon: [
+        ['استراحة منتصف اليوم في مداد', 'بدل التصفح السريع دون طائل، افتح كتاباً من مكتبتك الآن وأنجز {rem} صفحة هادئة.'],
+        ['وقت مناسب لبدء كتاب جديد', 'منتصف النهار يمر سريعاً — اختر كتاباً يثير فضولك وابدأ بأول فصل اليوم ({goal} ص).'],
+      ],
+      evening: [
+        ['اختم يومك بكتاب قبل النوم', 'دقائق هادئة قبل النوم مع كتاب جديد أهدأ لذهنك من الشاشات — افتح مداد واختر ما يناسبك.'],
+        ['لم تفتح كتاباً بعد اليوم', 'تبقّت مساحة هادئة قبل نهاية اليوم: اختر كتاباً من مكتبتك وابدأ بورد {goal} صفحة الليلة.'],
+      ],
+    },
+    frozen: [
+      ['عُد إلى {book} وأعد تشغيل السلسلة', 'يوم فائت لا يلغي ما بنيته؛ 5 صفحات سريعة من {book}{pageClause} كافية لكسر التجمّد واستعادة الإيقاع.'],
+      ['{book} بانتظارك لاستعادة الزخم', 'تجمّدت سلسلتك مؤقتاً بالأمس — افتح {book} عند نقطة توقفك وابدأ جلسة قصيرة الآن.'],
+      ['إعادة إحياء العادة مع {book}', 'خمس دقائق مع {book}{bookRemClause} تعيد الدفء لجدول قراءتك دون ضغط.'],
+    ],
+    completed: [
+      ['أنجزت ورد اليوم ({done}/{goal} صفحة) 🔥', 'أتممت هدفك اليومي في {book}{pageClause} بسلسلة {streak} يوم. هل تشجّع أصدقاءك أو تبدأ صفحات إضافية؟'],
+      ['يوم مكتمل بنجاح في {book} ✨', 'رصيدك اليوم {done} من {goal} صفحة وسلسلتك عند {streak} يوم — إنجاز رائع يدفع ناديك للأمام.'],
+    ],
+    halfway: [
+      ['قطعت شوطاً ممتازاً اليوم ({done}/{goal} ص) 👏', 'أنجزت معظم وردك في {book}{pageClause} — بقي {rem} صفحة فقط لتغلق يومك بنجاح!'],
+      ['خطوة قصيرة وتكمل هدفك اليوم', 'رصيدك الآن {done} من {goal} ص في {book}. {rem} صفحة فقط تفصلك عن الحفاظ على سلسلة {streak} يوم.'],
+    ],
+    library_remind: [
+      ['كتاب في مكتبتك بانتظارك: {libBook}', 'محفوظ وجاهز على جهازك — افتحه الآن وابدأ أول {rem} صفحة من وردك اليومي ({goal} ص).'],
+      ['وقفة مع مكتبتك: {libBook}', 'لا تدع الكتب المحفوظة تنتظر طويلاً؛ {libBook} جاهز لتكمل فيه رحلة اليوم.'],
+    ],
+    post_finish_similar: [
+      ['مستعد لكتابك التالي بعد {book}؟', 'نقترح لك الآن {simBook} لتواصل زخمك وسلسلة الـ {streak} يوم بدون توقف.'],
+      ['ترشيح قريب لذوقك: {simBook}', 'بعد ما قطعت شوطاً رائعاً في {book}، جرب بدء {simBook} اليوم بورد {goal} صفحة.'],
+    ],
+    literary: {
+      morning: [
+        ['صباح هادئ مع {book}', 'قبل ضجيج الرسائل والمهام، خذ 10 دقائق مع {book}{pageClause}؛ ما يُقرأ صباحاً يثبت في الذاكرة أطول.'],
+        ['فنجانك بين سطور {book}', 'في صفاء الصباح يسهل التعمق أكثر. خصّص دقائق قليلة لـ {book}{bookRemClause}.'],
+        ['بداية يوم مختلفة داخل {book}', 'فكرة واحدة من كتاب حقيقي تغيّر مزاج الصباح بأكمله — افتح {book}{pageClause}.'],
+        ['سطور الصباح من {book}', 'بقي لهدف اليوم {rem} صفحة فقط. خُذ أول نصيب منها الآن في هدوء الصباح.'],
+      ],
+      afternoon: [
+        ['استراحة ذهن مع {book}', 'منتصف اليوم وقت مناسب لتبديل إرهاق الشاشات بصفحات هادئة من {book}{pageClause}.'],
+        ['عُد إلى أجواء {book}', 'بين مهام الظهيرة، عشر دقائق هادئة داخل {book}{bookRemClause} تعيد للذهن صفاءه.'],
+        ['فصل قصير في هدنة العصر', 'ما زال في يومك متسع لقراءة هادئة: واصل {book}{pageClause} وأنجز جزءاً من الـ {rem} ص المتبقية.'],
+        ['وقفة قراءة قبل الغروب', 'أين توقفت في {book}؟ عُد إلى السطور لدقائق واستثمر هدوء العصر.'],
+      ],
+      evening: [
+        ['ختام اليوم بين سطور {book}', 'هدأ إيقاع اليوم — بضع صفحات من {book}{pageClause} تغلق يومك بإنجاز حقيقي بعيداً عن الضجيج.'],
+        ['استكمل {book} قبل النوم', 'النوم بعد القراءة أهدأ للعقل من التصفح العشوائي؛ بقي لك {rem} صفحة لإتمام ورد اليوم.'],
+        ['سكون الليل مع {book}', 'لا تترك {book} ينتظر ليوم آخر{bookRemClause} — جلسة مسائية قصيرة تُتم بها هدف الـ {goal} صفحة.'],
+        ['صفحات المساء في {book}', 'أكمل من حيث توقفت في {book}{pageClause} وأغلق هدف اليوم بهدوء.'],
+      ],
+    },
+    friendly: {
+      morning: [
+        ['صباح الخير — نكمل {book}؟', 'لو معك 10 دقائق مع قهوة الصباح أو في الطريق، اقرأ قدراً من {book}{pageClause} وارتَح من هدف اليوم بدري.'],
+        ['بداية خفيفة في {book}', 'ابدأ بـ 4 أو 5 صفحات فقط من {book}، وغالباً هتلاقي نفسك مكمل من حلاوة الموضوع.'],
+        ['تذكير صباحي بسيط', 'يومك لسه في أوله! {rem} صفحة في {book}{bookRemClause} قبل الظهر أسهل بكتير من السهر بالليل.'],
+        ['صباحك مع {book}', 'نقطة توقفك في {book}{pageClause} مستنياك — خد سبق إنجاز مبكر النهارده.'],
+      ],
+      afternoon: [
+        ['وقفة سريعة مع {book}', 'اليوم عدّى نصه وباقي لك {rem} صفحة على هدفك. افتح {book}{pageClause} في استراحة العصر وخفّف عبء الليل.'],
+        ['فاصل صغير عن الشغل والزحمة', 'خمس دقائق في {book}{bookRemClause} أحسن مليون مرة من تصفح سريع يضيّع تركيزك.'],
+        ['نكمل {book} من حيث توقفت؟', 'أنجزت حتى الآن {done}/{goal} ص. جلسة قصيرة دلوقتي تخليك تقفّل اليوم وأنت مرتاح.'],
+        ['دفعة العصر في {book}', 'كتابك {book}{pageClause} جاهز — اقفل {rem} صفحة أو نصّهم دلوقتي بسلاسة.'],
+      ],
+      evening: [
+        ['قبل ما اليوم يخلص — {book}', 'باقي {rem} صفحة فقط على هدف اليوم في {book}{pageClause}. دقائق سريعة وتنام وأنت منجز.'],
+        ['سهرة رايقة مع {book}', 'لو يومك كان مزدحم، 7 دقائق مع {book}{bookRemClause} تكفي جداً لحماية سلسلة الـ {streak} يوم.'],
+        ['وقت جلستك المسائية المعتادة', 'ما زال {book}{pageClause} مفتوحاً عند آخر صفحة — هات مشروب دافئ وكمل الـ {rem} ص المتبقية.'],
+        ['الخطوة الأخيرة ليومك القرائي', 'خلّص {rem} صفحة من {book} قبل النوم وأضف يوماً مضيئاً جديداً لسجلّك.'],
+      ],
+    },
+    firm: {
+      morning: [
+        ['ابدأ مبكراً: {book} بانتظارك', 'تأجيل القراءة للمساء هو السبب الأول لتفويت الأيام. افتح {book}{pageClause} الآن وأنجز أول دفعة.'],
+        ['لا تؤجل ورد الـ {goal} صفحة', 'الالتزام يبدأ قبل انشغال النهار — خذ الآن بضع دقائق مع {book}{bookRemClause}.'],
+        ['قرار الصباح: افتح {book}', 'رصيدك اليوم {done}/{goal} صفحة. استقطع 10 دقائق الآن وأنجز جزءاً جاداً من {book}.'],
+        ['احسم مبكراً ولا تنتظر الليل', '{rem} صفحة فقط تفصلك عن إغلاق مهمتك؛ ابدأ بـ {book} الآن.'],
+      ],
+      afternoon: [
+        ['مرّ نصف اليوم دون إتمام {book}', 'وصلنا للعصر ورصيدك {done}/{goal} صفحة. لا تدع المهام تسرق يومك وتجبرك على ترك {book} لآخر الليل.'],
+        ['تنبيه التزام: بقي {rem} صفحة', 'إنهاء {book}{bookRemClause} لا يتحقق بالنية بل بعشر دقائق فعلية الآن.'],
+        ['أين ورد اليوم في {book}؟', 'سلسلتك ({streak} يوم) لن تستمر وحدها — افتح {book}{pageClause} وسجّل تقدماً الآن.'],
+        ['أعطِ {book} حقّه الآن', 'عشر دقائق تبتعد فيها عن الإشعارات كافية لإنجاز معظم الـ {rem} صفحة المتبقية.'],
+      ],
+      evening: [
+        ['الوقت ينفد! أكمل {book} الآن', 'اقترب نهاية اليوم وما زال متبقياً {rem} صفحة ({done}/{goal}). افتح {book}{pageClause} قبل فوات الأوان!'],
+        ['حماية سلسلتك: {streak} يوم', 'أضعت الصباح والعصر؛ لا تُضِع الليلة أيضاً وتترك {book}. أنهِ المتبقي الآن قبل النوم!'],
+        ['لا تنم قبل إغلاق ورد {book}', 'بقي {rem} صفحة فقط{bookRemClause} — دقائق معدودة تفصل بين استمرار السلسلة وكسرها.'],
+        ['حساب نهاية اليوم: {done}/{goal}', 'هدفك اليومي متاح بضغطة واحدة على {book}{pageClause}. أكمل المتبقي الآن بلا أعذار.'],
+      ],
+    },
+    metrics: {
+      morning: [
+        ['خطة الصباح • {book}', 'موقفك الحالي{pageStat} — هدف اليوم {goal} ص (متبقي {rem} ص) • السلسلة: {streak} يوم.'],
+        ['مؤشر القراءة الصباحي: {done}/{goal} ص', 'ابدأ مبكراً في {book}{bookRemClause}؛ إنجاز {rem} ص اليوم يرفع استمراريتك إلى يوم إضافي.'],
+        ['تذكير التقدم • {book}', 'متبقي لهدف اليوم: {rem} صفحة{pageClause}. دقائق الصباح تختصر نصف المهمة.'],
+      ],
+      afternoon: [
+        ['تقرير منتصف اليوم • {done}/{goal} ص', 'تقدّمك في {book}{pageStat} — يتبقّى {rem} ص لإكمال ورد اليوم.'],
+        ['رقم الظهيرة: بقي {rem} صفحة', 'مواصلة {book}{bookRemClause} لمدة 8 دقائق الآن تكمل هدف اليوم ({goal} ص).'],
+        ['توازن اليوم • سلسلة {streak} يوم', 'أنجزت {done} من {goal} صفحة. جلسة عصر في {book}{pageClause} تقرّبك من 100%.'],
+      ],
+      evening: [
+        ['ملخص المساء • بقي {rem} ص', 'أنت عند{pageStatOrBook} — أتمّ الـ {rem} صفحة المتبقية في {book} لحفظ سلسلة {streak} يوم.'],
+        ['آخر محطة اليوم: {done}/{goal} ص', 'تبقّى في الورد اليومي {rem} صفحة، وفي {book}{bookRemClauseOrGoal}.'],
+        ['مؤشر الإنجاز الليلي • {book}', '{rem} صفحة فقط تفصلك عن 100% من هدف اليوم ({goal} ص) — افتح {book} الآن.'],
+      ],
+    },
+  };
+
+  function detectSlotNow(nowMs) {
+    const hr = new Date(Number(nowMs) || Date.now()).getHours();
+    if (hr >= 5 && hr < 12) return 'morning';
+    if (hr >= 12 && hr < 18) return 'afternoon';
+    return 'evening';
+  }
+
+  function formatNotifCopy(tpl, ctx) {
+    const pageClause = (ctx.bookPage > 0 && ctx.bookTotal > 1)
+      ? (` (ص ${ctx.bookPage}/${ctx.bookTotal} • ${ctx.bookPct}%)`)
+      : '';
+    const bookRemClause = ctx.bookRem > 0 ? (` — بقي على ختمه ${ctx.bookRem} ص`) : '';
+    const pageStat = (ctx.bookPage > 0 && ctx.bookTotal > 1)
+      ? (` — ص ${ctx.bookPage} من ${ctx.bookTotal} (${ctx.bookPct}%)`)
+      : '';
+    const pageStatOrBook = (ctx.bookPage > 0 && ctx.bookTotal > 1)
+      ? (` ص ${ctx.bookPage}/${ctx.bookTotal} (${ctx.bookPct}%)`)
+      : (` ${ctx.bookLabel}`);
+    const bookRemClauseOrGoal = ctx.bookRem > 0
+      ? (`يتبقّى على نهايته ${ctx.bookRem} ص`)
+      : (`الهدف اليومي ${ctx.goal} ص`);
+    return String(tpl || '')
+      .replace(/\{book\}/g, ctx.bookLabel)
+      .replace(/\{page\}/g, String(Math.max(1, ctx.bookPage)))
+      .replace(/\{total\}/g, String(Math.max(1, ctx.bookTotal)))
+      .replace(/\{pct\}/g, String(ctx.bookPct))
+      .replace(/\{bookRem\}/g, String(Math.max(1, ctx.bookRem)))
+      .replace(/\{pageClause\}/g, pageClause)
+      .replace(/\{bookRemClause\}/g, bookRemClause)
+      .replace(/\{pageStat\}/g, pageStat)
+      .replace(/\{pageStatOrBook\}/g, pageStatOrBook)
+      .replace(/\{bookRemClauseOrGoal\}/g, bookRemClauseOrGoal)
+      .replace(/\{rem\}/g, String(Math.max(1, ctx.rem)))
+      .replace(/\{goal\}/g, String(Math.max(1, ctx.goal)))
+      .replace(/\{done\}/g, String(Math.max(0, ctx.done)))
+      .replace(/\{streak\}/g, String(Math.max(0, ctx.streak)))
+      .replace(/\{libBook\}/g, ctx.libBookLabel || ctx.bookLabel)
+      .replace(/\{simBook\}/g, ctx.simBookLabel || ctx.bookLabel);
+  }
+
+  function buildNotificationSample(opts) {
+    const o = opts || {};
+    const h = o.habit || loadHabit();
+    const ev = evaluateState(o.nowMs, h);
+    const slot = ['morning', 'afternoon', 'evening'].includes(o.slot) ? o.slot : detectSlotNow(o.nowMs);
+    const chosenStyle = o.style || ev.notifStyle || 'smart';
+    const rem = Math.max(0, ev.remainingPages);
+    const done = Math.max(0, ev.pagesToday);
+    const goal = Math.max(1, ev.dailyGoalPages);
+    const effStyle = chosenStyle === 'smart'
+      ? (slot === 'morning' ? 'literary' : (slot === 'afternoon' ? (done > 0 ? 'metrics' : 'friendly') : (rem > 0 && done === 0 ? 'firm' : 'friendly')))
+      : chosenStyle;
+
+    const bookTitle = String(o.bookTitle != null ? o.bookTitle : (h.lastBookTitle || '')).trim();
+    const libReminderBook = String(o.libReminderBook != null ? o.libReminderBook : (h.libReminderBook || '')).trim();
+    const similarNextBook = String(o.similarNextBook != null ? o.similarNextBook : (h.similarNextBook || '')).trim();
+    const hasBook = !!bookTitle;
+    const bookTotal = Math.max(1, Number(o.bookTotal != null ? o.bookTotal : (h.lastBookTotal || 1)));
+    const bookPage = Math.max(0, Math.min(bookTotal, Number(o.bookPage != null ? o.bookPage : (h.lastBookPage || 0))));
+    const bookPct = (bookPage > 0 && bookTotal > 1) ? Math.min(100, Math.round((bookPage * 100) / bookTotal)) : 0;
+    const bookRem = (bookPage > 0 && bookTotal > bookPage) ? (bookTotal - bookPage) : 0;
+    const finishedCur = hasBook && bookTotal >= 20 && bookPage > 0 && bookPct >= 96;
+    const nearFinish = hasBook && !finishedCur && bookTotal >= 20 && bookPage > 0 && (bookPct >= 78 || (bookRem > 0 && bookRem <= 35));
+
+    let pool;
+    if (rem === 0 && !o.ignoreCompleted) pool = NOTIF_POOLS.completed;
+    else if (finishedCur && similarNextBook) pool = NOTIF_POOLS.post_finish_similar;
+    else if ((!hasBook || finishedCur) && libReminderBook) pool = NOTIF_POOLS.library_remind;
+    else if (!hasBook) pool = NOTIF_POOLS.no_book[slot] || NOTIF_POOLS.no_book.evening;
+    else if (ev.mood === 'frozen') pool = NOTIF_POOLS.frozen;
+    else if (nearFinish) pool = NOTIF_POOLS.near_finish;
+    else if (hasBook && done > 0 && done * 2 >= goal && !o.forceStyleSlot) pool = NOTIF_POOLS.halfway;
+    else pool = (NOTIF_POOLS[effStyle] && NOTIF_POOLS[effStyle][slot]) || NOTIF_POOLS.friendly[slot];
+
+    let idx = Math.max(0, Number(h.notifPreviewIdx || 0));
+    if (o.rotate) {
+      idx = (idx + 1) % 10000;
+      h.notifPreviewIdx = idx;
+      saveJson(HABIT_KEY, h);
+    }
+    const pair = pool[idx % pool.length] || pool[0];
+    const ctx = {
+      bookLabel: hasBook ? (`«${bookTitle}»`) : 'كتابك الحالي',
+      libBookLabel: libReminderBook ? (`«${libReminderBook}»`) : (hasBook ? (`«${bookTitle}»`) : 'كتاب في مكتبتك'),
+      simBookLabel: similarNextBook ? (`«${similarNextBook}»`) : (hasBook ? (`«${bookTitle}»`) : 'كتاب مشابه لذوقك'),
+      bookPage,
+      bookTotal,
+      bookPct,
+      bookRem,
+      rem: Math.max(1, rem || goal),
+      goal,
+      done,
+      streak: ev.streak || 0,
+    };
+    return {
+      title: formatNotifCopy(pair[0], ctx),
+      body: formatNotifCopy(pair[1], ctx),
+      slot,
+      slotLabel: SLOT_LABELS[slot] || 'مساءً',
+      effectiveStyle: effStyle,
+      styleLabel: STYLE_LABELS[effStyle] || 'صديق واقعي',
+      hasBook,
+      bookTitle,
+      bookPage,
+      bookTotal,
+      bookPct,
+      bookRem,
+    };
   }
 
   const MOOD_QUIPS = {
     completed: [
-      'أحسنت! أتممت ورد اليوم وحافظت على وهج السلسلة.',
-      'إنجاز رائع! عقلك يزداد ثراءً مع كل صفحة تنهيها.',
-      'شعلة مداد متّقدة بفضل التزامك — هل تفتح الكتاب للتمتع بصفحات إضافية؟',
+      'أنهيت ورد اليوم وحافظت على السلسلة — أي صفحات إضافية الآن هي متعة خالصة.',
+      'تم تسجيل هدفك اليومي في {book} بنجاح. موعدنا غداً لإكمال الإيقاع.',
+      'أغلقت هدف اليوم بالفعل؛ إن أردت فصلاً قصيراً قبل النوم فالكتاب جاهز أمامك.',
+      'التزام هادئ ومستمر يصنع أثراً كبيراً مع نهاية الشهر.',
     ],
     eager: [
-      'جلسة قصيرة الآن تقرّبك أكثر من إنهاء كتابك! هيا بنا.',
-      'رفيق مداد يجهّز علامة التوقف الأخيرة بانتظارك.',
-      'بضع دقائق من القراءة الهادئة الآن تصنع فارقاً رائعاً في يومك.',
+      'عشر دقائق هادئة مع {book} الآن تقربك من إنهائه دون أن تشعر بضغط الوقت.',
+      'نقطة توقفك الأخيرة في {book} محفوظة وجاهزة للمتابعة بضغطة واحدة.',
+      'قراءة صفحات قليلة الآن وسط الزحام أجدى من تأجيل كل شيء لآخر الليل.',
+      'استبدل دقائق التصفح السريع بفصل واحد حقيقي من {book}.',
+      'خطوة صغيرة الآن تُبقي علاقتك مع {book} متصلة بدلاً من البدء من جديد كل أسبوع.',
+      'صفحات {book} بانتظارك — ابدأ بـ 5 صفحات فقط وغالباً ستواصل من تلقاء نفسك.',
     ],
     angry: [
-      'تأخرت على صفحاتك اليوم! لا تجعل شعلة السلسلة تنطفئ قبل منتصف الليل.',
-      'ما زلتُ أحدّق في الساعة! بقي القليل على هدفك — افتح كتابك فوراً.',
-      'همة! خمس دقائق قراءة الآن ترضيني وتنقذ سلسلتك بالكامل.',
+      'اليوم أوشك على الانتهاء ولم تفتح {book} بعد — لا تترك السلسلة تنكسر الليلة!',
+      'أين ورد اليوم في {book}؟ دقائق قصيرة الآن تنقذ استمراريتك قبل منتصف الليل.',
+      'التسويف حتى اللحظة الأخيرة يضاعف صعوبة البدء؛ افتح {book} وأنهِ المتبقي الآن.',
+      'خمس دقائق مع {book} الآن تكفي لحماية ما بنيته في الأيام الماضية.',
     ],
     frozen: [
-      'أوه! فوّتّ يوماً فتجمدت السلسلة — اقرأ 5 صفحات الآن لإذابة الجليد فوراً!',
-      'بردٌ قارس هنا! ضغطة واحدة على «أكمل القراءة» تعيد الدفء لسلسلتك.',
-      'لا تستسلم! إما أن تذيب الجليد بقراءة اليوم أو تستخدم درع التجميد المتاح.',
+      'توقفت بالأمس عن {book} — 5 صفحات اليوم تكفي لإذابة التجمّد وإعادة السلسلة.',
+      'يوم فائت لا يمحو تقدمك؛ افتح {book} عند نقطة توقفك وابدأ من جديد بهدوء.',
+      'كسّر جمود الأمس الآن بجلسة سريعة أو فعّل درع التجميد المتاح لحفظ سلسلتك.',
     ],
   };
 
   function evaluateState(nowMs, providedHabit) {
+    const canUseCache = !providedHabit && !nowMs;
+    const todayKeyNow = canUseCache ? dateKey(Date.now()) : '';
+    if (canUseCache && _evalCache && _evalCacheDay === todayKeyNow) return _evalCache;
     const now = Number(nowMs) || Date.now();
     const h = providedHabit || recomputeStreakAndFrozen(loadHabit(), now);
     const today = dateKey(now);
@@ -204,16 +539,26 @@
 
     const thawNeed = Math.max(0, Math.min(h.thawTargetPages || 5, goal) - pagesToday);
     const quipPool = MOOD_QUIPS[mood] || MOOD_QUIPS.eager;
-    const quip = quipPool[Math.abs(Number(h.quipIndex || 0)) % quipPool.length];
+    const rawQuip = quipPool[Math.abs(Number(h.quipIndex || 0)) % quipPool.length];
+    const bookLabelForQuip = h.lastBookTitle ? ('«' + String(h.lastBookTitle).trim() + '»') : 'كتابك الحالي';
+    const quip = String(rawQuip).replace(/\{book\}/g, bookLabelForQuip);
     const badgeMap = {
       completed: 'تمت مهمة اليوم',
       eager: 'مهمة اليوم نشطة',
       angry: 'تأخرت عن الموعد!',
       frozen: 'السلسلة متجمدة',
     };
-    const remTimeStr = String(h.reminderHour).padStart(2, '0') + ':' + String(h.reminderMinute).padStart(2, '0');
+    const evHour = h.reminderHour != null ? Number(h.reminderHour) : 21;
+    const evMin = h.reminderMinute != null ? Number(h.reminderMinute) : 0;
+    const mornHour = h.morningHour != null ? Number(h.morningHour) : 9;
+    const mornMin = h.morningMinute != null ? Number(h.morningMinute) : 30;
+    const aftHour = h.afternoonHour != null ? Number(h.afternoonHour) : 15;
+    const aftMin = h.afternoonMinute != null ? Number(h.afternoonMinute) : 30;
+    const remTimeStr = String(evHour).padStart(2, '0') + ':' + String(evMin).padStart(2, '0');
+    const mornTimeStr = String(mornHour).padStart(2, '0') + ':' + String(mornMin).padStart(2, '0');
+    const aftTimeStr = String(aftHour).padStart(2, '0') + ':' + String(aftMin).padStart(2, '0');
 
-    return {
+    const result = {
       today,
       pagesToday,
       dailyGoalPages: goal,
@@ -227,21 +572,34 @@
       mood,
       badgeLabel: badgeMap[mood] || 'رفيق مداد',
       quip,
-      reminderHour: Number(h.reminderHour) || 20,
-      reminderMinute: Number(h.reminderMinute) || 0,
+      reminderHour: evHour,
+      reminderMinute: evMin,
       reminderTimeStr: remTimeStr,
+      morningHour: mornHour,
+      morningMinute: mornMin,
+      morningTimeStr: mornTimeStr,
+      afternoonHour: aftHour,
+      afternoonMinute: aftMin,
+      afternoonTimeStr: aftTimeStr,
+      notifStyle: ['smart', 'friendly', 'literary', 'firm', 'metrics'].includes(h.notifStyle) ? h.notifStyle : 'smart',
+      notifFrequency: Math.max(1, Math.min(3, Number(h.notifFrequency || 3))),
       notificationsEnabled: h.notificationsEnabled !== false,
       lastBookTitle: h.lastBookTitle || '',
       lastBookPage: Number(h.lastBookPage || 0),
       lastBookTotal: Math.max(1, Number(h.lastBookTotal || 1)),
       previewMood: h.previewMood || 'auto',
     };
+    if (canUseCache) {
+      _evalCache = result;
+      _evalCacheDay = todayKeyNow;
+    }
+    return result;
   }
 
   function updateConfig(patch, nowMs) {
     const h = loadHabit();
     if (patch.dailyGoalPages != null) {
-      h.dailyGoalPages = Math.max(1, Math.min(300, Math.round(Number(patch.dailyGoalPages) || 15)));
+      h.dailyGoalPages = Math.max(1, Math.min(1000, Math.round(Number(patch.dailyGoalPages) || 15)));
     }
     if (patch.reminderTime) {
       const m = String(patch.reminderTime).match(/^(\d{1,2}):(\d{1,2})$/);
@@ -250,8 +608,32 @@
         h.reminderMinute = Math.max(0, Math.min(59, Number(m[2])));
       }
     }
+    if (patch.morningTime) {
+      const m = String(patch.morningTime).match(/^(\d{1,2}):(\d{1,2})$/);
+      if (m) {
+        h.morningHour = Math.max(0, Math.min(23, Number(m[1])));
+        h.morningMinute = Math.max(0, Math.min(59, Number(m[2])));
+      }
+    }
+    if (patch.afternoonTime) {
+      const m = String(patch.afternoonTime).match(/^(\d{1,2}):(\d{1,2})$/);
+      if (m) {
+        h.afternoonHour = Math.max(0, Math.min(23, Number(m[1])));
+        h.afternoonMinute = Math.max(0, Math.min(59, Number(m[2])));
+      }
+    }
     if (patch.reminderHour != null) h.reminderHour = Math.max(0, Math.min(23, Number(patch.reminderHour)));
     if (patch.reminderMinute != null) h.reminderMinute = Math.max(0, Math.min(59, Number(patch.reminderMinute)));
+    if (patch.morningHour != null) h.morningHour = Math.max(0, Math.min(23, Number(patch.morningHour)));
+    if (patch.morningMinute != null) h.morningMinute = Math.max(0, Math.min(59, Number(patch.morningMinute)));
+    if (patch.afternoonHour != null) h.afternoonHour = Math.max(0, Math.min(23, Number(patch.afternoonHour)));
+    if (patch.afternoonMinute != null) h.afternoonMinute = Math.max(0, Math.min(59, Number(patch.afternoonMinute)));
+    if (patch.notifStyle && ['smart', 'friendly', 'literary', 'firm', 'metrics'].includes(patch.notifStyle)) {
+      h.notifStyle = patch.notifStyle;
+    }
+    if (patch.notifFrequency != null) {
+      h.notifFrequency = Math.max(1, Math.min(3, Math.round(Number(patch.notifFrequency) || 3)));
+    }
     if (patch.notificationsEnabled != null) {
       h.notificationsEnabled = !!patch.notificationsEnabled;
       if (h.notificationsEnabled && KTB() && KTB().requestNotificationPermission) {
@@ -265,10 +647,38 @@
     return saveHabit(h, nowMs);
   }
 
+  function setCurrentBookContext(bookMeta, nowMs) {
+    if (!bookMeta) return null;
+    const h = loadHabit();
+    const nextTitle = bookMeta.title ? String(bookMeta.title).trim() : (h.lastBookTitle || '');
+    const nextPage = bookMeta.page != null ? Math.max(0, Number(bookMeta.page || 0)) : (h.lastBookPage || 0);
+    const nextTotal = bookMeta.totalPages != null ? Math.max(1, Number(bookMeta.totalPages || 1)) : (h.lastBookTotal || 1);
+    const nextUri = bookMeta.uri ? String(bookMeta.uri) : (h.lastBookUri || '');
+    const nextFile = bookMeta.fileName ? String(bookMeta.fileName) : (h.lastBookFileName || '');
+    const nextLibRem = bookMeta.libReminderBook != null ? String(bookMeta.libReminderBook).trim() : (h.libReminderBook || '');
+    const nextSimBook = bookMeta.similarNextBook != null ? String(bookMeta.similarNextBook).trim() : (h.similarNextBook || '');
+    const nextFriendsDone = bookMeta.friendsDoneToday != null ? Math.max(0, Number(bookMeta.friendsDoneToday || 0)) : (h.friendsDoneToday || 0);
+    if (h.lastBookTitle === nextTitle && h.lastBookPage === nextPage && h.lastBookTotal === nextTotal
+        && h.lastBookUri === nextUri && h.libReminderBook === nextLibRem
+        && h.similarNextBook === nextSimBook && Number(h.friendsDoneToday || 0) === nextFriendsDone) {
+      return evaluateState(nowMs, h);
+    }
+    h.lastBookTitle = nextTitle;
+    if (nextTitle) h.lastBookKey = normBookKey(bookMeta);
+    h.lastBookUri = nextUri;
+    h.lastBookFileName = nextFile;
+    if (nextPage > 0 || !h.lastBookPage) h.lastBookPage = nextPage;
+    if (nextTotal > 1 || !h.lastBookTotal) h.lastBookTotal = nextTotal;
+    h.libReminderBook = nextLibRem;
+    h.similarNextBook = nextSimBook;
+    h.friendsDoneToday = nextFriendsDone;
+    return evaluateState(nowMs, saveHabit(h, nowMs, true));
+  }
+
   function logPagesRead(deltaPages, bookMeta, nowMs) {
     const now = Number(nowMs) || Date.now();
     const today = dateKey(now);
-    const delta = Math.max(0, Math.min(250, Math.round(Number(deltaPages) || 0)));
+    const delta = Math.max(0, Math.min(1000, Math.round(Number(deltaPages) || 0)));
     const h = loadHabit();
     const prevToday = Math.max(0, Number(h.dailyHistory[today] || 0));
     h.dailyHistory[today] = prevToday + delta;
@@ -286,6 +696,8 @@
     if (bookMeta && bookMeta.title) {
       h.lastBookTitle = bookMeta.title;
       h.lastBookKey = normBookKey(bookMeta);
+      if (bookMeta.uri) h.lastBookUri = String(bookMeta.uri);
+      if (bookMeta.fileName) h.lastBookFileName = String(bookMeta.fileName);
       if (bookMeta.page) h.lastBookPage = Number(bookMeta.page);
       if (bookMeta.totalPages) h.lastBookTotal = Math.max(1, Number(bookMeta.totalPages));
     }
@@ -342,7 +754,7 @@
 
   function cycleMascotQuip() {
     const h = loadHabit();
-    h.quipIndex = (Number(h.quipIndex || 0) + 1) % 12;
+    h.quipIndex = (Number(h.quipIndex || 0) + 1) % 1000;
     saveHabit(h);
     return evaluateState(Date.now(), h);
   }
@@ -379,14 +791,14 @@
         const prevWm = h.telemetryWatermark[k];
         if (prevWm == null) {
           h.telemetryWatermark[k] = maxP;
-          // Only credit small first-session delta if updated within the last 12 hours
-          if (ts > 0 && dateKey(ts) === today && maxP <= 25 && !(nat && nat.todayPages > 0)) {
+          // Only credit first-session delta if updated within today
+          if (ts > 0 && dateKey(ts) === today && maxP <= 150 && !(nat && nat.todayPages > 0)) {
             h.dailyHistory[today] = Math.max(0, Number(h.dailyHistory[today] || 0)) + maxP;
             h.lastReadDate = today;
           }
           changed = true;
         } else if (maxP > prevWm) {
-          const gain = Math.min(60, maxP - prevWm);
+          const gain = Math.min(500, maxP - prevWm);
           h.telemetryWatermark[k] = maxP;
           if (!ts || dateKey(ts) === today) {
             h.dailyHistory[today] = Math.max(0, Number(h.dailyHistory[today] || 0)) + gain;
@@ -397,12 +809,21 @@
       }
     }
 
-    if (bestBook && bestBook.title && bestBook.title !== h.lastBookTitle) {
-      h.lastBookTitle = bestBook.title;
-      h.lastBookKey = normBookKey(bestBook);
-      h.lastBookPage = Number(bestBook.page || 1);
-      h.lastBookTotal = Math.max(1, Number(bestBook.totalPages || 1));
-      changed = true;
+    if (bestBook && bestBook.title) {
+      const nextP = Number(bestBook.page || 1);
+      const nextTot = Math.max(1, Number(bestBook.totalPages || 1));
+      if (bestBook.title !== h.lastBookTitle
+        || (bestBook.uri && bestBook.uri !== h.lastBookUri)
+        || nextP !== Number(h.lastBookPage || 0)
+        || nextTot !== Number(h.lastBookTotal || 1)) {
+        h.lastBookTitle = bestBook.title;
+        h.lastBookKey = normBookKey(bestBook);
+        if (bestBook.uri) h.lastBookUri = String(bestBook.uri);
+        if (bestBook.fileName) h.lastBookFileName = String(bestBook.fileName);
+        h.lastBookPage = nextP;
+        h.lastBookTotal = nextTot;
+        changed = true;
+      }
     }
 
     if (changed) saveHabit(h, now);
@@ -532,15 +953,21 @@
       }));
     }
 
-    const mode = sortBy || 'positive';
-    if (mode === 'recent') {
-      combined.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
-    } else if (mode === 'helpful') {
-      combined.sort((a, b) => (b.helpfulCount || 0) - (a.helpfulCount || 0) || (b.rating || 0) - (a.rating || 0));
-    } else {
-      combined.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || (b.rating || 0) - (a.rating || 0) || (b.helpfulCount || 0) - (a.helpfulCount || 0));
+    const mode = sortBy || 'popular';
+    let filtered = combined;
+    if (mode === 'ar') {
+      filtered = combined.filter(r => r && (r.isArabicOriginal || r.isUser || (/[\u0600-\u06FF]/.test(String(r.text || '')) && !r.translated)));
+    } else if (mode === 'translated') {
+      filtered = combined.filter(r => r && r.translated);
     }
-    return combined;
+    if (mode === 'recent') {
+      filtered.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
+    } else if (mode === 'helpful' || mode === 'popular') {
+      filtered.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || (b.helpfulCount || 0) - (a.helpfulCount || 0) || (b.rating || 0) - (a.rating || 0));
+    } else {
+      filtered.sort((a, b) => (b.isUser ? 1 : 0) - (a.isUser ? 1 : 0) || (b.rating || 0) - (a.rating || 0) || (b.helpfulCount || 0) - (a.helpfulCount || 0));
+    }
+    return filtered;
   }
 
   function getRatingSummary(book, externalReviews, externalStats) {
@@ -554,27 +981,61 @@
       sum += rt;
       if (r.isUser && !userReview) userReview = r;
     }
+    const extAvg = externalStats && Number(externalStats.average) > 0 ? Number(externalStats.average) : 0;
+    const extCnt = externalStats && Number(externalStats.count) > 0 ? Number(externalStats.count) : 0;
+    const extRevCnt = externalStats && Number(externalStats.reviewsCount) > 0 ? Number(externalStats.reviewsCount) : 0;
+    const extDist = externalStats && externalStats.distribution;
+
+    if (extAvg > 0 && extCnt > 0) {
+      const uRate = userReview ? Math.max(1, Math.min(5, Number(userReview.rating) || 5)) : 0;
+      const totalCnt = extCnt + (uRate ? 1 : 0);
+      const blendedAvg = uRate ? ((extAvg * extCnt + uRate) / totalCnt) : extAvg;
+      const finalDist = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+      const hasExtDist = extDist && ([5, 4, 3, 2, 1].some(s => Number(extDist[s] || 0) > 0));
+      if (hasExtDist) {
+        [5, 4, 3, 2, 1].forEach(s => {
+          finalDist[s] = Number(extDist[s] || 0) + (uRate === s ? 1 : 0);
+        });
+      } else {
+        [5, 4, 3, 2, 1].forEach(s => { finalDist[s] = dist[s] || 0; });
+      }
+      return {
+        average: Math.round(blendedAvg * 100) / 100,
+        count: totalCnt,
+        reviewsCount: Math.max(extRevCnt, list.length),
+        distribution: finalDist,
+        hasExternalDistribution: hasExtDist,
+        userReview,
+        externalOnly: !userReview && !list.length,
+        externalSource: externalStats.source || 'Goodreads',
+      };
+    }
+
     const count = list.length;
     if (count > 0) {
       return {
-        average: Math.round((sum / count) * 10) / 10,
+        average: Math.round((sum / count) * 100) / 100,
         count,
+        reviewsCount: count,
         distribution: dist,
+        hasExternalDistribution: false,
         userReview,
         externalOnly: false,
       };
     }
-    if (externalStats && Number(externalStats.average) > 0 && Number(externalStats.count) > 0) {
+    if (book && Number(book.grRating) > 0 && Number(book.grRatingsCount) > 0) {
       return {
-        average: Math.round(Number(externalStats.average) * 10) / 10,
-        count: Number(externalStats.count),
+        average: Math.round(Number(book.grRating) * 100) / 100,
+        count: Number(book.grRatingsCount),
+        reviewsCount: Number(book.grReviewsCount || 0),
         distribution: dist,
+        hasExternalDistribution: false,
         userReview: null,
         externalOnly: true,
-        externalSource: externalStats.source || '',
+        externalSource: 'Goodreads',
       };
     }
-    return { average: 0, count: 0, distribution: dist, userReview: null, externalOnly: false };
+    return { average: 0, count: 0, reviewsCount: 0, distribution: dist, hasExternalDistribution: false, userReview: null, externalOnly: false };
   }
 
   function saveUserReview(book, fields) {
@@ -688,15 +1149,19 @@
     localStorage.removeItem(HABIT_KEY);
     localStorage.removeItem(REVIEWS_KEY);
     localStorage.removeItem(HELPFUL_KEY);
+    _evalCache = null;
     pushToNativeBridge(defaultHabitState(), Date.now());
   }
 
   window.KOTOB_HABIT = {
     MOOD_QUIPS,
+    NOTIF_STYLES,
     dateKey,
     prevDateKey,
     evaluateState,
     updateConfig,
+    setCurrentBookContext,
+    buildNotificationSample,
     logPagesRead,
     activateFreezeShield,
     simulateMoodScenario,

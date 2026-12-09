@@ -41,6 +41,9 @@ public final class Http {
     public static volatile String userAgent =
             "Mozilla/5.0 (Linux; Android 14; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 
+    public static final String DESKTOP_UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+
     private Http() { }
 
     public static class Resp {
@@ -50,12 +53,30 @@ public final class Http {
         public String body = "";
     }
 
+    public static String sanitizeUrl(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.isEmpty()) return "";
+        byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+        StringBuilder sb = new StringBuilder(bytes.length + 16);
+        final char[] hex = "0123456789ABCDEF".toCharArray();
+        for (byte b : bytes) {
+            int c = b & 0xFF;
+            if (c > 0x20 && c < 0x7F && c != '<' && c != '>' && c != '"' && c != '{' && c != '}' && c != '|' && c != '\\' && c != '^' && c != '`') {
+                sb.append((char) c);
+            } else {
+                sb.append('%').append(hex[(c >>> 4) & 0xF]).append(hex[c & 0xF]);
+            }
+        }
+        return sb.toString();
+    }
+
     public static Resp request(String method, String url, String payload, String headersJson) throws IOException {
         JSONObject extra = null;
         if (headersJson != null && !headersJson.isEmpty()) {
             try { extra = new JSONObject(headersJson); } catch (Exception ignored) { }
         }
-        String currentUrl = url;
+        String currentUrl = sanitizeUrl(url);
         String currentMethod = (method == null || method.isEmpty()) ? "GET" : method.toUpperCase();
         String currentPayload = payload;
         IOException lastErr = null;
@@ -71,7 +92,7 @@ public final class Http {
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String loc = c.getHeaderField("Location");
                     if (loc != null && !loc.isEmpty()) {
-                        currentUrl = new URL(new URL(currentUrl), loc).toString();
+                        currentUrl = sanitizeUrl(new URL(new URL(currentUrl), sanitizeUrl(loc)).toString());
                         if (code == 301 || code == 302 || code == 303) {
                             currentMethod = "GET";
                             currentPayload = null;
@@ -87,7 +108,7 @@ public final class Http {
 
                 InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
                 in = wrapEncoding(in, c.getContentEncoding());
-                byte[] raw = in == null ? new byte[0] : readBytes(in, 4 * 1024 * 1024);
+                byte[] raw = in == null ? new byte[0] : readBytes(in, 600 * 1024);
                 r.body = decodeText(raw, r.contentType);
                 return r;
             } catch (IOException e) {
@@ -105,6 +126,10 @@ public final class Http {
     }
 
     public static HttpURLConnection openForStream(String url, String headersJson) throws IOException {
+        return openForStream(url, headersJson, 15000, 30000);
+    }
+
+    public static HttpURLConnection openForStream(String url, String headersJson, int connectTimeoutMs, int readTimeoutMs) throws IOException {
         JSONObject extra = null;
         if (headersJson != null && !headersJson.isEmpty()) {
             try { extra = new JSONObject(headersJson); } catch (Exception ignored) { }
@@ -113,18 +138,20 @@ public final class Http {
         if (!extra.has("Accept-Encoding")) {
             try { extra.put("Accept-Encoding", "identity"); } catch (Exception ignored) { }
         }
-        String cur = url;
+        int cTimeout = connectTimeoutMs > 0 ? connectTimeoutMs : 15000;
+        int rTimeout = readTimeoutMs > 0 ? readTimeoutMs : 30000;
+        String cur = sanitizeUrl(url);
         for (int hop = 0; hop < 7; hop++) {
             HttpURLConnection c = open("GET", cur, null, extra);
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(14000);
+            c.setConnectTimeout(cTimeout);
+            c.setReadTimeout(rTimeout);
             int code = c.getResponseCode();
             saveResponseCookies(cur, c.getHeaderFields());
             if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                 String loc = c.getHeaderField("Location");
                 c.disconnect();
                 if (loc != null && !loc.isEmpty()) {
-                    cur = new URL(new URL(cur), loc).toString();
+                    cur = sanitizeUrl(new URL(new URL(cur), sanitizeUrl(loc)).toString());
                     continue;
                 }
             }
@@ -134,13 +161,23 @@ public final class Http {
     }
 
     private static HttpURLConnection open(String method, String url, String payload, JSONObject extra) throws IOException {
+        url = sanitizeUrl(url);
         URL u = new URL(url);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         c.setRequestMethod(method);
-        c.setConnectTimeout(3500);
-        c.setReadTimeout(6500);
+        String lcUrl = url != null ? url.toLowerCase(Locale.ROOT) : "";
+        boolean isSupabase = lcUrl.contains(".supabase.co/");
+        c.setConnectTimeout(isSupabase ? 8000 : 3500);
+        c.setReadTimeout(isSupabase ? 12000 : 6500);
         c.setInstanceFollowRedirects(false);
-        c.setRequestProperty("User-Agent", userAgent);
+        boolean isWikimedia = lcUrl.contains("wikisource.org") || lcUrl.contains("wikipedia.org")
+                || lcUrl.contains("wikimedia.org") || lcUrl.contains("wikidata.org");
+        String defaultUa = (lcUrl.contains("mangadex.org") || lcUrl.contains("mangadex.network"))
+                ? "MidadReader/1.0"
+                : (isWikimedia
+                    ? "MidadReader/3.8 (https://github.com/drmvstafa/Midad; Android)"
+                    : (lcUrl.contains("mediafire.com") ? DESKTOP_UA : userAgent));
+        c.setRequestProperty("User-Agent", defaultUa);
         c.setRequestProperty("Accept", "application/json,text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
         c.setRequestProperty("Accept-Language", "ar,en-US;q=0.9,en;q=0.8");
         c.setRequestProperty("Accept-Encoding", "gzip, deflate");
@@ -159,6 +196,9 @@ public final class Http {
                         extraCk = v;
                         continue;
                     }
+                    if ("referer".equalsIgnoreCase(k)) {
+                        v = sanitizeUrl(v);
+                    }
                     c.setRequestProperty(k, v);
                     if ("content-type".equalsIgnoreCase(k)) hasContentType = true;
                 }
@@ -169,11 +209,12 @@ public final class Http {
             c.setRequestProperty("Cookie", mergedCookie);
         }
 
-        if ("POST".equals(method) && payload != null) {
+        if (("POST".equals(method) || "PUT".equals(method) || "PATCH".equals(method)) && payload != null && !payload.isEmpty()) {
             c.setDoOutput(true);
             if (!hasContentType) {
+                String trimmed = payload.trim();
                 c.setRequestProperty("Content-Type",
-                        payload.trim().startsWith("{") ? "application/json; charset=UTF-8" : "application/x-www-form-urlencoded; charset=UTF-8");
+                        (trimmed.startsWith("{") || trimmed.startsWith("[")) ? "application/json; charset=UTF-8" : "application/x-www-form-urlencoded; charset=UTF-8");
             }
             byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
             try (OutputStream os = c.getOutputStream()) {
@@ -349,6 +390,7 @@ public final class Http {
         public long rangeStart = 0L;
         public long rangeEnd = -1L;
         public boolean isPartial = false;
+        public boolean acceptRanges = false;
         public String finalUrl = "";
         public InputStream bodyStream;
         private HttpURLConnection directConn;
@@ -459,16 +501,22 @@ public final class Http {
     }
 
     public static StreamSession openAudioSession(String url, String headersJson, String rangeHdr, boolean headOnly) throws IOException {
+        return openAudioSession(url, headersJson, rangeHdr, headOnly, 15000, 25000);
+    }
+
+    public static StreamSession openAudioSession(String url, String headersJson, String rangeHdr, boolean headOnly, int connectTimeoutMs, int readTimeoutMs) throws IOException {
         long[] reqRange = parseRangeHeader(rangeHdr);
         long reqStart = reqRange != null ? reqRange[0] : 0L;
         long reqEnd = reqRange != null ? reqRange[1] : -1L;
+        int cTimeout = connectTimeoutMs > 0 ? connectTimeoutMs : 15000;
+        int rTimeout = readTimeoutMs > 0 ? readTimeoutMs : 25000;
 
         JSONObject hdr = copyHeadersJson(headersJson);
         if (rangeHdr != null && !rangeHdr.isEmpty()) {
             try { hdr.put("Range", rangeHdr); } catch (Exception ignored) { }
         }
-        HttpURLConnection c = openForStream(url, hdr.toString());
-        c.setReadTimeout(25000);
+        HttpURLConnection c = openForStream(url, hdr.toString(), cTimeout, rTimeout);
+        c.setReadTimeout(rTimeout);
         int code = c.getResponseCode();
         if (code >= 200 && code < 400) {
             StreamSession ss = new StreamSession();
@@ -483,6 +531,8 @@ public final class Http {
             long crTotal = parseContentRangeTotal(c.getHeaderField("Content-Range"));
             ss.totalBytes = crTotal > 0 ? crTotal : (reqRange == null ? ss.contentLength : -1L);
             ss.isPartial = (code == 206);
+            String ar = c.getHeaderField("Accept-Ranges");
+            ss.acceptRanges = (code == 206) || (ar != null && ar.toLowerCase(java.util.Locale.ROOT).contains("bytes"));
             ss.rangeStart = reqStart;
             if (ss.contentLength > 0) ss.rangeEnd = reqStart + ss.contentLength - 1L;
             else if (ss.totalBytes > 0) ss.rangeEnd = ss.totalBytes - 1L;
@@ -510,8 +560,8 @@ public final class Http {
 
         JSONObject chunkHdr = copyHeadersJson(headersJson);
         try { chunkHdr.put("Range", "bytes=" + reqStart + "-" + Math.max(reqStart, probeEnd)); } catch (Exception ignored) { }
-        HttpURLConnection c0 = openForStream(url, chunkHdr.toString());
-        c0.setReadTimeout(25000);
+        HttpURLConnection c0 = openForStream(url, chunkHdr.toString(), cTimeout, rTimeout);
+        c0.setReadTimeout(rTimeout);
         int code0 = c0.getResponseCode();
         if (code0 < 200 || code0 >= 400) {
             c0.disconnect();
@@ -569,18 +619,37 @@ public final class Http {
         return "{\"Referer\":\"https://www.webtoons.com/\",\"Cookie\":\"needGDPR=false; needCCPA=false; needCOPPA=false; pagGDPR=true\"}";
     }
 
+    public static String refererHeadersForImage(String url) {
+        if (url == null || !url.startsWith("http")) return null;
+        String lc = url.toLowerCase(Locale.ROOT);
+        if (lc.contains("webtoon-phinf.pstatic.net/") || lc.contains("swebtoon-phinf.pstatic.net/")) {
+            return webtoonHeadersJson();
+        }
+        if (lc.contains("readdetectiveconan.com/") || lc.contains("mangapill.com/")) {
+            return "{\"Referer\":\"https://mangapill.com/\",\"Accept\":\"image/avif,image/webp,image/*,*/*;q=0.8\"}";
+        }
+        if (lc.contains("mangadex.network/") || lc.contains("uploads.mangadex.org/")) {
+            return "{\"Referer\":\"https://mangadex.org/\",\"User-Agent\":\"MidadReader/1.0\",\"Accept\":\"image/avif,image/webp,image/*,*/*;q=0.8\"}";
+        }
+        if (lc.contains("cdn.ysk-comics.com/")) {
+            return "{\"Referer\":\"https://www.ysk-comics.com/\",\"Accept\":\"image/avif,image/webp,image/*,*/*;q=0.8\"}";
+        }
+        return null;
+    }
+
     public static boolean needsWebtoonReferer(String url) {
         if (url == null || !url.startsWith("http")) return false;
         String lc = url.toLowerCase(Locale.ROOT);
         return lc.contains("webtoon-phinf.pstatic.net/") || lc.contains("swebtoon-phinf.pstatic.net/");
     }
 
-    /** Proxies referer-protected Webtoon CDN posters and panels cleanly inside WebView. */
+    /** Proxies referer-protected Webtoon, Mangapill & YSK posters/panels cleanly inside WebView. */
     public static WebResourceResponse interceptRefererImage(String url) {
-        if (!needsWebtoonReferer(url)) return null;
+        String hdrJson = refererHeadersForImage(url);
+        if (hdrJson == null) return null;
         HttpURLConnection conn = null;
         try {
-            conn = openForStream(url, "{\"Referer\":\"https://www.webtoons.com/\",\"Accept\":\"image/avif,image/webp,image/*,*/*;q=0.8\"}");
+            conn = openForStream(url, hdrJson);
             int code = conn.getResponseCode();
             if (code < 200 || code >= 400) {
                 conn.disconnect();

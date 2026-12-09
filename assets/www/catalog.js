@@ -4,167 +4,445 @@
   {
     "id": "all",
     "name": "الكل",
+    "enName": "All Genres",
     "sub": "كل التصنيفات والتخصصات",
     "iconKey": "grid",
     "query": "",
     "arQuery": "الأدب وعلم النفس",
     "enSubject": "fiction",
     "enQuery": "bestsellers",
-    "foulaSlug": "literature"
+    "foulaSlug": "literature",
+    "grSlug": "fiction",
+    "grShelfAr": "arabic-novels"
   },
   {
     "id": "mystery_classics",
     "name": "الغموض والكلاسيكيات",
+    "enName": "Mystery & Classics",
     "sub": "بوليسية، غموض وروائع عالمية",
     "iconKey": "compass",
     "query": "Agatha Christie Sherlock Holmes",
     "arQuery": "أجاثا كريستي",
     "enSubject": "mystery_and_detective_stories",
     "enQuery": "Sherlock Holmes",
-    "foulaSlug": "novels"
+    "foulaSlug": "novels",
+    "grSlug": "mystery",
+    "grShelfAr": "روايات-بوليسية"
   },
   {
     "id": "psychology_habits",
     "name": "علم النفس والتأثير",
+    "enName": "Psychology & Self-Help",
     "sub": "وعي ذاتي، عادات وصحة نفسية",
     "iconKey": "brain",
     "query": "psychology persuasion habits",
     "arQuery": "علم النفس",
     "enSubject": "psychology",
     "enQuery": "cognitive psychology",
-    "foulaSlug": "psychology"
+    "foulaSlug": "psychology",
+    "grSlug": "psychology",
+    "grShelfAr": "علم-النفس"
   },
   {
     "id": "medicine_neuro",
     "name": "الطب والأعصاب",
+    "enName": "Medicine & Neuroscience",
     "sub": "تشريح، أعصاب ومراجع إكلينيكية",
     "iconKey": "heartPulse",
     "query": "anatomy physiology neuroscience",
     "arQuery": "الطب والتشريح",
     "enSubject": "medicine",
     "enQuery": "clinical anatomy",
-    "foulaSlug": "medical"
+    "foulaSlug": "medical",
+    "grSlug": "medicine",
+    "grShelfAr": "طب"
   },
   {
     "id": "marketing_strategy",
     "name": "التسويق والاستراتيجية",
+    "enName": "Business & Strategy",
     "sub": "تسويق، قيادة وإدارة أعمال",
     "iconKey": "briefcase",
     "query": "marketing strategy business",
     "arQuery": "التسويق والإدارة",
     "enSubject": "marketing",
     "enQuery": "business strategy",
-    "foulaSlug": "business"
+    "foulaSlug": "business",
+    "grSlug": "business",
+    "grShelfAr": "إدارة-وأعمال"
   },
   {
     "id": "arabic_novels",
     "name": "الأدب والرواية العربية",
+    "enName": "Arabic Literature",
     "sub": "روايات عربية، بلاغة وتراث",
     "iconKey": "feather",
     "query": "أحمد خالد توفيق نجيب محفوظ",
     "arQuery": "روايات عربية",
     "enSubject": "arabic_fiction",
     "enQuery": "Naguib Mahfouz",
-    "foulaSlug": "arabic_literature"
+    "foulaSlug": "arabic_literature",
+    "grSlug": "fiction",
+    "grShelfAr": "arabic-novels"
+  },
+  {
+    "id": "book_series",
+    "name": "سلاسل الكتب الكاملة",
+    "enName": "Complete Book Series",
+    "sub": "سلاسل الروايات والكتب مرتبة بأجزائها الكاملة دون تكرار",
+    "iconKey": "bookOpen",
+    "query": "سلسلة بساتين عربستان ما وراء الطبيعة أرض زيكولا هاري بوتر",
+    "arQuery": "سلاسل روايات كاملة",
+    "enSubject": "fiction",
+    "enQuery": "Harry Potter Dune Sherlock Holmes Lord of the Rings",
+    "foulaSlug": "novels",
+    "grSlug": "fiction",
+    "grShelfAr": "سلاسل"
   },
   {
     "id": "languages_skills",
     "name": "اللغات والمهارات",
+    "enName": "Languages & Skills",
     "sub": "تعلّم الألمانية واللغات الحية",
     "iconKey": "languages",
     "query": "German grammar learning",
     "arQuery": "تعلم الألمانية",
     "enSubject": "german_language",
     "enQuery": "German grammar",
-    "foulaSlug": "languages"
+    "foulaSlug": "languages",
+    "grSlug": "language",
+    "grShelfAr": "لغات"
   },
   {
     "id": "history_thought",
     "name": "التاريخ والفكر والسير",
+    "enName": "History & Thought",
     "sub": "فكر، فلسفة وتاريخ الحضارات",
     "iconKey": "scroll",
     "query": "world history philosophy",
     "arQuery": "تاريخ وفلسفة",
     "enSubject": "philosophy",
     "enQuery": "world history",
-    "foulaSlug": "history"
+    "foulaSlug": "history",
+    "grSlug": "history",
+    "grShelfAr": "تاريخ"
   },
   {
     "id": "tech_ai",
     "name": "البرمجة والذكاء",
+    "enName": "Tech & AI",
     "sub": "برمجة، ذكاء اصطناعي وهندسة",
     "iconKey": "code",
     "query": "Python algorithms software",
     "arQuery": "البرمجة",
     "enSubject": "computer_science",
     "enQuery": "Clean Code Python",
-    "foulaSlug": "technology"
-  },
-  {
-    "id": "comics_manga",
-    "name": "كوميكس ومصورة",
-    "sub": "قصص مصورة، ميكي، مارفل ودي سي",
-    "iconKey": "comics",
-    "query": "comics batman spider-man",
-    "arQuery": "ميكي تان تان باتمان",
-    "enSubject": "comic_books",
-    "enQuery": "batman spider-man",
-    "foulaSlug": ""
+    "foulaSlug": "technology",
+    "grSlug": "programming",
+    "grShelfAr": "برمجة"
   },
   {
     "id": "islamic_heritage",
     "name": "التراث والفكر الإسلامي",
+    "enName": "Islamic Heritage",
     "sub": "تفسير، سيرة نبوية، تزكية وفكر",
     "iconKey": "moonBook",
     "query": "السيرة النبوية تفسير ابن كثير فقه التزكية",
     "arQuery": "التراث الإسلامي السيرة النبوية",
     "enSubject": "islam",
     "enQuery": "Islamic history biography prophet",
-    "foulaSlug": "islamic"
+    "foulaSlug": "islamic",
+    "grSlug": "religion",
+    "grShelfAr": "كتب-دينية"
   },
   {
     "id": "scifi_fantasy",
     "name": "الخيال العلمي والفانتازيا",
+    "enName": "Sci-Fi & Fantasy",
     "sub": "عوالم مستقبلية وملاحم خيالية",
     "iconKey": "rocket",
     "query": "Dune Foundation Hobbit Sci-Fi Fantasy",
     "arQuery": "روايات خيال علمي فانتازيا كثيب",
     "enSubject": "science_fiction",
     "enQuery": "Dune Foundation sci-fi fantasy",
-    "foulaSlug": "novels"
+    "foulaSlug": "novels",
+    "grSlug": "fantasy",
+    "grShelfAr": "فانتازيا"
   },
   {
     "id": "science_cosmos",
     "name": "العلوم والفضاء والمعرفة",
+    "enName": "Science & Cosmos",
     "sub": "فيزياء، فلك، أحياء وتبسيط علوم",
     "iconKey": "atom",
     "query": "physics cosmos astrophysics science",
     "arQuery": "تبسيط العلوم الفيزياء والفضاء",
     "enSubject": "physics",
     "enQuery": "astrophysics cosmos science",
-    "foulaSlug": "science"
+    "foulaSlug": "science",
+    "grSlug": "science",
+    "grShelfAr": "علوم"
   },
   {
     "id": "philosophy_wisdom",
     "name": "الفلسفة والمنطق والاجتماع",
+    "enName": "Philosophy",
     "sub": "حكمة، منطق، أخلاق وفكر إنساني",
     "iconKey": "columns",
     "query": "philosophy logic stoicism Plato Aristotle",
     "arQuery": "الفلسفة والمنطق وعلم الاجتماع",
     "enSubject": "philosophy",
     "enQuery": "philosophy stoicism Plato",
-    "foulaSlug": "philosophy"
+    "foulaSlug": "philosophy",
+    "grSlug": "philosophy",
+    "grShelfAr": "فلسفة"
   },
   {
     "id": "poetry_arts",
-    "name": "الشعر والبلاغة والأدب",
+    "name": "الأدب والشعر والتراث",
+    "enName": "Poetry & Literature",
     "sub": "دواوين خالدة، نقد وبلاغة عربية",
     "iconKey": "quill",
     "query": "ديوان المتنبي الشعر العربي الأدب والنقد",
     "arQuery": "دواوين الشعر العربي والبلاغة",
     "enSubject": "poetry",
     "enQuery": "poetry literature classics",
-    "foulaSlug": "poetry"
+    "foulaSlug": "poetry",
+    "grSlug": "poetry",
+    "grShelfAr": "شعر"
+  },
+  {
+    "id": "novels_horror_thriller",
+    "name": "روايات الرعب والتشويق",
+    "enName": "Horror & Thriller",
+    "sub": "ما وراء الطبيعة، رعب نفسي وإثارة",
+    "iconKey": "compass",
+    "query": "أحمد خالد توفيق ما وراء الطبيعة Stephen King thriller",
+    "arQuery": "روايات رعب وما وراء الطبيعة",
+    "enSubject": "horror",
+    "enQuery": "Stephen King horror psychological thriller",
+    "foulaSlug": "novels",
+    "grSlug": "thriller",
+    "grShelfAr": "رعب"
+  },
+  {
+    "id": "novels_social_drama",
+    "name": "الروايات الاجتماعية والدرامية",
+    "enName": "Contemporary & Drama",
+    "sub": "روايات إنسانية، واقعية ورومانسية راقية",
+    "iconKey": "feather",
+    "query": "رواية اجتماعية أدب إنساني عائلة ومجتمع",
+    "arQuery": "روايات اجتماعية عربية",
+    "enSubject": "fiction",
+    "enQuery": "contemporary social drama novel",
+    "foulaSlug": "novels",
+    "grSlug": "contemporary",
+    "grShelfAr": "روايات-اجتماعية"
+  },
+  {
+    "id": "novels_historical",
+    "name": "الروايات التاريخية والملاحم",
+    "enName": "Historical Fiction",
+    "sub": "ملاحم أندلسية، حضارات وروايات تاريخية",
+    "iconKey": "scroll",
+    "query": "رواية تاريخية ملاحم الأندلس جرجي زيدان رضوى عاشور",
+    "arQuery": "روايات تاريخية عربية",
+    "enSubject": "historical_fiction",
+    "enQuery": "historical fiction epic novel",
+    "foulaSlug": "novels",
+    "grSlug": "historical-fiction",
+    "grShelfAr": "روايات-تاريخية"
+  },
+  {
+    "id": "sociology_society",
+    "name": "علم الاجتماع والأنثروبولوجيا",
+    "enName": "Sociology",
+    "sub": "المجتمع، الثقافات، ابن خلدون والسلوك الجمعي",
+    "iconKey": "columns",
+    "query": "علم الاجتماع مقدمة ابن خلدون sociology anthropology",
+    "arQuery": "علم الاجتماع",
+    "enSubject": "sociology",
+    "enQuery": "sociology anthropology society",
+    "foulaSlug": "philosophy",
+    "grSlug": "sociology",
+    "grShelfAr": "علم-الاجتماع"
+  },
+  {
+    "id": "law_economics",
+    "name": "القانون والاقتصاد والمالية",
+    "enName": "Economics & Law",
+    "sub": "قانون دستوري ومدني، اقتصاد وأسواق المال",
+    "iconKey": "briefcase",
+    "query": "القانون المدني الاقتصاد الكلي استثمار law economics",
+    "arQuery": "القانون والاقتصاد",
+    "enSubject": "economics",
+    "enQuery": "economics finance constitutional law",
+    "foulaSlug": "business",
+    "grSlug": "economics",
+    "grShelfAr": "اقتصاد"
+  },
+  {
+    "id": "education_pedagogy",
+    "name": "التربية والتعليم وتنشئة الأبناء",
+    "enName": "Education & Parenting",
+    "sub": "أصول التدريس، المناهج والتربية الحديثة",
+    "iconKey": "bookOpen",
+    "query": "التربية والتعليم علم النفس التربوي pedagogy education",
+    "arQuery": "التربية والتعليم",
+    "enSubject": "education",
+    "enQuery": "pedagogy teaching parenting education",
+    "foulaSlug": "psychology",
+    "grSlug": "education",
+    "grShelfAr": "تربية"
+  },
+  {
+    "id": "biography_memoirs",
+    "name": "السير الذاتية والمذكرات",
+    "enName": "Biography & Memoir",
+    "sub": "تراجم، مذكرات قادة ومبدعين وقصص ملهمة",
+    "iconKey": "feather",
+    "query": "سيرة ذاتية مذكرات تراجم الأيام biography memoir",
+    "arQuery": "سيرة ذاتية ومذكرات",
+    "enSubject": "biography",
+    "enQuery": "autobiography memoirs famous leaders",
+    "foulaSlug": "history",
+    "grSlug": "biography",
+    "grShelfAr": "سيرة-ذاتية"
+  },
+  {
+    "id": "misc_books",
+    "name": "كتب متنوعة وثقافة عامة",
+    "enName": "Nonfiction & Culture",
+    "sub": "موسوعات، فنون، رحلات ومعارف عامة",
+    "iconKey": "grid",
+    "query": "ثقافة عامة أدب رحلات موسوعات general knowledge",
+    "arQuery": "ثقافة عامة ومعارف",
+    "enSubject": "nonfiction",
+    "enQuery": "general knowledge essays culture",
+    "foulaSlug": "literature",
+    "grSlug": "non-fiction",
+    "grShelfAr": "ثقافة-عامة",
+    "noorSlug": "أفضل-الكتب-pdf"
+  },
+  {
+    "id": "self_development",
+    "name": "تطوير الذات والنجاح",
+    "enName": "Self Development",
+    "sub": "عادات، إنتاجية، قيادة وبناء الشخصية",
+    "iconKey": "brain",
+    "query": "تطوير الذات العادات الذرية Atomic Habits",
+    "arQuery": "تطوير الذات والتنمية البشرية",
+    "enSubject": "self-help",
+    "enQuery": "self improvement habits productivity",
+    "foulaSlug": "self-development",
+    "grSlug": "self-help",
+    "grShelfAr": "تطوير-الذات",
+    "noorSlug": "كتب-التنمية-البشرية-وتطوير-الذات-pdf"
+  },
+  {
+    "id": "world_novels",
+    "name": "الروايات العالمية المترجمة",
+    "enName": "World Novels",
+    "sub": "روائع الأدب العالمي والروايات المترجمة",
+    "iconKey": "globe",
+    "query": "روايات عالمية مترجمة دوستويفسكي ماركيز كافكا",
+    "arQuery": "روايات عالمية مترجمة",
+    "enSubject": "world_literature",
+    "enQuery": "classic world literature novels",
+    "foulaSlug": "novels",
+    "grSlug": "classics",
+    "grShelfAr": "روايات-مترجمة",
+    "noorSlug": "كتب-روايات-عالمية-مترجمة-pdf"
+  },
+  {
+    "id": "politics_media",
+    "name": "السياسة والفكر السياسي",
+    "enName": "Politics & Media",
+    "sub": "جيوسياسة، علاقات دولية، إعلام وفكر سياسي",
+    "iconKey": "columns",
+    "query": "السياسة العلاقات الدولية الفكر السياسي geopolitics",
+    "arQuery": "السياسة والفكر السياسي",
+    "enSubject": "political_science",
+    "enQuery": "politics international relations geopolitics",
+    "foulaSlug": "politics",
+    "grSlug": "politics",
+    "grShelfAr": "سياسة",
+    "noorSlug": "كتب-السياسة-pdf"
+  },
+  {
+    "id": "engineering_arch",
+    "name": "الهندسة والعمارة",
+    "enName": "Engineering & Architecture",
+    "sub": "هندسة مدنية ومعمارية وكهربائية وميكانيكية",
+    "iconKey": "code",
+    "query": "الهندسة العمارة التصميم الهندسي engineering",
+    "arQuery": "الهندسة والعمارة",
+    "enSubject": "engineering",
+    "enQuery": "engineering architecture design",
+    "foulaSlug": "technology",
+    "grSlug": "architecture",
+    "grShelfAr": "هندسة",
+    "noorSlug": "كتب-الهندسة-pdf"
+  },
+  {
+    "id": "children_youth",
+    "name": "كتب الأطفال واليافعين",
+    "enName": "Children & Youth",
+    "sub": "قصص تربوية، حكايات مصورة وأدب الناشئة",
+    "iconKey": "bookOpen",
+    "query": "قصص أطفال حكايات ناشئة children stories",
+    "arQuery": "قصص الأطفال واليافعين",
+    "enSubject": "children",
+    "enQuery": "children classic stories young adult",
+    "foulaSlug": "children",
+    "grSlug": "childrens",
+    "grShelfAr": "أدب-أطفال",
+    "noorSlug": "كتب-الأطفال-pdf"
+  },
+  {
+    "id": "arts_cinema",
+    "name": "الفنون والتصميم والسينما",
+    "enName": "Arts & Cinema",
+    "sub": "فن تشكيلي، تصوير، مسرح، تصميم وسينما",
+    "iconKey": "quill",
+    "query": "الفنون التصميم السينما المسرح art cinema",
+    "arQuery": "الفنون والسينما والتصميم",
+    "enSubject": "art",
+    "enQuery": "art history cinema graphic design",
+    "foulaSlug": "literature",
+    "grSlug": "art",
+    "grShelfAr": "فنون",
+    "noorSlug": "كتب-الفنون-pdf"
+  },
+  {
+    "id": "cooking_health",
+    "name": "الصحة والتغذية والأسرة",
+    "enName": "Health & Family",
+    "sub": "تغذية علاجية، صحة أسرية، عناية وطبخ",
+    "iconKey": "heartPulse",
+    "query": "التغذية الصحية العناية بالأسرة الطبخ nutrition",
+    "arQuery": "الصحة والتغذية والأسرة",
+    "enSubject": "nutrition",
+    "enQuery": "health nutrition wellness family",
+    "foulaSlug": "medical",
+    "grSlug": "health",
+    "grShelfAr": "صحة-وتغذية",
+    "noorSlug": "كتب-الطبخ-pdf"
+  },
+  {
+    "id": "geography_travel",
+    "name": "الجغرافيا وأدب الرحلات",
+    "enName": "Geography & Travel",
+    "sub": "أطالس، استكشاف، رحلات ابن بطوطة وجغرافيا",
+    "iconKey": "compass",
+    "query": "الجغرافيا أدب الرحلات ابن بطوطة geography travel",
+    "arQuery": "الجغرافيا وأدب الرحلات",
+    "enSubject": "travel",
+    "enQuery": "geography world travel exploration",
+    "foulaSlug": "history",
+    "grSlug": "travel",
+    "grShelfAr": "أدب-الرحلات",
+    "noorSlug": "كتب-الجغرافيا-pdf"
   }
 ];
 
@@ -201,6 +479,393 @@
 };
 
   const CURATED = [
+  {
+    "id": "cur_almuslim_basatin_1",
+    "title": "بساتين عربستان",
+    "author": "أسامة المسلم",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1444068755i/25925088.jpg",
+    "query": "بساتين عربستان أسامة المسلم",
+    "tags": ["fantasy", "arabic", "novels", "magic", "folklore"],
+    "subCat": "فانتازيا عربية حديثة",
+    "microTags": ["فانتازيا عربية", "سرد مشوّق", "سلسلة بساتين عربستان"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 536,
+    "avgMinutes": 616,
+    "fame": 99,
+    "grBookId": "25925088",
+    "grRating": 4.31,
+    "grRatingsCount": 13873,
+    "grReviewsCount": 1352,
+    "series": "بساتين عربستان #1",
+    "isGoodreadsAuthor": true,
+    "desc": "بعد فرعون موسى وخاتم سليمان وقبل عيسى وسيد الأنام... ملحمة فانتازيا عربية تدور رحاها في الجاهلية بين السحرة والفرسان وصراعات الثأر والمصير.",
+    "url": "https://www.goodreads.com/book/show/25925088",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_almuslim_basatin_2",
+    "title": "عصبة الشياطين",
+    "author": "أسامة المسلم",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1462978921i/29236097.jpg",
+    "query": "عصبة الشياطين بساتين عربستان أسامة المسلم",
+    "tags": ["fantasy", "arabic", "novels"],
+    "subCat": "فانتازيا عربية حديثة",
+    "microTags": ["فانتازيا عربية", "تشويق", "بساتين عربستان"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 512,
+    "avgMinutes": 588,
+    "fame": 97,
+    "grBookId": "29236097",
+    "grRating": 4.44,
+    "grRatingsCount": 9736,
+    "grReviewsCount": 716,
+    "series": "بساتين عربستان #2",
+    "isGoodreadsAuthor": true,
+    "desc": "الجزء الثاني من ملحمة بساتين عربستان حيث تتصاعد المواجهة وتنكشف خفايا العصبة.",
+    "url": "https://www.goodreads.com/book/show/29236097",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_clear_atomic_habits",
+    "title": "العادات الذرية — Atomic Habits",
+    "author": "James Clear",
+    "lang": "ar",
+    "cat": "psychology_habits",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1655988385i/40121378.jpg",
+    "query": "العادات الذرية جيمس كلير Atomic Habits",
+    "tags": ["habits", "psychology", "self-help", "productivity"],
+    "subCat": "تطوير الذات - بناء العادات",
+    "microTags": ["تطوير الذات", "بناء العادات", "إنتاجية"],
+    "tone": "light",
+    "toneLabel": "خفيف وسريع",
+    "pages": 320,
+    "avgMinutes": 368,
+    "fame": 99,
+    "grBookId": "40121378",
+    "grRating": 4.35,
+    "grRatingsCount": 1120000,
+    "grReviewsCount": 49500,
+    "desc": "طريقة سهلة ومثبتة لبناء عادات إيجابية والتخلص من العادات السلبية عبر تحسينات يومية بنسبة 1%.",
+    "url": "https://www.goodreads.com/book/show/40121378",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_abdelhamid_zikola",
+    "title": "أرض زيكولا",
+    "author": "عمرو عبد الحميد",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1389566740i/9753375.jpg",
+    "query": "أرض زيكولا عمرو عبد الحميد",
+    "tags": ["fantasy", "arabic", "novel", "adventure"],
+    "subCat": "فانتازيا عربية حديثة",
+    "microTags": ["فانتازيا عربية", "مغامرة", "سرد مشوّق"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 288,
+    "avgMinutes": 330,
+    "fame": 98,
+    "grBookId": "9753375",
+    "grRating": 4.05,
+    "grRatingsCount": 64000,
+    "grReviewsCount": 5200,
+    "series": "أرض زيكولا #1",
+    "isGoodreadsAuthor": true,
+    "desc": "رحلة خالد عبر سرداب غامض إلى أرض لا تتعامل بالمال بل بوحدات الذكاء، حيث يواجه أغرب قوانين البقاء.",
+    "url": "https://www.goodreads.com/book/show/9753375",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_abdelhamid_gartin",
+    "title": "قواعد جارتين",
+    "author": "عمرو عبد الحميد",
+    "lang": "ar",
+    "cat": "scifi_fantasy",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1515517545i/37882394.jpg",
+    "query": "قواعد جارتين عمرو عبد الحميد",
+    "tags": ["fantasy", "arabic", "dystopia", "novel"],
+    "subCat": "فانتازيا عربية حديثة",
+    "microTags": ["فانتازيا عربية", "ديستوبيا", "قواعد جارتين"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 328,
+    "avgMinutes": 377,
+    "fame": 97,
+    "grBookId": "37882394",
+    "grRating": 4.09,
+    "grRatingsCount": 38200,
+    "grReviewsCount": 3100,
+    "series": "قواعد جارتين #1",
+    "isGoodreadsAuthor": true,
+    "desc": "في أرض تحكمها قوانين صارمة من خمسين سنة، تبدأ محاولة جريئة لكسر الطوق وتغيير مصير السكان.",
+    "url": "https://www.goodreads.com/book/show/37882394",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_ibrahim_jalsat_nafsiya",
+    "title": "جلسات نفسية",
+    "author": "د. محمد إبراهيم",
+    "lang": "ar",
+    "cat": "psychology_habits",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1619773207i/57897156.jpg",
+    "query": "جلسات نفسية محمد إبراهيم",
+    "tags": ["psychology", "mental-health", "self-help", "arabic"],
+    "subCat": "الصحة النفسية والذكاء العاطفي",
+    "microTags": ["صحة نفسية", "وعي ذاتي", "علم نفس عملي"],
+    "tone": "light",
+    "toneLabel": "خفيف وسريع",
+    "pages": 280,
+    "avgMinutes": 322,
+    "fame": 97,
+    "grBookId": "57897156",
+    "grRating": 4.24,
+    "grRatingsCount": 22600,
+    "grReviewsCount": 2400,
+    "desc": "دليل مبسط وعملي لفهم النفس البشرية والتعامل مع القلق والتفكير الزائد والضغوط اليومية.",
+    "url": "https://www.goodreads.com/book/show/57897156",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_manson_subtle_art",
+    "title": "فن اللامبالاة — The Subtle Art of Not Giving a F*ck",
+    "author": "Mark Manson",
+    "lang": "ar",
+    "cat": "psychology_habits",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1465761302i/28257707.jpg",
+    "query": "فن اللامبالاة مارك مانسون The Subtle Art of Not Giving",
+    "tags": ["psychology", "self-help", "philosophy"],
+    "subCat": "تطوير الذات - وعي ومرونة نفسية",
+    "microTags": ["مرونة نفسية", "وعي ذاتي", "فلسفة عملية"],
+    "tone": "light",
+    "toneLabel": "خفيف وسريع",
+    "pages": 224,
+    "avgMinutes": 258,
+    "fame": 98,
+    "grBookId": "28257707",
+    "grRating": 3.90,
+    "grRatingsCount": 1180000,
+    "grReviewsCount": 63200,
+    "desc": "منهج مختلف للحياة الطيبة يقوم على تحديد ما يستحق الاهتمام حقاً وتقبّل حدودنا الإنسانية.",
+    "url": "https://www.goodreads.com/book/show/28257707",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_kahneman_thinking_fast_slow",
+    "title": "التفكير السريع والبطيء — Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "lang": "ar",
+    "cat": "psychology_habits",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1317793965i/11468377.jpg",
+    "query": "التفكير السريع والبطيء دانيال كانمان Thinking Fast and Slow",
+    "tags": ["psychology", "cognitive", "economics", "decision"],
+    "subCat": "علم النفس - علم الأعصاب السلوكي",
+    "microTags": ["علم نفس سلوكي", "اتخاذ القرار", "تفكير نقدي"],
+    "tone": "deep",
+    "toneLabel": "عميق ودسم",
+    "pages": 499,
+    "avgMinutes": 674,
+    "fame": 98,
+    "grBookId": "11468377",
+    "grRating": 4.18,
+    "grRatingsCount": 525000,
+    "grReviewsCount": 18200,
+    "desc": "الكتاب المرجعي الحائز مؤلفه على جائزة نوبل حول نظامَي التفكير الحدسي السريع والتحليلي البطيء والتحيزات المعرفية.",
+    "url": "https://www.goodreads.com/book/show/11468377",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_ashour_granada",
+    "title": "ثلاثية غرناطة",
+    "author": "رضوى عاشور",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1351435723i/3511641.jpg",
+    "query": "ثلاثية غرناطة رضوى عاشور",
+    "tags": ["historical", "arabic", "andalus", "literature"],
+    "subCat": "روايات الأندلس والتاريخ الإسلامي",
+    "microTags": ["تاريخ أندلسي", "أدب عربي", "ملحمة إنسانية"],
+    "tone": "deep",
+    "toneLabel": "عميق ودسم",
+    "pages": 496,
+    "avgMinutes": 620,
+    "fame": 99,
+    "grBookId": "3511641",
+    "grRating": 4.46,
+    "grRatingsCount": 47900,
+    "grReviewsCount": 4600,
+    "desc": "العمل الروائي الخالد الذي يؤرّخ لسنوات سقوط غرناطة عبر سيرة عائلة عربية متمسكة بهويتها وذاكرتها.",
+    "url": "https://www.goodreads.com/book/show/3511641",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_sanousi_bamboo_stalk",
+    "title": "ساق البامبو",
+    "author": "سعود السنعوسي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1344792639i/15813493.jpg",
+    "query": "ساق البامبو سعود السنعوسي",
+    "tags": ["arabic", "drama", "identity", "booker"],
+    "subCat": "روايات اجتماعية عربية معاصرة",
+    "microTags": ["رواية حائزة على البوكر", "سرد إنساني", "الهوية والانتماء"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 396,
+    "avgMinutes": 455,
+    "fame": 98,
+    "grBookId": "15813493",
+    "grRating": 4.15,
+    "grRatingsCount": 52800,
+    "grReviewsCount": 5400,
+    "isGoodreadsAuthor": true,
+    "desc": "الرواية الفائزة بالجائزة العالمية للرواية العربية عن شاب يبحث عن هويته وجذوره بين عالمين وثقافتين.",
+    "url": "https://www.goodreads.com/book/show/15813493",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_ziedan_azazeel",
+    "title": "عزازيل",
+    "author": "يوسف زيدان",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1250082563i/3400501.jpg",
+    "query": "عزازيل يوسف زيدان",
+    "tags": ["historical", "arabic", "philosophy", "booker"],
+    "subCat": "روايات الحضارات القديمة والفرعونية",
+    "microTags": ["رواية تاريخية", "فكر وفلسفة", "جائزة البوكر"],
+    "tone": "deep",
+    "toneLabel": "عميق ودسم",
+    "pages": 384,
+    "avgMinutes": 480,
+    "fame": 97,
+    "grBookId": "3400501",
+    "grRating": 4.05,
+    "grRatingsCount": 61000,
+    "grReviewsCount": 5800,
+    "desc": "رواية تاريخية فلسفية في القرن الخامس الميلادي تتبع رحلة الراهب هيبا وصراعه بين الإيمان والشك.",
+    "url": "https://www.goodreads.com/book/show/3400501",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_dostoevsky_white_nights",
+    "title": "الليالي البيضاء — White Nights",
+    "author": "فيودور دوستويفسكي",
+    "lang": "ar",
+    "cat": "mystery_classics",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1451445646i/1772910.jpg",
+    "query": "الليالي البيضاء دوستويفسكي White Nights",
+    "tags": ["classic", "russian", "novella", "romance"],
+    "subCat": "الكلاسيكيات الروسية والأوروبية",
+    "microTags": ["كلاسيكيات روسية", "نوفيلا قصيرة", "أدب عالمي"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 96,
+    "avgMinutes": 115,
+    "fame": 98,
+    "grBookId": "1772910",
+    "grRating": 4.06,
+    "grRatingsCount": 290000,
+    "grReviewsCount": 31000,
+    "desc": "أربع ليالٍ في بطرسبرغ تجمع حالمًا وحيدًا بفتاة تنتظر عودة من تحب — من أرقى كلاسيكيات دوستويفسكي القصيرة.",
+    "url": "https://www.goodreads.com/book/show/1772910",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_ibn_qayyim_daa",
+    "title": "الداء والدواء (الجواب الكافي)",
+    "author": "ابن قيم الجوزية",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1351435723i/6614830.jpg",
+    "query": "الداء والدواء ابن قيم الجوزية",
+    "tags": ["islamic", "tazkiyah", "classic", "arabic"],
+    "subCat": "التزكية والأخلاق والفكر الإسلامي",
+    "microTags": ["تزكية النفس", "تراث إسلامي", "أدب الروح"],
+    "tone": "deep",
+    "toneLabel": "عميق ودسم",
+    "pages": 440,
+    "avgMinutes": 570,
+    "fame": 98,
+    "grBookId": "6614830",
+    "grRating": 4.68,
+    "grRatingsCount": 28400,
+    "grReviewsCount": 3400,
+    "desc": "من أعظم كتب التزكية والتربية الروحية في التراث الإسلامي حول أمراض القلوب وطرق علاجها.",
+    "url": "https://www.goodreads.com/book/show/6614830",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
+  {
+    "id": "cur_mubarakpuri_raheeq",
+    "title": "الرحيق المختوم",
+    "author": "صفي الرحمن المباركفوري",
+    "lang": "ar",
+    "cat": "islamic_heritage",
+    "format": "pdf / epub",
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1344365224i/6038495.jpg",
+    "query": "الرحيق المختوم صفي الرحمن المباركفوري",
+    "tags": ["seerah", "islamic", "history", "biography"],
+    "subCat": "السيرة النبوية والتاريخ الإسلامي",
+    "microTags": ["السيرة النبوية", "تاريخ إسلامي", "مرجع موثق"],
+    "tone": "narrative",
+    "toneLabel": "سردي",
+    "pages": 512,
+    "avgMinutes": 620,
+    "fame": 99,
+    "grBookId": "6038495",
+    "grRating": 4.66,
+    "grRatingsCount": 34200,
+    "grReviewsCount": 2900,
+    "desc": "الكتاب الحائز على المركز الأول عالمياً في مسابقة السيرة النبوية لرابطة العالم الإسلامي بأسلوب سلس وموثّق.",
+    "url": "https://www.goodreads.com/book/show/6038495",
+    "needsResolve": true,
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
+  },
   {
     "id": "cur_duhigg_power_of_habit",
     "title": "قوة العادات — The Power of Habit",
@@ -1855,116 +2520,6 @@
     "sourceId": "8gharb"
   },
   {
-    "id": "cur_comic_batman_three_jokers_ar",
-    "title": "باتمان: ثلاثة جوكرات",
-    "author": "جيف جونز — جايسون فابوك",
-    "lang": "ar",
-    "cat": "comics_manga",
-    "isComic": true,
-    "format": "cbz",
-    "url": "https://www.ysk-comics.com/ar/comic/batman-thlath-gokrat-2020",
-    "resolverType": "yskcomics",
-    "extra": {
-      "slug": "batman-thlath-gokrat-2020",
-      "comicLang": "ar"
-    },
-    "cover": "https://cdn.ysk-comics.com/comics/1184/ar/LCEbTzhje6ky19uQ.webp",
-    "query": "باتمان ثلاثة جوكرات Batman Three Jokers",
-    "tags": [
-      "comics",
-      "batman",
-      "dc",
-      "mystery",
-      "arabic"
-    ],
-    "subCat": "كوميكس دي سي - غموض",
-    "microTags": [
-      "باتمان",
-      "دي سي",
-      "غموض",
-      "مترجم بالعربية"
-    ],
-    "tone": "dark",
-    "pages": 150,
-    "fame": 90,
-    "desc": "واحدة من أشهر قصص باتمان الحديثة المترجمة للعربية حول لغز الجوكر الثلاثي.",
-    "toneLabel": "غامض ومثير",
-    "avgMinutes": 65
-  },
-  {
-    "id": "cur_comic_batman_who_laughs_ar",
-    "title": "باتمان الذي يضحك",
-    "author": "سكوت سنايدر — جوك",
-    "lang": "ar",
-    "cat": "comics_manga",
-    "isComic": true,
-    "format": "cbz",
-    "url": "https://www.ysk-comics.com/ar/comic/batman-althy-ydhk-2018",
-    "resolverType": "yskcomics",
-    "extra": {
-      "slug": "batman-althy-ydhk-2018",
-      "comicLang": "ar"
-    },
-    "query": "باتمان الذي يضحك Batman Who Laughs",
-    "tags": [
-      "comics",
-      "batman",
-      "dc",
-      "thriller",
-      "arabic"
-    ],
-    "subCat": "كوميكس دي سي - إثارة",
-    "microTags": [
-      "باتمان",
-      "تشويق",
-      "دي سي",
-      "كوميكس مترجم"
-    ],
-    "tone": "intense",
-    "pages": 180,
-    "fame": 88,
-    "desc": "مواجهة نفسية ومظلمة تجمع أعتى نسخ باتمان في عالم دي سي متعدد الأكوان.",
-    "toneLabel": "مكثف ومثير",
-    "avgMinutes": 80,
-    "cover": "https://cdn.ysk-comics.com/comics/1185/ar/ipBlyOBcG46TBZkZ.webp"
-  },
-  {
-    "id": "cur_comic_spiderman_2018_en",
-    "title": "The Amazing Spider-Man",
-    "author": "Marvel Comics",
-    "lang": "en",
-    "cat": "comics_manga",
-    "isComic": true,
-    "format": "cbz",
-    "url": "https://www.ysk-comics.com/en/comic/The-amazing-spider-man-2018",
-    "resolverType": "yskcomics",
-    "extra": {
-      "slug": "The-amazing-spider-man-2018",
-      "comicLang": "en"
-    },
-    "query": "The Amazing Spider-Man",
-    "tags": [
-      "comics",
-      "spiderman",
-      "marvel",
-      "action"
-    ],
-    "subCat": "Marvel Comics — Action",
-    "microTags": [
-      "Spider-Man",
-      "Marvel",
-      "Action",
-      "CBZ"
-    ],
-    "tone": "captivating",
-    "pages": 120,
-    "fame": 93,
-    "desc": "Modern Spider-Man comic run from Marvel Comics with crisp full-color pages in CBZ.",
-    "toneLabel": "Fast & Dynamic",
-    "avgMinutes": 55,
-    "cover": "https://cdn.ysk-comics.com/comics/1/en/Eb5Pp6KvNwofu7iy.webp"
-  },
-  {
     "id": "cur_mkt_housel_psych_money_ar",
     "title": "سيكولوجية المال — The Psychology of Money",
     "author": "مورجان هاوسل",
@@ -3058,31 +3613,35 @@
     "author": "أسامة المسلم",
     "lang": "ar",
     "cat": "scifi_fantasy",
-    "query": "خوف (الجزء الأول) أسامة المسلم",
+    "query": "خوف أسامة المسلم",
     "tags": [
       "scifi fantasy",
       "أسامة المسلم",
       "عربي"
     ],
-    "subCat": "ملاحم الخيال العلمي - Sci-Fi",
+    "subCat": "فانتازيا عربية حديثة",
     "microTags": [
-      "scifi fantasy",
+      "فانتازيا عربية",
       "أسامة المسلم",
       "عربي"
     ],
-    "tone": "balanced",
+    "tone": "narrative",
     "pages": 290,
-    "fame": 96,
-    "desc": "فانتازيا عربية معاصرة واسعة الانتشار عن عوالم الجن والأفكار.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 319,
-    "url": "https://8ghrb.com/%d9%83%d8%aa%d8%a7%d8%a8-%d8%a7%d9%84%d8%b9%d9%82%d9%84-%d9%85%d9%86-%d8%af%d9%88%d9%86-%d8%ae%d9%88%d9%81-%d8%ac%d8%af%d9%88-%d9%83%d8%b1%d9%8a%d8%b4%d9%86%d8%a7%d9%85%d9%88%d8%b1%d8%aa%d9%8a/",
-    "dlUrl": "https://book-shadow.com/files/fhrst12/775.pdf",
-    "resolverType": "8gharb",
+    "fame": 98,
+    "grBookId": "24685458",
+    "grRating": 4.18,
+    "grRatingsCount": 24500,
+    "grReviewsCount": 2850,
+    "series": "خوف #1",
+    "isGoodreadsAuthor": true,
+    "desc": "فانتازيا عربية معاصرة واسعة الانتشار عن عوالم الجن والأفكار وصراع الفكر مع المجهول.",
+    "toneLabel": "سردي",
+    "avgMinutes": 334,
+    "url": "https://www.goodreads.com/book/show/24685458",
     "needsResolve": true,
-    "cover": "https://8ghrb.com/wp-content/uploads/2023/06/22-20.jpg",
-    "source": "قهوة 8 غرب",
-    "sourceId": "8gharb"
+    "cover": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1422300371i/24685458.jpg",
+    "source": "مكتبة مداد المحدثة",
+    "sourceId": "midad_curated"
   },
   {
     "id": "cur_scif_26_275190",
@@ -8681,66 +9240,6 @@
     "source": "قهوة 8 غرب",
     "sourceId": "8gharb",
     "dlUrl": "https://book-shadow.com/files/fhrst15/3465.pdf"
-  },
-  {
-    "id": "cur_v2_comi_516_108409",
-    "title": "Dark Crisis (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "lang": "ar",
-    "cat": "comics_manga",
-    "query": "Dark Crisis (مترجم بالعربية — AZComics)",
-    "tags": [
-      "comics_manga",
-      "AZComics"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "AZComics"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 89,
-    "desc": "كوميكس مترجمة للعربية متاحة للتحميل المباشر (MediaFire CBR/CBZ) والقراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://infoazcomics.wixsite.com/azcomics/dark-crisis",
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "format": "cbr",
-    "isComic": true
-  },
-  {
-    "id": "cur_v2_comi_536_301903",
-    "title": "Titans (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "lang": "ar",
-    "cat": "comics_manga",
-    "query": "Titans (مترجم بالعربية — AZComics)",
-    "tags": [
-      "comics_manga",
-      "AZComics"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "AZComics"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 89,
-    "desc": "كوميكس مترجمة للعربية متاحة للتحميل المباشر (MediaFire CBR/CBZ) والقراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://infoazcomics.wixsite.com/azcomics/titans",
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "format": "cbr",
-    "isComic": true
   },
   {
     "id": "cur_v2_isla_542_719206",
@@ -15588,64 +16087,6 @@
     "dlUrl": "https://foulabook.com/book/downloading/273486319"
   },
   {
-    "id": "cur_f_myst_510_170148",
-    "title": "ذكريات من بلدي الكآبة العاهرات",
-    "author": "مكتبة فولة بوك",
-    "lang": "ar",
-    "cat": "mystery_classics",
-    "query": "ذكريات من بلدي الكآبة العاهرات",
-    "tags": [
-      "mystery_classics",
-      "فولة بوك"
-    ],
-    "subCat": "الغموض والإثارة - بوليسية وتحقيق",
-    "microTags": [
-      "فولة بوك"
-    ],
-    "tone": "balanced",
-    "pages": 130,
-    "fame": 90,
-    "desc": "كتاب عربي موثق متاح للتحميل المباشر (PDF) عبر فولة بوك.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://foulabook.com/ar/book/%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D8%B1%D9%88%D8%A7%D9%8A%D8%A9-%D8%B0%D9%83%D8%B1%D9%8A%D8%A7%D8%AA-%D9%85%D9%86-%D8%A8%D9%84%D8%AF%D9%8A-%D8%A7%D9%84%D9%83%D8%A2%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%87%D8%B1%D8%A7%D8%AA-pdf",
-    "resolverType": "foulabook",
-    "needsResolve": true,
-    "cover": "https://foulabook.com/storage/photo/19567.2018-03-26.1522078309.png",
-    "source": "فولة بوك",
-    "sourceId": "foulabook",
-    "dlUrl": "https://foulabook.com/book/downloading/412619472"
-  },
-  {
-    "id": "cur_f_myst_511_527456",
-    "title": "ذكريات عن عاهراتي الحزينات",
-    "author": "مكتبة فولة بوك",
-    "lang": "ar",
-    "cat": "mystery_classics",
-    "query": "ذكريات عن عاهراتي الحزينات",
-    "tags": [
-      "mystery_classics",
-      "فولة بوك"
-    ],
-    "subCat": "الغموض والإثارة - بوليسية وتحقيق",
-    "microTags": [
-      "فولة بوك"
-    ],
-    "tone": "balanced",
-    "pages": 130,
-    "fame": 90,
-    "desc": "كتاب عربي موثق متاح للتحميل المباشر (PDF) عبر فولة بوك.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://foulabook.com/ar/book/%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D8%B0%D9%83%D8%B1%D9%8A%D8%A7%D8%AA-%D8%B9%D9%86-%D8%B9%D8%A7%D9%87%D8%B1%D8%A7%D8%AA%D9%8A-%D8%A7%D9%84%D8%AD%D8%B2%D9%8A%D9%86%D8%A7%D8%AA-pdf",
-    "resolverType": "foulabook",
-    "needsResolve": true,
-    "cover": "https://foulabook.com/storage/photo/88220.2018-03-26.1522078729.jpg",
-    "source": "فولة بوك",
-    "sourceId": "foulabook",
-    "dlUrl": "https://foulabook.com/book/downloading/325262670"
-  },
-  {
     "id": "cur_f_myst_512_910232",
     "title": "رواية فيبل فتاة البحار – أدريان يانج",
     "author": "مكتبة قهوة 8 غرب",
@@ -18749,666 +19190,6 @@
     "dlUrl": "https://foulabook.com/book/downloading/972061822"
   },
   {
-    "id": "cur_f_comi_619_438647",
-    "title": "Batman: Wayne Family Adventures",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: Wayne Family Adventures",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/slice-of-life/batman-wayne-family-adventures/list?title_no=3180",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20250205_19/1738718670675e8Srk_JPEG/3180.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "3180"
-    }
-  },
-  {
-    "id": "cur_f_comi_620_349253",
-    "title": "Batman: game of two (an Arkham Knight AU)",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: game of two (an Arkham Knight AU)",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-game-of-two-an-arkham-knight-au-/list?title_no=1187082",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20261117_140/17948661890027L86B_JPEG/c9901010-9bf0-450a-903c-f891e406ea761671206626451169702.jpeg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "1187082"
-    }
-  },
-  {
-    "id": "cur_f_comi_621_361445",
-    "title": "Batman: Strange Shades",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: Strange Shades",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-strange-shades/list?title_no=156320",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20180301_119/1519842944133YilBk_JPEG/f70b7d71-a1fd-4341-a71d-bfb48f60e486.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "156320"
-    }
-  },
-  {
-    "id": "cur_f_comi_622_166847",
-    "title": "Batman: Tales from the Snyderverse",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: Tales from the Snyderverse",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-tales-from-the-snyderverse/list?title_no=686604",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20210917_262/1631851084392OPrXn_JPEG/0e1fdc30-dfc5-4c6d-867e-df7ef675247c.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "686604"
-    }
-  },
-  {
-    "id": "cur_f_comi_623_107244",
-    "title": "BATMAN: Agents of Chaos",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "BATMAN: Agents of Chaos",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-agents-of-chaos/list?title_no=106792",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20171004_30/1507117460897AFRHf_JPEG/d56fccb7-8405-438a-a86e-e33dc5883da2.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "106792"
-    }
-  },
-  {
-    "id": "cur_f_comi_624_481577",
-    "title": "BATMAN: Prisoner of Starfleet!",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "BATMAN: Prisoner of Starfleet!",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-prisoner-of-starfleet/list?title_no=739711",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20220301_121/1646140661842nsXp8_JPEG/87807d70-0837-4f8a-b33c-0a6535b8ef0d.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "739711"
-    }
-  },
-  {
-    "id": "cur_f_comi_625_994461",
-    "title": "Batman: Year None",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: Year None",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-year-none/list?title_no=1002928",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20241031_143/1730380441905QDUXJ_JPEG/91e1561b-5440-463e-bfc9-587d9c91f7fd16824891822416142369.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "1002928"
-    }
-  },
-  {
-    "id": "cur_f_comi_626_460057",
-    "title": "Batman: One Life",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: One Life",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-one-life/list?title_no=895367",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20230823_18/1692722842505lntbG_PNG/64000157-0a2c-43f5-970e-c93d4badd6644583424584967763956.png?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "895367"
-    }
-  },
-  {
-    "id": "cur_f_comi_627_202395",
-    "title": "batman: origins",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "batman: origins",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-origins-/list?title_no=933336",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20240204_238/1706984430025nSbpi_PNG/6d9ebc0a-aa2a-409c-b4f7-3a4c87d457c117145777967824439087.png?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "933336"
-    }
-  },
-  {
-    "id": "cur_f_comi_628_931929",
-    "title": "Batman: REDLIGHT",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: REDLIGHT",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-redlight/list?title_no=751245",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20240128_277/1706376682912gzGv6_JPEG/507b214b-f698-4433-926f-a4b14e8b56d011442146761710502466.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "751245"
-    }
-  },
-  {
-    "id": "cur_f_comi_629_171579",
-    "title": "Batman: 1887",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman: 1887",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-1887-/list?title_no=640195",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20210504_108/1620078251929gDGDP_JPEG/2d6d592a-353c-45c3-9df4-387594239166.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "640195"
-    }
-  },
-  {
-    "id": "cur_f_comi_630_756504",
-    "title": "Batman / Superman: Fantastic Real",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman / Superman: Fantastic Real",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-superman-fantastic-real/list?title_no=600941",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20260924_290/179017649735793IeT_JPEG/b96cc063-a56c-4c8a-94de-81ce09afd61b14061638399566658670.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "600941"
-    }
-  },
-  {
-    "id": "cur_f_comi_631_972052",
-    "title": "Batman Beyond - The Manga",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Batman Beyond - The Manga",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/canvas/batman-beyond-the-manga/list?title_no=1169192",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20260831_5/1788176539498c7VgV_JPEG/ebed022c-c74f-4793-8727-0375c3ab4daf462677403121081999.jpeg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "1169192"
-    }
-  },
-  {
-    "id": "cur_f_comi_632_418382",
-    "title": "Emperor of Solo Play",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Emperor of Solo Play",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/action/emperor-of-solo-play/list?title_no=7830",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20250514_116/1747170627788MbSAQ_JPEG/Thumb_Poster_7830.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "7830"
-    }
-  },
-  {
-    "id": "cur_f_comi_633_463137",
-    "title": "Surviving the Game as a Barbarian",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Surviving the Game as a Barbarian",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/fantasy/surviving-the-game-as-a-barbarian/list?title_no=5515",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20261007_119/1791319491654DV3vf_JPEG/9Thumb_Poster.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "5515"
-    }
-  },
-  {
-    "id": "cur_f_comi_634_219262",
-    "title": "Omniscient Reader",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "Omniscient Reader",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/action/omniscient-reader/list?title_no=2154",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20251108_229/17625507016773FMqp_JPEG/4) Thumb_Poster_2154.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "2154"
-    }
-  },
-  {
-    "id": "cur_f_comi_635_452251",
-    "title": "The Academy's Genius Swordsman",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "The Academy's Genius Swordsman",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/fantasy/the-academys-genius-swordsman/list?title_no=5752",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20260616_78/1781554206466d3cYu_JPEG/8Thumb_Poster_5752.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "5752"
-    }
-  },
-  {
-    "id": "cur_f_comi_636_751052",
-    "title": "The World After the Fall",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "The World After the Fall",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/action/the-world-after-the-fall/list?title_no=4011",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20251108_179/1762550759532H9zms_JPEG/4) Thumb_Poster_4011.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "4011"
-    }
-  },
-  {
-    "id": "cur_f_comi_637_766512",
-    "title": "My S-Class Hunters",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "My S-Class Hunters",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/action/my-s-class-hunters/list?title_no=3963",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20260609_290/1780947460493K1cSq_JPEG/1Thumb_Poster_3963.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "3963"
-    }
-  },
-  {
-    "id": "cur_f_comi_638_177008",
-    "title": "The Druid of Seoul Station",
-    "author": "WEBTOON",
-    "lang": "en",
-    "cat": "comics_manga",
-    "query": "The Druid of Seoul Station",
-    "tags": [
-      "comics_manga",
-      "WEBTOON"
-    ],
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "microTags": [
-      "WEBTOON"
-    ],
-    "tone": "balanced",
-    "pages": 250,
-    "fame": 90,
-    "desc": "قصة ويبتون متسلسلة — تحميل الحلقات أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "toneLabel": "Balanced",
-    "avgMinutes": 250,
-    "url": "https://www.webtoons.com/en/action/the-druid-of-seoul-station/list?title_no=3453",
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "cover": "https://webtoon-phinf.pstatic.net/20250205_291/1738718982584EeWt9_JPEG/3453.jpg?type=q90",
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "format": "cbz",
-    "isComic": true,
-    "extra": {
-      "titleNo": "3453"
-    }
-  },
-  {
     "id": "cur_f_isla_639_524094",
     "title": "الشيخ رشيد رضا والعلمانية والصهيونية والطائفية",
     "author": "مكتبة فولة بوك",
@@ -21236,555 +21017,6 @@
     "dlUrl": "https://foulabook.com/book/downloading/175982050"
   },
   {
-    "id": "az_justice-league",
-    "title": "Justice League (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "lang": "ar",
-    "format": "cbr",
-    "url": "https://infoazcomics.wixsite.com/azcomics/justice-league",
-    "summary": "كوميكس مترجم للعربية من AZComics — روابط تحميل مباشر (CBR/CBZ) وقراءة داخل مداد.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "subCat": "الأكشن والسوبرهيرو (مارفل وDC)",
-    "pages": 120
-  },
-  {
-    "id": "az_batman-catwoman",
-    "title": "Batman Catwoman (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "lang": "ar",
-    "format": "cbr",
-    "url": "https://infoazcomics.wixsite.com/azcomics/batman-catwoman",
-    "summary": "كوميكس مترجم للعربية من AZComics — روابط تحميل مباشر (CBR/CBZ) وقراءة داخل مداد.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "subCat": "الأكشن والسوبرهيرو (مارفل وDC)",
-    "pages": 120
-  },
-  {
-    "id": "az_superman",
-    "title": "Superman (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "lang": "ar",
-    "format": "cbr",
-    "url": "https://infoazcomics.wixsite.com/azcomics/superman",
-    "summary": "كوميكس مترجم للعربية من AZComics — روابط تحميل مباشر (CBR/CBZ) وقراءة داخل مداد.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "subCat": "الأكشن والسوبرهيرو (مارفل وDC)",
-    "pages": 120
-  },
-  {
-    "id": "az_batman-the-knight",
-    "title": "Batman The Knight (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "lang": "ar",
-    "format": "cbr",
-    "url": "https://infoazcomics.wixsite.com/azcomics/batman-the-knight",
-    "summary": "كوميكس مترجم للعربية من AZComics — روابط تحميل مباشر (CBR/CBZ) وقراءة داخل مداد.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "subCat": "الأكشن والسوبرهيرو (مارفل وDC)",
-    "pages": 120
-  },
-  {
-    "id": "az_wonder-woman",
-    "title": "Wonder Woman (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "lang": "ar",
-    "format": "cbr",
-    "url": "https://infoazcomics.wixsite.com/azcomics/wonder-woman",
-    "summary": "كوميكس مترجم للعربية من AZComics — روابط تحميل مباشر (CBR/CBZ) وقراءة داخل مداد.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "subCat": "الأكشن والسوبرهيرو (مارفل وDC)",
-    "pages": 120
-  },
-  {
-    "id": "az_green-arrow",
-    "title": "Green Arrow (مترجم بالعربية — AZComics)",
-    "author": "AZComics بالعربية",
-    "cover": "https://static.wixstatic.com/media/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png/v1/fit/w_2500,h_1330,al_c/66fe5e_bf47e85cb504454985e6700eb8bfdd03%7Emv2.png",
-    "lang": "ar",
-    "format": "cbr",
-    "url": "https://infoazcomics.wixsite.com/azcomics/green-arrow",
-    "summary": "كوميكس مترجم للعربية من AZComics — روابط تحميل مباشر (CBR/CBZ) وقراءة داخل مداد.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "azcomics",
-    "needsResolve": true,
-    "source": "AZComics",
-    "sourceId": "azcomics",
-    "subCat": "الأكشن والسوبرهيرو (مارفل وDC)",
-    "pages": 120
-  },
-  {
-    "id": "wt_5638",
-    "title": "The Constellations Are My Disciples",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250205_289/1738719636529z9EeY_JPEG/5638.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/fantasy/the-constellations-are-my-disciples/list?title_no=5638",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "5638"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_5815",
-    "title": "Cry, or Better Yet, Beg",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20251114_217/1763093740362ah7N9_JPEG/4) Thumb_Poster_5815.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/drama/cry-or-better-yet-beg/list?title_no=5815",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "5815"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_4740",
-    "title": "Our Paradise",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250204_172/1738646070329sYuL3_JPEG/4740.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/drama/our-paradise/list?title_no=4740",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "4740"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_8478",
-    "title": "Avengers",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250923_40/1758588469455Xz2uQ_JPEG/Avengers_ThumbPoster.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/graphic-novel/avengers/list?title_no=8478",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8478"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7168",
-    "title": "Horde: Dark Contract Saga",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250204_10/1738646146395LVF08_JPEG/7168.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/action/horde-dark-contract-saga/list?title_no=7168",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7168"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_8476",
-    "title": "Star Wars™ (2015)",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250903_271/1756846881574ougTs_JPEG/Thumb_Poster.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/graphic-novel/star-wars-2015/list?title_no=8476",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8476"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7927",
-    "title": "Aiming for the Alimony",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20260326_98/17744676667327IkEs_JPEG/0Thumb_Poster_7927.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/romance/aiming-for-the-alimony/list?title_no=7927",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7927"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_8211",
-    "title": "Proof of Dignity",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250806_19/1754477648116Lbcvn_JPEG/Thumb_Poster_8211.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/drama/proof-of-dignity/list?title_no=8211",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8211"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_10560",
-    "title": "Jeff the Land Shark",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20260801_155/1785522490550UrRyX_JPEG/7Thumb_Poster.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/super-hero/jeff-the-land-shark/list?title_no=10560",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "10560"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_2886",
-    "title": "The Ember Knight",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20251126_217/17641008844790iN5S_JPEG/Thumb_Poster_2886.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/fantasy/the-ember-knight/list?title_no=2886",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "2886"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_5840",
-    "title": "Letters on the Wall",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250205_285/1738719691496vYnfq_JPEG/5840.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/romance/letters-on-the-wall/list?title_no=5840",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "5840"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_5877",
-    "title": "I'm Dating a Psychopath",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20251101_272/17619374787864yBBi_JPEG/Thumb_Poster_5877.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/thriller/im-dating-a-psycopath/list?title_no=5877",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "5877"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_8571",
-    "title": "The Hunter Next Door",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250919_108/1758220819690tC8vw_JPEG/Thumb_Poster_8571.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/fantasy/the-hunter-next-door/list?title_no=8571",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8571"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7343",
-    "title": "Girlfriend Manual",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250204_156/1738646159940jdqM7_JPEG/7343.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/romance/girlfriend-manual/list?title_no=7343",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7343"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7569",
-    "title": "True and Me",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20251128_220/17642692155972x6Vb_JPEG/Thumb_Poster_7569.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/slice-of-life/true-and-me/list?title_no=7569",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7569"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_8140",
-    "title": "Your Sweet Breath",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250703_112/17514891111834xWqR_JPEG/Thumb_Poster_8140.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/fantasy/your-sweet-breath/list?title_no=8140",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8140"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7486",
-    "title": "Demon Lord",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250308_194/1741363804694GmDxb_JPEG/Thumb_Poster_7486.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/action/demon-lord/list?title_no=7486",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7486"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7393",
-    "title": "Devilish Son-In-Law",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250204_81/173864617075730G8u_JPEG/7393.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/fantasy/devilish-son-in-law/list?title_no=7393",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7393"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7304",
-    "title": "Broken Engagement",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250204_264/1738646158095F61ll_JPEG/7304.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/romance/broken-engagement/list?title_no=7304",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7304"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7362",
-    "title": "The Black Serpent",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250204_8/1738646162865TVjdj_JPEG/7362.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/action/the-black-serpent/list?title_no=7362",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7362"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
-    "id": "wt_7479",
-    "title": "The Witch Doctor of Walpurgis",
-    "author": "WEBTOON Originals",
-    "cover": "https://webtoon-phinf.pstatic.net/20250220_32/1740006968966KKtxd_JPEG/Thumb_Poster.jpg?type=q90",
-    "lang": "en",
-    "format": "cbz",
-    "url": "https://www.webtoons.com/en/romance/the-witch-doctor-of-walpurgis/list?title_no=7479",
-    "summary": "سلسلة ويبتون رقمية بنظام التمرير العمودي — قراءة داخل مداد أو تحميل الحلقات بصيغة CBZ.",
-    "cat": "comics_manga",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7479"
-    },
-    "subCat": "كوميكس عالمي وويبتون",
-    "pages": 120
-  },
-  {
     "title": "رواية أشياء لا تنقذها الكلمات – إيون لي",
     "author": "مكتبة قهوة 8 غرب",
     "lang": "ar",
@@ -22542,446 +21774,6 @@
     "id": "cur_s_hist_40_70974",
     "cat": "history_thought",
     "subCat": "ثقافة عامة - تبسيط علوم",
-    "fame": 88
-  },
-  {
-    "title": "Murder Club",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/action/murder-club/list?title_no=7594",
-    "cover": "https://webtoon-phinf.pstatic.net/20251031_55/1761866515423AYsbG_JPEG/Thumb_Poster_3899.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7594"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_41_9884",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Pink Through the Night",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/drama/pink-through-the-night/list?title_no=8905",
-    "cover": "https://webtoon-phinf.pstatic.net/20251118_292/1763403488747fa4gs_JPEG/Thumb_Poster_8905.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8905"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_42_51613",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Disqualified Friend",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/disqualified-friend/list?title_no=9785",
-    "cover": "https://webtoon-phinf.pstatic.net/20260317_273/1773690296069pjp1d_JPEG/7Thumb_Poster_9785.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "9785"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_43_88204",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Mia",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/drama/mia/list?title_no=10227",
-    "cover": "https://webtoon-phinf.pstatic.net/20260530_121/1780078661998XxJW4_JPEG/7Thumb_Poster.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "10227"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_44_46528",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Four Options",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/four-options/list?title_no=8859",
-    "cover": "https://webtoon-phinf.pstatic.net/20251015_147/1760470534995rTs2O_JPEG/Thumb_Poster_8859.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8859"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_45_29102",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "The Killer Attorney",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/action/the-killer-attorney/list?title_no=9500",
-    "cover": "https://webtoon-phinf.pstatic.net/20260131_125/1769795128723hzGEt_JPEG/4Thumb_Poster_jpg6.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "9500"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_46_14390",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Tribute to Youth",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/drama/tribute-to-youth/list?title_no=8913",
-    "cover": "https://webtoon-phinf.pstatic.net/20260317_137/1773703767818DYyJd_JPEG/8Thumb_Poster_8913.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8913"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_47_68732",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "It’ll Be Okay",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/slice-of-life/itll-be-okay/list?title_no=9221",
-    "cover": "https://webtoon-phinf.pstatic.net/20260117_90/1768600815618sxpO9_JPEG/4) Thumb_Poster_9221.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "9221"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_48_20059",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Love by Mistake",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/love-by-mistake/list?title_no=10411",
-    "cover": "https://webtoon-phinf.pstatic.net/20260605_38/1780611275272Du1CH_JPEG/9LoveByMistake_Thumb_Poster.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "10411"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_49_3988",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Friend Request",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/friend-request/list?title_no=9220",
-    "cover": "https://webtoon-phinf.pstatic.net/20260117_31/1768608183795bUmTV_JPEG/4) Thumb_Poster_9220.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "9220"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_50_71120",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Holistic",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/supernatural/holistic/list?title_no=7589",
-    "cover": "https://webtoon-phinf.pstatic.net/20251106_39/1762385325807Os1wP_JPEG/Thumb_Poster_7589.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "7589"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_51_65400",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Revenge with My New Husband",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/drama/revenge-with-my-new-husband/list?title_no=11010",
-    "cover": "https://webtoon-phinf.pstatic.net/20260905_101/1788548391925B7kEH_JPEG/9Thumb_Poster.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "11010"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_52_76059",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "The Glass",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/the-glass/list?title_no=9225",
-    "cover": "https://webtoon-phinf.pstatic.net/20260116_196/1768505286653b2ekX_PNG/4) Thumb_Poster_9225.png?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "9225"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_53_5183",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Unofficial Campus Couple",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/unofficial-campus-couple/list?title_no=11014",
-    "cover": "https://webtoon-phinf.pstatic.net/20260912_23/1789142940475v96Jf_JPEG/0Thumb_Poster_11014.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "11014"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_54_85414",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "The Transfer Assassin",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/action/the-transfer-assassin/list?title_no=11015",
-    "cover": "https://webtoon-phinf.pstatic.net/20260923_257/1790126570449lpXIB_JPEG/7Thumb_Poster.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "11015"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_55_88254",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "The God of Improv",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/drama/the-god-of-improv/list?title_no=10252",
-    "cover": "https://webtoon-phinf.pstatic.net/20260612_27/1781217104523TBG5I_JPEG/7Thumb_Poster_10252.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "10252"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_56_43873",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "The Villain's Pure Love",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/the-villains-pure-love/list?title_no=10259",
-    "cover": "https://webtoon-phinf.pstatic.net/20260625_128/1782345460954z2FNI_JPEG/2Thumb_Poster_10259.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "10259"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_57_23583",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Situationship",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/situationship/list?title_no=10009",
-    "cover": "https://webtoon-phinf.pstatic.net/20260520_127/1779234634070JyV8f_JPEG/7Thumb_Poster.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "10009"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_58_6542",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "Cat Girl",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/drama/cat-girl/list?title_no=8737",
-    "cover": "https://webtoon-phinf.pstatic.net/20260219_167/1771442476463YUis7_JPEG/9Thumb_Poster_8737.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "8737"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_59_45363",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
-    "fame": 88
-  },
-  {
-    "title": "A Kind Intruder",
-    "author": "WEBTOON",
-    "lang": "en",
-    "pages": 110,
-    "url": "https://www.webtoons.com/en/romance/a-kind-intruder/list?title_no=9296",
-    "cover": "https://webtoon-phinf.pstatic.net/20251212_251/1765508661564JDfSN_JPEG/Thumb_Poster_9296.jpg?type=q90",
-    "format": "cbz",
-    "isComic": true,
-    "resolverType": "webtoon",
-    "needsResolve": true,
-    "source": "WEBTOON",
-    "sourceId": "webtoon",
-    "extra": {
-      "titleNo": "9296"
-    },
-    "desc": "سلسلة ويبتون قصيرة (< 250 صفحة) جاهزة للتحميل أوفلاين (CBZ) أو القراءة داخل مداد.",
-    "id": "cur_s_comi_60_70802",
-    "cat": "comics_manga",
-    "subCat": "كوميكس عربي - مارفل ودي سي",
     "fame": 88
   },
   {
@@ -26938,50 +25730,6 @@
     "fame": 89
   },
   {
-    "title": "MILFs Vol.5, 2016",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 100,
-    "url": "https://archive.org/details/MILFs_Vol.5_2016",
-    "dlUrl": "https://archive.org/download/MILFs_Vol.5_2016/MILFs_Vol.5_2016.pdf",
-    "cover": "https://archive.org/services/img/MILFs_Vol.5_2016",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "MILFs_Vol.5_2016"
-    },
-    "desc": "كتاب مختصر موثق (100 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_81_53187",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "Playboy March 2015 ZA",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 152,
-    "url": "https://archive.org/details/Playboy_March_2015_ZA",
-    "dlUrl": "https://archive.org/download/Playboy_March_2015_ZA/Playboy_March_2015_ZA.pdf",
-    "cover": "https://archive.org/services/img/Playboy_March_2015_ZA",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Playboy_March_2015_ZA"
-    },
-    "desc": "كتاب مختصر موثق (152 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_82_52752",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
     "title": "Simplesabotage",
     "author": "Internet Archive",
     "lang": "en",
@@ -27004,50 +25752,6 @@
     "fame": 89
   },
   {
-    "title": "Party Girls Vol. 98 2016",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 100,
-    "url": "https://archive.org/details/Party_Girls_Vol._98_2016",
-    "dlUrl": "https://archive.org/download/Party_Girls_Vol._98_2016/Party_Girls_Vol._98_2016.pdf",
-    "cover": "https://archive.org/services/img/Party_Girls_Vol._98_2016",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Party_Girls_Vol._98_2016"
-    },
-    "desc": "كتاب مختصر موثق (100 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_84_72824",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "NUTS Magazine The Girls of NUTS Summer SPECIAL 2013",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 101,
-    "url": "https://archive.org/details/NUTS_Magazine_The_Girls_of_NUTS_Summer_SPECIAL_2013",
-    "dlUrl": "https://archive.org/download/NUTS_Magazine_The_Girls_of_NUTS_Summer_SPECIAL_2013/NUTS_Magazine_The_Girls_of_NUTS_Summer_SPECIAL_2013.pdf",
-    "cover": "https://archive.org/services/img/NUTS_Magazine_The_Girls_of_NUTS_Summer_SPECIAL_2013",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "NUTS_Magazine_The_Girls_of_NUTS_Summer_SPECIAL_2013"
-    },
-    "desc": "كتاب مختصر موثق (101 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_85_34225",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
     "title": "Human Anatomy for Artists Eliot Goldfinger",
     "author": "Internet Archive",
     "lang": "en",
@@ -27065,94 +25769,6 @@
     },
     "desc": "كتاب مختصر موثق (232 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
     "id": "cur_s2_tech_86_86470",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "Hustler Barely Legal March 2016",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 102,
-    "url": "https://archive.org/details/Hustler_Barely_Legal_March_2016",
-    "dlUrl": "https://archive.org/download/Hustler_Barely_Legal_March_2016/Hustler_Barely_Legal_March_2016.pdf",
-    "cover": "https://archive.org/services/img/Hustler_Barely_Legal_March_2016",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Hustler_Barely_Legal_March_2016"
-    },
-    "desc": "كتاب مختصر موثق (102 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_87_21916",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "Darling 42",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 31,
-    "url": "https://archive.org/details/Darling_42",
-    "dlUrl": "https://archive.org/download/Darling_42/Darling_42.pdf",
-    "cover": "https://archive.org/services/img/Darling_42",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Darling_42"
-    },
-    "desc": "كتاب مختصر موثق (31 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_88_27914",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "Cheating Housewives USA Vol. 99, 2016",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 100,
-    "url": "https://archive.org/details/Cheating_Housewives_USA_Vol._99_2016",
-    "dlUrl": "https://archive.org/download/Cheating_Housewives_USA_Vol._99_2016/Cheating_Housewives_USA_Vol._99_2016.pdf",
-    "cover": "https://archive.org/services/img/Cheating_Housewives_USA_Vol._99_2016",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Cheating_Housewives_USA_Vol._99_2016"
-    },
-    "desc": "كتاب مختصر موثق (100 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_89_16341",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "Penthouse v10n02 (1978 10)",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 180,
-    "url": "https://archive.org/details/Penthouse_v10n02_1978-10",
-    "dlUrl": "https://archive.org/download/Penthouse_v10n02_1978-10/Penthouse_v10n02_1978-10.pdf",
-    "cover": "https://archive.org/services/img/Penthouse_v10n02_1978-10",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Penthouse_v10n02_1978-10"
-    },
-    "desc": "كتاب مختصر موثق (180 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_90_87553",
     "cat": "tech_ai",
     "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
     "fame": 89
@@ -27224,28 +25840,6 @@
     "fame": 89
   },
   {
-    "title": "Gigi (1968.Tudor House)",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 34,
-    "url": "https://archive.org/details/Gigi_1968.Tudor_House",
-    "dlUrl": "https://archive.org/download/Gigi_1968.Tudor_House/Gigi_1968.Tudor_House.pdf",
-    "cover": "https://archive.org/services/img/Gigi_1968.Tudor_House",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Gigi_1968.Tudor_House"
-    },
-    "desc": "كتاب مختصر موثق (34 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_94_77353",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
     "title": "How to draw Mini Characters",
     "author": "Internet Archive",
     "lang": "en",
@@ -27285,28 +25879,6 @@
     },
     "desc": "كتاب مختصر موثق (92 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
     "id": "cur_s2_tech_96_92621",
-    "cat": "tech_ai",
-    "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
-    "fame": 89
-  },
-  {
-    "title": "Wild v01n01 (1969) (DOM)",
-    "author": "Internet Archive",
-    "lang": "en",
-    "pages": 77,
-    "url": "https://archive.org/details/Wild_v01n01_1969_DOM",
-    "dlUrl": "https://archive.org/download/Wild_v01n01_1969_DOM/Wild_v01n01_1969_DOM.pdf",
-    "cover": "https://archive.org/services/img/Wild_v01n01_1969_DOM",
-    "format": "pdf",
-    "resolverType": "archive",
-    "needsResolve": true,
-    "source": "أرشيف الإنترنت Archive.org",
-    "sourceId": "archive",
-    "extra": {
-      "iaId": "Wild_v01n01_1969_DOM"
-    },
-    "desc": "كتاب مختصر موثق (77 صفحة) وجاهز للتحميل المباشر (PDF) من أرشيف الإنترنت.",
-    "id": "cur_s2_tech_97_17441",
     "cat": "tech_ai",
     "subCat": "البرمجة والذكاء - الذكاء الاصطناعي",
     "fame": 89
@@ -28939,46 +27511,1430 @@
     "cat": "science_cosmos",
     "subCat": "الكون والفيزياء",
     "fame": 89
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_0",
+    "title": "تحبها أكثر ظلمة",
+    "author": "ستيفن كينغ",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "رعب عالمي - ستيفن كينج وأدغار آلان بو",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/03/22-55-210x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=127896",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3037.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_1",
+    "title": "عيون التنين",
+    "author": "ستيفن كينج",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "رعب نفسي وغموض مظلم",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/04/22-4-200x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=117335",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1818.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_2",
+    "title": "الصمود",
+    "author": "ستيفن كينج",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "تشويق وإثارة وجريمة",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/22-103-198x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=112546",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2061.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_3",
+    "title": "بأقصى سرعة",
+    "author": "جو هيل وستيفن كينج",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "رعب عالمي - ستيفن كينج وأدغار آلان بو",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2024/01/22-36-216x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=105455",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1549.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_4",
+    "title": "هولي",
+    "author": "ستيفن كينغ",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "رعب عالمي - ستيفن كينج وأدغار آلان بو",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2023/12/22-18-211x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=104941",
+    "dlUrl": "https://book-shadow.com/files/fhrst14/754.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_5",
+    "title": "قصة خرافية",
+    "author": "ستيفن كينغ",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "قصص رعب عربية معاصرة",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2023/10/22-1240-210x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=103743",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1556.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_6",
+    "title": "بيلي سامرز",
+    "author": "ستيفن كينغ",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "تشويق وإثارة وجريمة",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/11/22-10-203x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=93860",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1470.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_7",
+    "title": "في وقت لاحق",
+    "author": "ستيفن كينغ",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "ما وراء الطبيعة - أحمد خالد توفيق",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/06/22-817-201x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=88967",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/259.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_8",
+    "title": "أرض سالم",
+    "author": "ستيفن كينج",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "ما وراء الطبيعة - أحمد خالد توفيق",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/05/22-80-201x300.jpeg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=84516",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/347.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_horror_thriller_9",
+    "title": "كوجو",
+    "author": "ستيفن كينغ",
+    "lang": "ar",
+    "cat": "novels_horror_thriller",
+    "subCat": "فانتازيا مظلمة وأشباح",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/04/22-971-198x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=78315",
+    "dlUrl": "https://book-shadow.com/files/fhrst14/675.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_0",
+    "title": "هناك أنهار في السماء",
+    "author": "أليف شافاك",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/07/22-14-195x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=119051",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2852.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_1",
+    "title": "جزيرة الأشجار المفقودة",
+    "author": "أليف شافاك",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/10/22-20-203x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=93272",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/365.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_2",
+    "title": "أصبحت أنت",
+    "author": "أحلام مستغانمي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2023/04/22-182x300.jpg",
+    "pages": 240,
+    "fame": 89,
+    "url": "https://8ghrb.com/?p=97614",
+    "dlUrl": "https://book-shadow.com/files/fhrst16/23.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_3",
+    "title": "إعصار بلا قرار",
+    "author": "خولة حمدي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "دراما واقعية وقضايا مجتمعية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/09/22-92-218x300.jpg",
+    "pages": 240,
+    "fame": 88,
+    "url": "https://8ghrb.com/?p=119926",
+    "dlUrl": "https://book-shadow.com/files/fhrst16/5.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_4",
+    "title": "سماء بلا ضياء",
+    "author": "خولة حمدي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات رومانسية راقية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/33-179x300.jpg",
+    "pages": 240,
+    "fame": 88,
+    "url": "https://8ghrb.com/?p=113165",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2525.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_5",
+    "title": "ياسمين أبيض",
+    "author": "خولة حمدي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2023/01/22-43-212x300.jpg",
+    "pages": 240,
+    "fame": 88,
+    "url": "https://8ghrb.com/?p=94547",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/935.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_6",
+    "title": "ياسمين العودة",
+    "author": "خولة حمدي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2021/06/22-121-200x300.jpg",
+    "pages": 240,
+    "fame": 88,
+    "url": "https://8ghrb.com/?p=73262",
+    "dlUrl": "https://book-shadow.com/files/fhrst11/571.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_7",
+    "title": "الريح تعرف اسمي",
+    "author": "إيزابيل ألليندي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات نفسية ووجدانية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/12/22-18-202x300.jpg",
+    "pages": 240,
+    "fame": 88,
+    "url": "https://8ghrb.com/?p=122538",
+    "dlUrl": "https://book-shadow.com/files/fhrst16/89.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_8",
+    "title": "سفينة نيرودا (بتلة بحر طويلة)",
+    "author": "إيزابيل الليندي",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2020/08/22-172-216x300.jpg",
+    "pages": 240,
+    "fame": 88,
+    "url": "https://8ghrb.com/?p=59533",
+    "dlUrl": "https://book-shadow.com/files/fhrst11/250.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_social_drama_9",
+    "title": "دار خولة",
+    "author": "بثينة العيسى",
+    "lang": "ar",
+    "cat": "novels_social_drama",
+    "subCat": "روايات إنسانية وعائلية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2024/09/22-43-201x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=110927",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/885.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_0",
+    "title": "تقويم الحكمة",
+    "author": "ليو تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "روايات الحضارات القديمة والفرعونية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2023/10/22-1357-215x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=104165",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/375.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_1",
+    "title": "ماذا علينا أن نفعل",
+    "author": "ليو تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "ملاحم تاريخية عالمية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2023/08/22-12-200x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=98178",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/888.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_2",
+    "title": "في العلم والأخلاق والسياسة",
+    "author": "ليف تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "ملاحم تاريخية عربية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/10/22-4-218x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=93187",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/331.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_3",
+    "title": "عن الحياة",
+    "author": "ليف تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "روايات الحروب والمقاومة والتاريخ الحديث",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/08/22-26-200x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=93042",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/266.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_4",
+    "title": "السلطة والحرية",
+    "author": "ليو تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "روايات الحروب والمقاومة والتاريخ الحديث",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/07/22-574-225x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=92870",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/211.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_5",
+    "title": "في الدين والعقل والفلسفة",
+    "author": "ليف تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "ملاحم تاريخية عربية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/05/22-396-201x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=82579",
+    "dlUrl": "https://book-shadow.com/files/fhrst13/532.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_6",
+    "title": "طريق الحياة (رسائل في الروح والموت والحياة)",
+    "author": "ليف تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "ملاحم تاريخية عالمية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/05/22-373-198x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=82512",
+    "dlUrl": "https://book-shadow.com/files/fhrst12/683.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_7",
+    "title": "السيد والخادم وقصص أخرى",
+    "author": "ليف تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "روايات الحروب والمقاومة والتاريخ الحديث",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/04/22-1037-205x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=78664",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/358.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_8",
+    "title": "اليوميات",
+    "author": "ليف تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "ملاحم تاريخية عربية",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2022/03/22-17-197x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=74105",
+    "dlUrl": "https://book-shadow.com/files/fhrst11/628.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_novels_historical_9",
+    "title": "الأعمال الأدبية المنشورة بعد موته",
+    "author": "ليو تولستوي",
+    "lang": "ar",
+    "cat": "novels_historical",
+    "subCat": "روايات الأندلس والتاريخ الإسلامي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2020/11/22-965-204x300.jpg",
+    "pages": 240,
+    "fame": 91,
+    "url": "https://8ghrb.com/?p=64477",
+    "dlUrl": "https://book-shadow.com/files/fhrst8/992.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_0",
+    "title": "قوة الإرادة (إعادة اكتشاف أعظم قوة بشرية)",
+    "author": "روي ف. باوميستر وجون تيرني",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "دراسات الحضارة والمجتمع العربي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-64-194x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129177",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3432.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_1",
+    "title": "الحاضر والمستقبل",
+    "author": "كارل غوستاف يونغ",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الإعلام والرأي العام والسلوك الجمعي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/06/22-78-200x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=118935",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2266.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_2",
+    "title": "الموت على كنبة مريحة (كيف ننجو من الحياة الحديثة)",
+    "author": "بول تايلر",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الفكر الاجتماعي ومقدمة ابن خلدون",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/06/22-74-200x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=118909",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2259.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_3",
+    "title": "لماذا يتعاطف الناس مع الجاني",
+    "author": "روبرت شوماكر وكايل روبرت",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الإعلام والرأي العام والسلوك الجمعي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/06/22-39-208x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=118708",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2196.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_4",
+    "title": "التشويش (خلل في أحكامنا)",
+    "author": "دانيال كانمان وأوليفيه سيبوني وكاس ر. سونستين",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الإعلام والرأي العام والسلوك الجمعي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/05/22-82-207x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=118437",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2113.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_5",
+    "title": "أشواق الإنسانية",
+    "author": "ترجمة لؤي خزعل جبر",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الفكر الاجتماعي ومقدمة ابن خلدون",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/05/22-26-208x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=117996",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1979.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_6",
+    "title": "مبادئ علم الاجتماع الاقتصادي",
+    "author": "ريتشارد سويدبرغ",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "علم الاجتماع الأسري والتربوي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/03/22-18-210x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=116910",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1701.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_7",
+    "title": "علم النفس السياسي",
+    "author": "دايفد باتريك هوتون",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "علم الاجتماع الأسري والتربوي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/22-1029-212x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=115863",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1415.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_8",
+    "title": "العالم النفسي للنساء",
+    "author": "نبيل القط",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الفكر الاجتماعي ومقدمة ابن خلدون",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/22-983-211x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=115683",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3285.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_sociology_society_9",
+    "title": "معرفة متنازع عليها (النظرية الاجتماعية في أيامنا)",
+    "author": "ستيفن سيدمان",
+    "lang": "ar",
+    "cat": "sociology_society",
+    "subCat": "الفكر الاجتماعي ومقدمة ابن خلدون",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/22-971-212x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=115631",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1377.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_0",
+    "title": "الحلم الصيني",
+    "author": "جوو تيان يونغ",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "الاقتصاد الكلي والجزئي والسياسي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/04/22-48-200x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=128183",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3125.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_1",
+    "title": "الاقتصاد الصيني في القرن الجديد",
+    "author": "تساي فانغ",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "الاقتصاد الكلي والجزئي والسياسي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/04/22-47-217x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=128179",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3124.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_2",
+    "title": "تاريخ الاقتصاد العالمي",
+    "author": "جان مارك دانيال",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "الاقتصاد الكلي والجزئي والسياسي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/03/22-15-213x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=127680",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2952.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_3",
+    "title": "كيف تعلم كلبك الاقتصاد",
+    "author": "أنتوني مكجوان وريبيكا كامبل",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "الاقتصاد الكلي والجزئي والسياسي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/12/22-56-202x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=124000",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2748.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_4",
+    "title": "انهيار الاقتصاد العالمي (نهاية عصر الجشع)",
+    "author": "بول مايسون",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "الاقتصاد الكلي والجزئي والسياسي",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/05/22-55-212x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=118237",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2056.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_5",
+    "title": "خرائط السحابة",
+    "author": "ماجد فهد العمري",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "المرافعات والقضاء والأنظمة",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/04/22-19-200x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=117458",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1850.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_6",
+    "title": "الشموع اليابانية",
+    "author": "ماجد فهد العمري",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "القانون المدني والجنائي والدستوري",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/03/22-15-200x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=116886",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1693.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_7",
+    "title": "التحليل الفني",
+    "author": "ماجد فهد العمري",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "المالية والاستثمار والعملات",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/22-713-202x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=114736",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/1332.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_8",
+    "title": "رأسمالية الشوكر دادي",
+    "author": "بيتر فليمنغ",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "القانون الدولي وحقوق الإنسان",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2025/01/22-332-200x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=113413",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/2068.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_law_economics_9",
+    "title": "بريتون وودز (الأحداث المفصلية في التاريخ المالي الحديث)",
+    "author": "فلانتين كاتسونوف",
+    "lang": "ar",
+    "cat": "law_economics",
+    "subCat": "المالية والاستثمار والعملات",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2024/06/22-20-199x300.jpg",
+    "pages": 240,
+    "fame": 86,
+    "url": "https://8ghrb.com/?p=108379",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/177.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_0",
+    "title": "ويأتي الغد",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "علم النفس التربوي وصعوبات التعلم",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/83777.2019-01-21.1548078023.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%88%D9%8A%D8%A3%D8%AA%D9%8A-%D8%A7%D9%84%D8%BA%D8%AF-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_1",
+    "title": "الاتصالات الموحدة - دورة في كتاب",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "تربية الأبناء والمراهقين",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/64089.2019-10-24.1571930598.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%A7%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%AD%D8%AF%D8%A9-%D8%AF%D9%88%D8%B1%D8%A9-%D9%81%D9%8A-%D9%83%D8%AA%D8%A7%D8%A8-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_2",
+    "title": "الكفاءة المهنية",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "طرق التدريس الحديثة والمناهج",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/26171.2019-10-27.1572218874.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%A1%D8%A9-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A%D8%A9-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_3",
+    "title": "ألغاز مجنونة: 200 لغز مدهش في المنطق والتفكير المبدع",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "تربية الأبناء والمراهقين",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/82930.2020-11-07.1604752257.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%A3%D9%84%D8%BA%D8%A7%D8%B2-%D9%85%D8%AC%D9%86%D9%88%D9%86%D8%A9-200-%D9%84%D8%BA%D8%B2-%D9%85%D8%AF%D9%87%D8%B4-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D9%86%D8%B7%D9%82-%D9%88%D8%A7%D9%84%D8%AA%D9%81%D9%83%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D8%A8%D8%AF%D8%B9-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_4",
+    "title": "مقدمة في نظم الري",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "التعليم الجامعي والبحث العلمي",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/34143.2021-07-13.1626186104.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%83%D8%AA%D8%A7%D8%A8-%D9%85%D9%82%D8%AF%D9%85%D8%A9-%D9%81%D9%8A-%D9%86%D8%B8%D9%85-%D8%A7%D9%84%D8%B1%D9%8A-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_5",
+    "title": "التعليم الإلكتروني: التقنية المعاصرة ومعاصرة التقنية",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "التعليم الجامعي والبحث العلمي",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/73859.2021-12-14.1639518957.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%3A-%D8%A7%D9%84%D8%AA%D9%82%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B5%D8%B1%D8%A9-%D9%88%D9%85%D8%B9%D8%A7%D8%B5%D8%B1%D8%A9-%D8%A7%D9%84%D8%AA%D9%82%D9%86%D9%8A%D8%A9-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_6",
+    "title": "تعلم الإسبانية مع ديزني",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "علم النفس التربوي وصعوبات التعلم",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/61029.2022-03-28.1648496896.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%83%D8%AA%D8%A7%D8%A8-%D8%AA%D8%B9%D9%84%D9%85-%D8%A7%D9%84%D8%A5%D8%B3%D8%A8%D8%A7%D9%86%D9%8A%D8%A9-%D9%85%D8%B9-%D8%AF%D9%8A%D8%B2%D9%86%D9%8A-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_7",
+    "title": "تعليم المتعلم طريق التعلم",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "علم النفس التربوي وصعوبات التعلم",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/15476.2022-03-30.1648683513.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%83%D8%AA%D8%A7%D8%A8-%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D9%85%D8%AA%D8%B9%D9%84%D9%85-%D8%B7%D8%B1%D9%8A%D9%82-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%85-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_8",
+    "title": "تعليم المتعلم في طريق التعلم - ط. دار ابن كثير",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "علم النفس التربوي وصعوبات التعلم",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/55144.2022-03-30.1648684016.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%83%D8%AA%D8%A7%D8%A8-%D8%AA%D8%B9%D9%84%D9%8A%D9%85-%D8%A7%D9%84%D9%85%D8%AA%D8%B9%D9%84%D9%85-%D9%81%D9%8A-%D8%B7%D8%B1%D9%8A%D9%82-%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%85-%D8%B7.-%D8%AF%D8%A7%D8%B1-%D8%A7%D8%A8%D9%86-%D9%83%D8%AB%D9%8A%D8%B1-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_education_pedagogy_9",
+    "title": "كورس الليث في الفيزياء",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "education_pedagogy",
+    "subCat": "طرق التدريس الحديثة والمناهج",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/70443.2022-04-17.1650229949.png",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%83%D8%AA%D8%A7%D8%A8-%D9%83%D9%88%D8%B1%D8%B3-%D8%A7%D9%84%D9%84%D9%8A%D8%AB-%D9%81%D9%8A-%D8%A7%D9%84%D9%81%D9%8A%D8%B2%D9%8A%D8%A7%D8%A1-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_0",
+    "title": "سيدة الموت (مذكرات قناصة ستالين)",
+    "author": "لودميلا بافلتشنكو",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "مذكرات الأدباء والفنانين",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/06/22-21-213x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129930",
+    "dlUrl": "https://book-shadow.com/files/fhrst16/58.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_1",
+    "title": "فالتر بنيامين (حياة لم تكتمل)",
+    "author": "لورنس يجر",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "يوميات وتجارب إنسانية ملهمة",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-132-211x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129702",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3593.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_2",
+    "title": "مذكرات الطالب المدير",
+    "author": "عمر بن عبد الرحمن الجريسي",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "مذكرات الأدباء والفنانين",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-7-194x300.jpeg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129606",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3558.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_3",
+    "title": "حكايتي بعد التسعين",
+    "author": "عبد العزيز العلي النعيم",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "سير القادة والمفكرين والعلماء",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-122-199x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129593",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3554.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_4",
+    "title": "في غابات سيبيريا",
+    "author": "سيلفيان تيسون",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "سير القادة والمفكرين والعلماء",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-119-203x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129571",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3546.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_5",
+    "title": "قوس ولا نهاية",
+    "author": "سارة عمر الحمود",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "مذكرات الأدباء والفنانين",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-118-202x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129550",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3539.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_6",
+    "title": "زيادوف",
+    "author": "زياد الدريس",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "سير القادة والمفكرين والعلماء",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-117-172x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129544",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3537.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_7",
+    "title": "عظماء أمهاتهم أعظم",
+    "author": "زكريا محمد هيبة",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "سير القادة والمفكرين والعلماء",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-116-199x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129540",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3536.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_8",
+    "title": "ذاكرة النقصان (روايات أهل غزة عن الإبادة)",
+    "author": "سمر يزبك",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "سير القادة والمفكرين والعلماء",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-101-200x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129464",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3518.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_biography_memoirs_9",
+    "title": "جاك ما",
+    "author": "الزهراء فريد",
+    "lang": "ar",
+    "cat": "biography_memoirs",
+    "subCat": "مذكرات الأدباء والفنانين",
+    "format": "pdf",
+    "cover": "https://8ghrb.com/wp-content/uploads/2026/05/22-98-161x300.jpg",
+    "pages": 240,
+    "fame": 85,
+    "url": "https://8ghrb.com/?p=129452",
+    "dlUrl": "https://book-shadow.com/files/fhrst15/3514.pdf",
+    "resolverType": "8gharb",
+    "needsResolve": true,
+    "source": "قهوة 8 غرب",
+    "sourceId": "8gharb"
+  },
+  {
+    "id": "cur_seed_misc_books_0",
+    "title": "من روسيا البيضاء إلى روسيا الحمراء - مشاهدات وأحاديث عن المسلمين",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "المقالات والخواطر الأدبية",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/78109.2019-08-16.1565968863.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%85%D9%86-%D8%B1%D9%88%D8%B3%D9%8A%D8%A7-%D8%A7%D9%84%D8%A8%D9%8A%D8%B6%D8%A7%D8%A1-%D8%A5%D9%84%D9%89-%D8%B1%D9%88%D8%B3%D9%8A%D8%A7-%D8%A7%D9%84%D8%AD%D9%85%D8%B1%D8%A7%D8%A1-%D9%85%D8%B4%D8%A7%D9%87%D8%AF%D8%A7%D8%AA-%D9%88%D8%A3%D8%AD%D8%A7%D8%AF%D9%8A%D8%AB-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%B3%D9%84%D9%85%D9%8A%D9%86-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_1",
+    "title": "إطلالة على نهاية العالم الجنوبي",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "المقالات والخواطر الأدبية",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/67387.2019-08-16.1565969010.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%A5%D8%B7%D9%84%D8%A7%D9%84%D8%A9-%D8%B9%D9%84%D9%89-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8%D9%8A-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_2",
+    "title": "في شرق الهند - رحلة وحديث في أحوال المسلمين",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "الفنون والتصوير والعمارة",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/92510.2019-08-16.1565969095.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%81%D9%8A-%D8%B4%D8%B1%D9%82-%D8%A7%D9%84%D9%87%D9%86%D8%AF-%D8%B1%D8%AD%D9%84%D8%A9-%D9%88%D8%AD%D8%AF%D9%8A%D8%AB-%D9%81%D9%8A-%D8%A3%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%B3%D9%84%D9%85%D9%8A%D9%86-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_3",
+    "title": "في جنوب البرازيل",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "الفنون والتصوير والعمارة",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/84071.2019-08-16.1565969155.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%81%D9%8A-%D8%AC%D9%86%D9%88%D8%A8-%D8%A7%D9%84%D8%A8%D8%B1%D8%A7%D8%B2%D9%8A%D9%84-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_4",
+    "title": "في إفريقية الخضراء",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "أدب الرحلات والمغامرات",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/53534.2019-08-16.1565969260.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%81%D9%8A-%D8%A5%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%B6%D8%B1%D8%A7%D8%A1-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_5",
+    "title": "زيارة رسمية لتايوان",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "الموسوعات والغرائب والمعرفة العامة",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/66252.2019-08-16.1565969322.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%84%D8%AA%D8%A7%D9%8A%D9%88%D8%A7%D9%86-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_6",
+    "title": "إقليم أوزنبورغ",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "المقالات والخواطر الأدبية",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/22260.2019-08-16.1565969405.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%A5%D9%82%D9%84%D9%8A%D9%85-%D8%A3%D9%88%D8%B2%D9%86%D8%A8%D9%88%D8%B1%D8%BA-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_7",
+    "title": "من بلاد القرتشاي إلى بلاد القبرداي",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "المقالات والخواطر الأدبية",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/18146.2019-08-16.1565969481.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%85%D9%86-%D8%A8%D9%84%D8%A7%D8%AF-%D8%A7%D9%84%D9%82%D8%B1%D8%AA%D8%B4%D8%A7%D9%8A-%D8%A5%D9%84%D9%89-%D8%A8%D9%84%D8%A7%D8%AF-%D8%A7%D9%84%D9%82%D8%A8%D8%B1%D8%AF%D8%A7%D9%8A-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_8",
+    "title": "قرينادا وسانتا لوسيا ودومنيكا",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "أدب الرحلات والمغامرات",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/64772.2019-08-16.1565969535.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D9%82%D8%B1%D9%8A%D9%86%D8%A7%D8%AF%D8%A7-%D9%88%D8%B3%D8%A7%D9%86%D8%AA%D8%A7-%D9%84%D9%88%D8%B3%D9%8A%D8%A7-%D9%88%D8%AF%D9%88%D9%85%D9%86%D9%8A%D9%83%D8%A7-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
+  },
+  {
+    "id": "cur_seed_misc_books_9",
+    "title": "غيانا وسورينام - مشاهدات وأحاديث عن المسلمين",
+    "author": "مؤلف عربي",
+    "lang": "ar",
+    "cat": "misc_books",
+    "subCat": "المقالات والخواطر الأدبية",
+    "format": "pdf",
+    "cover": "https://foulabook.com/storage/photo/23271.2019-08-16.1565969679.jpg",
+    "pages": 225,
+    "fame": 84,
+    "url": "https://foulabook.com/ar/book/%D8%BA%D9%8A%D8%A7%D9%86%D8%A7-%D9%88%D8%B3%D9%88%D8%B1%D9%8A%D9%86%D8%A7%D9%85-%D9%85%D8%B4%D8%A7%D9%87%D8%AF%D8%A7%D8%AA-%D9%88%D8%A3%D8%AD%D8%A7%D8%AF%D9%8A%D8%AB-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%B3%D9%84%D9%85%D9%8A%D9%86-pdf",
+    "resolverType": "foulabook",
+    "needsResolve": true,
+    "source": "فولة بوك",
+    "sourceId": "foulabook"
   }
 ];
 
   const TELEGRAM_HUB = [
-  {
-    "handle": "lenaqra",
-    "name": "لنقرأ معاً — روايات وكتب",
-    "kind": "channel",
-    "cat": "all",
-    "webSearch": true,
-    "badge": "بحث مباشر • روايات",
-    "desc": "قناة متخصصة في نشر الروايات والكتب العربية والمترجمة PDF"
-  },
-  {
-    "handle": "idont3forgetyou",
-    "name": "رواية — مكتبة الكتب والروايات",
-    "kind": "channel",
-    "cat": "arabic_novels",
-    "webSearch": true,
-    "badge": "بحث مباشر • روايات",
-    "desc": "روايات عربية وعالمية وملفات كتب متنوعة عبر تيليجرام"
-  },
-  {
-    "handle": "GedoLibrary_bot",
-    "name": "بوت مكتبة جدو للكتب",
-    "kind": "bot",
-    "cat": "all",
-    "webSearch": false,
-    "badge": "بوت فوري",
-    "desc": "أرسل اسم الكتاب في التليغرام لتحصل على PDF / EPUB فوراً"
-  },
-  {
-    "handle": "arabicbooks",
-    "name": "مكتبة الكتب العربية",
-    "kind": "channel",
-    "cat": "arabic_novels",
-    "webSearch": true,
-    "badge": "بحث مباشر • 22K+",
-    "desc": "إصدارات عربية وأغلفة أصلية وروابط تحميل مباشرة"
-  },
   {
     "handle": "ketab_n",
     "name": "قناة كتب PDF",
@@ -28995,125 +28951,323 @@
     "cat": "all",
     "webSearch": true,
     "badge": "بحث مباشر • 29K+",
-    "desc": "ملفات PDF مرفوعة مباشرة داخل تيليغرام في كل المجالات"
+    "desc": "ملفات PDF مرفوعة مباشرة داخل تيليجرام في كل المجالات"
   },
   {
-    "handle": "kutub",
-    "name": "قناة كتب وروابط",
+    "handle": "arabicbooks",
+    "name": "المكتبة العربية",
     "kind": "channel",
-    "cat": "psychology_habits",
+    "cat": "arabic_novels",
     "webSearch": true,
-    "badge": "بحث مباشر • 14K+",
-    "desc": "علم نفس، أدب، فكر وروابط تحميل متعددة"
+    "badge": "بحث مباشر • 22K+",
+    "desc": "إصدارات عربية وأغلفة أصلية وروابط تحميل مباشرة"
   },
   {
     "handle": "ahgeel",
-    "name": "أرشيف أهجيل العام",
+    "name": "عالم القصص والروايات",
+    "kind": "channel",
+    "cat": "arabic_novels",
+    "webSearch": true,
+    "badge": "بحث مباشر • 19K+",
+    "desc": "روايات عربية وعالمية ومجموعات قصصية بصيغة PDF"
+  },
+  {
+    "handle": "kutub",
+    "name": "تحميل كتب عربية",
+    "kind": "channel",
+    "cat": "psychology_habits",
+    "webSearch": true,
+    "badge": "بحث مباشر • 15K+",
+    "desc": "علم نفس، أدب، فكر وروابط تحميل متعددة"
+  },
+  {
+    "handle": "arabichistory",
+    "name": "مركز التاريخ العربي للنشر",
     "kind": "channel",
     "cat": "history_thought",
     "webSearch": true,
-    "badge": "بحث مباشر • 18K+",
-    "desc": "كتب التراث والفكر والتاريخ والروايات"
+    "badge": "بحث مباشر • 12K+",
+    "desc": "مؤلفات ودراسات التاريخ والحضارة والتراجم العربية"
+  },
+  {
+    "handle": "growth_dose",
+    "name": "تغيير — علم نفس وتطوير الذات",
+    "kind": "channel",
+    "cat": "psychology_habits",
+    "webSearch": true,
+    "badge": "بحث مباشر • 9.6K+",
+    "desc": "كتب الوعي الذاتي وبناء العادات والصحة النفسية"
   },
   {
     "handle": "Arabic_Books_PDF",
-    "name": "كتب عربية PDF",
+    "name": "مكتبة اللغة العربية والدراسات الإنسانية",
+    "kind": "channel",
+    "cat": "philosophy_wisdom",
+    "webSearch": true,
+    "badge": "بحث مباشر • 9.5K+",
+    "desc": "مراجع الأدب والفكر والعلوم الإنسانية واللسانيات PDF"
+  },
+  {
+    "handle": "pdfxa",
+    "name": "مكتبة كتب PDF الشاملة",
+    "kind": "channel",
+    "cat": "all",
+    "webSearch": true,
+    "badge": "بحث مباشر • 7.5K+",
+    "desc": "مكتبة منوعة للكتب والروايات الأكثر قراءة بصيغة PDF"
+  },
+  {
+    "handle": "hkauat",
+    "name": "أرشيف روايات وقصص عالمية",
+    "kind": "channel",
+    "cat": "mystery_classics",
+    "webSearch": true,
+    "badge": "بحث مباشر • 7K+",
+    "desc": "روائع الأدب العالمي والروايات المترجمة والغموض PDF"
+  },
+  {
+    "handle": "kutub_pdf_ar",
+    "name": "كتب PDF عربية",
+    "kind": "channel",
+    "cat": "all",
+    "webSearch": true,
+    "badge": "بحث مباشر • 4.7K+",
+    "desc": "إصدارات عربية ومترجمة حديثة في الرواية والفكر والمعرفة"
+  },
+  {
+    "handle": "ahgeelgsa",
+    "name": "قصص قصيرة وروايات",
+    "kind": "channel",
+    "cat": "novels_social_drama",
+    "webSearch": true,
+    "badge": "بحث مباشر • 3.5K+",
+    "desc": "قصص قصيرة وروايات اجتماعية وأدبية بملفات خفيفة"
+  },
+  {
+    "handle": "ahgeelfhrs",
+    "name": "فهرس روايات ومستندات PDF",
+    "kind": "channel",
+    "cat": "book_series",
+    "webSearch": true,
+    "badge": "بحث مباشر • فهرس شامل",
+    "desc": "فهرس منظم للسلاسل الروائية والكتب الكاملة بروابط فورية"
+  },
+  {
+    "handle": "missPdf",
+    "name": "عن كتاب — مكتبة منتقاة",
     "kind": "channel",
     "cat": "psychology_habits",
     "webSearch": true,
-    "badge": "بحث مباشر • 9.4K+",
-    "desc": "روايات، تنمية بشرية، وعلم نفس بملفات خفيفة"
+    "badge": "بحث مباشر • ملفات أصلية",
+    "desc": "انتقاءات مميزة من الروايات وكتب تطوير الذات بملفات مباشرة"
   },
   {
-    "handle": "Gedo_Library",
-    "name": "مكتبة جدو الكبرى",
+    "handle": "ketabpedia",
+    "name": "مكتبة كتاب بديا",
     "kind": "channel",
     "cat": "all",
-    "webSearch": false,
-    "badge": "310K+ قارئ",
-    "desc": "أكبر تجمع عربي للكتب والروايات على تيليغرام"
+    "webSearch": true,
+    "badge": "بحث مباشر • Drive",
+    "desc": "موسوعة كتب عربية وأكاديمية وعلمية بروابط سحابية مباشرة"
   },
   {
-    "handle": "hindawi_books",
-    "name": "كتب مؤسسة هنداوي",
+    "handle": "shamela",
+    "name": "المكتبة الشاملة — التراث الإسلامي",
+    "kind": "channel",
+    "cat": "islamic_heritage",
+    "webSearch": true,
+    "badge": "بحث مباشر • تراث",
+    "desc": "أمهات كتب التراث والفقه والحديث والتفسير واللغة"
+  },
+  {
+    "handle": "arabic_novels",
+    "name": "روايات عربية ومترجمة PDF",
     "kind": "channel",
     "cat": "arabic_novels",
-    "webSearch": false,
-    "badge": "36K+ • نسخ أصلية",
-    "desc": "إصدارات هنداوي المنسقة PDF وEPUB بدون أخطاء مسح"
+    "webSearch": true,
+    "badge": "بحث مباشر • مستندات",
+    "desc": "ملفات روايات PDF جاهزة للتحميل والقراءة الفورية"
   },
   {
-    "handle": "psycho_mh",
-    "name": "مكتبة علم النفس والصحة النفسية",
+    "handle": "ketabmjayne",
+    "name": "المكتبة المجانية الشاملة",
     "kind": "channel",
-    "cat": "psychology_habits",
-    "webSearch": false,
-    "badge": "27K+",
-    "desc": "كتب العلاج النفسي والوعي الذاتي باللغة العربية"
+    "cat": "misc_books",
+    "webSearch": true,
+    "badge": "بحث مباشر",
+    "desc": "كتب ثقافية وفكرية وروايات منوعة بصيغة PDF"
   },
   {
-    "handle": "EncyclopediaofSDB",
-    "name": "موسوعة الكتب الطبية والعلمية",
-    "kind": "channel",
-    "cat": "medicine_neuro",
-    "webSearch": false,
-    "badge": "11K+",
-    "desc": "مراجع طبية وأطالس وكتب علمية PDF"
-  },
-  {
-    "handle": "Fi_Riyaadh_il_Adab_Al_Arabi",
-    "name": "في رياض الأدب العربي",
-    "kind": "channel",
-    "cat": "arabic_novels",
-    "webSearch": false,
-    "badge": "أدب وتراث",
-    "desc": "روائع البيان والشعر والنثر العربي الأصيل"
-  },
-  {
-    "handle": "Books_of_Ancient_Civilizations",
-    "name": "كتب التاريخ والحضارات",
+    "handle": "alkitab",
+    "name": "الكتب العربية PDF",
     "kind": "channel",
     "cat": "history_thought",
-    "webSearch": false,
-    "badge": "تاريخ وسير",
-    "desc": "دراسات ومؤلفات تاريخية وحضارية موثقة"
+    "webSearch": true,
+    "badge": "بحث مباشر • مستندات",
+    "desc": "كتب الفكر والتاريخ والأدب المرفوعة مباشرة"
   },
   {
-    "handle": "kindle_arabic_lib",
-    "name": "مكتبة كيندل والكتب العربية EPUB/AZW3",
+    "handle": "adab_ar",
+    "name": "روائع الأدب والشعر العربي",
+    "kind": "channel",
+    "cat": "poetry_arts",
+    "webSearch": true,
+    "badge": "بحث مباشر • أدب",
+    "desc": "مختارات البيان ودواوين الشعر والنصوص الأدبية"
+  },
+  {
+    "handle": "eBookRoom",
+    "name": "eBook Room — المكتبة العالمية",
     "kind": "channel",
     "cat": "all",
-    "webSearch": false,
-    "badge": "EPUB / AZW3",
-    "desc": "كتب منسقة خصيصاً للقارئ الداخلي والكيندل"
+    "webSearch": true,
+    "badge": "بحث مباشر • 339K+",
+    "desc": "أضخم مكتبة عالمية للكتب غير الروائية والفلسفة والسير والروايات"
   },
   {
-    "handle": "Arabic_audiobooks",
-    "name": "مكتبة الكتب العربية المسموعة والمقروءة",
+    "handle": "booksHub25",
+    "name": "Books Hub — كتب وروايات عالمية",
     "kind": "channel",
+    "cat": "scifi_fantasy",
+    "webSearch": true,
+    "badge": "بحث مباشر • 276K+",
+    "desc": "كتب إنجليزية وسلاسل عالمية بصيغ EPUB وPDF خفيفة"
+  },
+  {
+    "handle": "books",
+    "name": "Books Global Repository",
+    "kind": "channel",
+    "cat": "marketing_strategy",
+    "webSearch": true,
+    "badge": "بحث مباشر • 230K+",
+    "desc": "مستودع عالمي لكتب الأعمال وتطوير الذات والكلاسيكيات"
+  },
+  {
+    "handle": "premium_ebooks",
+    "name": "Premium Ebooks — إصدارات عالمية",
+    "kind": "channel",
+    "cat": "languages_skills",
+    "webSearch": true,
+    "badge": "بحث مباشر • 99K+",
+    "desc": "أحدث الكتب والروايات الإنجليزية لتقوية القراءة واللغات"
+  },
+  {
+    "handle": "BooksThief",
+    "name": "BooksThief — سلاسل وروايات إنجليزية",
+    "kind": "channel",
+    "cat": "mystery_classics",
+    "webSearch": true,
+    "badge": "بحث مباشر • 51K+",
+    "desc": "روايات عالمية وسلاسل أدبية مصنفة بجودة عالية"
+  },
+  {
+    "handle": "history",
+    "name": "History PDF Books & Notes",
+    "kind": "channel",
+    "cat": "history_thought",
+    "webSearch": true,
+    "badge": "بحث مباشر • 41K+",
+    "desc": "مراجع وكتب التاريخ العالمي والحضارات بصيغة PDF"
+  },
+  {
+    "handle": "pythonbooks",
+    "name": "Python & Programming Books",
+    "kind": "channel",
+    "cat": "tech_ai",
+    "webSearch": true,
+    "badge": "بحث مباشر • 38K+",
+    "desc": "مراجع البرمجة وهندسة البرمجيات وعلوم البيانات PDF/EPUB"
+  },
+  {
+    "handle": "usmle",
+    "name": "USMLE & Clinical Medical Books",
+    "kind": "channel",
+    "cat": "medicine_neuro",
+    "webSearch": true,
+    "badge": "بحث مباشر • 20K+",
+    "desc": "مراجع الطب الإكلينيكي والزمالة الطبية بملفات PDF مباشرة"
+  },
+  {
+    "handle": "booksmedico_1",
+    "name": "Medical Books Library PDF",
+    "kind": "channel",
+    "cat": "medicine_neuro",
+    "webSearch": true,
+    "badge": "بحث مباشر • 5.5K+",
+    "desc": "أطالس التشريح وكتب الطب البشري والصيدلة بروابط مباشرة"
+  },
+  {
+    "handle": "medicalebo",
+    "name": "Medical eBooks & References",
+    "kind": "channel",
+    "cat": "medicine_neuro",
+    "webSearch": true,
+    "badge": "بحث مباشر • طب",
+    "desc": "مراجع طبية وعلمية حديثة بصيغة PDF"
+  },
+  {
+    "handle": "PG_RESIDENT_DOCTORS",
+    "name": "PG Medical Textbooks",
+    "kind": "channel",
+    "cat": "medicine_neuro",
+    "webSearch": true,
+    "badge": "بحث مباشر • تخصصات طبية",
+    "desc": "كتب التخصصات الطبية الإكلينيكية والأطباء المقيمين"
+  },
+  {
+    "handle": "ai_books",
+    "name": "AI Books & Reference",
+    "kind": "channel",
+    "cat": "tech_ai",
+    "webSearch": true,
+    "badge": "بحث مباشر • ذكاء اصطناعي",
+    "desc": "كتب الذكاء الاصطناعي وتعلم الآلة والشبكات العصبية"
+  },
+  {
+    "handle": "GedoLibrary_bot",
+    "name": "بوت مكتبة جدو للكتب",
+    "kind": "bot",
     "cat": "all",
     "webSearch": false,
-    "badge": "36K+",
-    "desc": "تشكيلة واسعة من الروايات وكتب الفكر والتاريخ"
+    "badge": "بوت فوري",
+    "desc": "طلب الكتب العربية والمترجمة PDF / EPUB مباشرة"
   },
   {
-    "handle": "Comics_AR",
-    "name": "كوميكس بالعربي — مجلات وقصص مصورة",
-    "kind": "channel",
-    "cat": "comics_manga",
-    "webSearch": true,
-    "badge": "كوميكس عربي",
-    "desc": "إصدارات كوميكس مترجمة وعربية بصيغ PDF وCBZ"
-  },
-  {
-    "handle": "arab_comics",
-    "name": "عرب كوميكس — القصص المصورة",
-    "kind": "channel",
-    "cat": "comics_manga",
-    "webSearch": true,
-    "badge": "أرشيف مصور",
-    "desc": "سلاسل مارفل ودي سي ومجلات الكوميكس الكلاسيكية"
+    "handle": "ahgeelbot",
+    "name": "بوت مكتبة أهجيل للكتب",
+    "kind": "bot",
+    "cat": "arabic_novels",
+    "webSearch": false,
+    "badge": "بوت روايات",
+    "desc": "بوت البحث السريع في أرشيف مكتبة أهجيل للروايات والكتب"
   }
+];
+
+  const NOOR_CATEGORIES = [
+  { "id": "popular", "name": "الأكثر تحميلاً", "slug": "أفضل-الكتب-pdf", "catId": "all", "countLabel": "180K+", "arQuery": "أشهر الكتب العربية", "enSubject": "bestsellers", "enQuery": "bestsellers" },
+  { "id": "latest", "name": "أحدث الإضافات", "slug": "أحدث-الكتب-pdf", "catId": "all", "countLabel": "جديد", "arQuery": "أحدث الكتب والروايات", "enSubject": "fiction", "enQuery": "modern literature" },
+  { "id": "novels", "name": "الروايات والقصص", "slug": "كتب-الروايات-pdf", "catId": "arabic_novels", "countLabel": "145K+", "arQuery": "روايات عربية", "enSubject": "arabic_fiction", "enQuery": "arabic novels" },
+  { "id": "world_novels", "name": "روايات عالمية مترجمة", "slug": "كتب-روايات-عالمية-مترجمة-pdf", "catId": "world_novels", "countLabel": "62K+", "arQuery": "روايات عالمية مترجمة", "enSubject": "world_literature", "enQuery": "classic world literature novels" },
+  { "id": "self_dev", "name": "التنمية البشرية", "slug": "كتب-التنمية-البشرية-وتطوير-الذات-pdf", "catId": "self_development", "countLabel": "48K+", "arQuery": "تطوير الذات والتنمية البشرية", "enSubject": "self-help", "enQuery": "self improvement habits" },
+  { "id": "psychology", "name": "علم النفس", "slug": "كتب-علم-النفس-pdf", "catId": "psychology_habits", "countLabel": "39K+", "arQuery": "علم النفس", "enSubject": "psychology", "enQuery": "psychology cognitive science" },
+  { "id": "islamic", "name": "الكتب الإسلامية والتراث", "slug": "كتب-إسلامية-pdf", "catId": "islamic_heritage", "countLabel": "195K+", "arQuery": "التراث الإسلامي السيرة النبوية", "enSubject": "islam", "enQuery": "Islamic history" },
+  { "id": "history", "name": "التاريخ والحضارات", "slug": "كتب-التاريخ-pdf", "catId": "history_thought", "countLabel": "74K+", "arQuery": "تاريخ الحضارات", "enSubject": "history", "enQuery": "world history" },
+  { "id": "philosophy", "name": "الفلسفة والمنطق", "slug": "كتب-الفلسفة-والمنطق-pdf", "catId": "philosophy_wisdom", "countLabel": "36K+", "arQuery": "الفلسفة والمنطق", "enSubject": "philosophy", "enQuery": "philosophy logic" },
+  { "id": "arabic_lit", "name": "الأدب والشعر العربي", "slug": "كتب-الأدب-العربي-pdf", "catId": "poetry_arts", "countLabel": "68K+", "arQuery": "الأدب العربي والشعر", "enSubject": "poetry", "enQuery": "arabic literature poetry" },
+  { "id": "medicine", "name": "الطب والصحة", "slug": "كتب-الطب-pdf", "catId": "medicine_neuro", "countLabel": "44K+", "arQuery": "الطب والتشريح", "enSubject": "medicine", "enQuery": "clinical medicine anatomy" },
+  { "id": "tech", "name": "الحاسوب والبرمجة", "slug": "كتب-البرمجة-pdf", "catId": "tech_ai", "countLabel": "31K+", "arQuery": "البرمجة والحاسوب", "enSubject": "computer_science", "enQuery": "programming algorithms" },
+  { "id": "engineering", "name": "الهندسة والعمارة", "slug": "كتب-الهندسة-pdf", "catId": "engineering_arch", "countLabel": "41K+", "arQuery": "الهندسة والعمارة", "enSubject": "engineering", "enQuery": "engineering architecture" },
+  { "id": "business", "name": "الإدارة والأعمال", "slug": "كتب-إدارة-الأعمال-pdf", "catId": "marketing_strategy", "countLabel": "35K+", "arQuery": "الإدارة والتسويق والأعمال", "enSubject": "business", "enQuery": "business management marketing" },
+  { "id": "economics", "name": "الاقتصاد والمالية", "slug": "كتب-الاقتصاد-pdf", "catId": "law_economics", "countLabel": "28K+", "arQuery": "الاقتصاد والاستثمار", "enSubject": "economics", "enQuery": "economics finance" },
+  { "id": "law", "name": "القانون والأنظمة", "slug": "كتب-القانون-pdf", "catId": "law_economics", "countLabel": "32K+", "arQuery": "القانون المدني والدستوري", "enSubject": "law", "enQuery": "law jurisprudence" },
+  { "id": "politics", "name": "السياسة والفكر", "slug": "كتب-السياسة-pdf", "catId": "politics_media", "countLabel": "34K+", "arQuery": "السياسة والفكر السياسي", "enSubject": "political_science", "enQuery": "political science" },
+  { "id": "science", "name": "العلوم والفيزياء", "slug": "كتب-العلوم-pdf", "catId": "science_cosmos", "countLabel": "37K+", "arQuery": "الفيزياء والعلوم والفضاء", "enSubject": "science", "enQuery": "physics astronomy science" },
+  { "id": "languages", "name": "تعلم اللغات", "slug": "كتب-تعلم-اللغات-pdf", "catId": "languages_skills", "countLabel": "26K+", "arQuery": "تعلم اللغات الإنجليزية والألمانية", "enSubject": "language", "enQuery": "language learning grammar" },
+  { "id": "education", "name": "التربية والتعليم", "slug": "كتب-التربية-والتعليم-pdf", "catId": "education_pedagogy", "countLabel": "33K+", "arQuery": "التربية والتعليم", "enSubject": "education", "enQuery": "education pedagogy" },
+  { "id": "biography", "name": "السير والتراجم", "slug": "كتب-السير-والتراجم-pdf", "catId": "biography_memoirs", "countLabel": "29K+", "arQuery": "السيرة الذاتية والتراجم", "enSubject": "biography", "enQuery": "biography memoirs" },
+  { "id": "children", "name": "الأطفال واليافعين", "slug": "كتب-الأطفال-pdf", "catId": "children_youth", "countLabel": "29K+", "arQuery": "قصص الأطفال واليافعين", "enSubject": "children", "enQuery": "children stories" },
+  { "id": "arts", "name": "الفنون والسينما", "slug": "كتب-الفنون-pdf", "catId": "arts_cinema", "countLabel": "24K+", "arQuery": "الفنون والسينما والتصميم", "enSubject": "art", "enQuery": "art history cinema" },
+  { "id": "english", "name": "الكتب الإنجليزية", "slug": "en/ebooks", "catId": "world_novels", "countLabel": "110K+", "arQuery": "english literature", "enSubject": "fiction", "enQuery": "english bestsellers books", "lang": "en" }
 ];
 
   const QUICK_PROMPTS = [
@@ -29131,10 +29285,7 @@
   "الخيميائي",
   "الإنسان يبحث عن المعنى",
   "Netter Anatomy",
-  "Menschen Deutsch",
-  "باتمان كوميكس",
-  "ميكي و تان تان",
-  "Spider-Man"
+  "Menschen Deutsch"
 ];
 
   const SUBCATEGORIES = {
@@ -29143,74 +29294,200 @@
     "تطوير الذات - إدارة الوقت",
     "علم النفس - التأثير والتواصل",
     "علم النفس - علم الأعصاب السلوكي",
-    "تطوير الذات - وعي ومرونة نفسية"
+    "تطوير الذات - وعي ومرونة نفسية",
+    "الصحة النفسية والذكاء العاطفي"
   ],
   "medicine_neuro": [
     "ثقافة عامة - تبسيط علوم وطبية",
     "الطب والأعصاب - علم الدماغ",
-    "الطب والأعصاب - مراجع إكلينيكية"
+    "الطب والأعصاب - مراجع إكلينيكية",
+    "التشريح وعلم وظائف الأعضاء",
+    "الطب الباطني والطوارئ",
+    "الصيدلة وعلم الأمراض"
   ],
   "history_thought": [
     "ثقافة عامة - تبسيط علوم",
     "التاريخ والفكر - تاريخ أندلسي",
     "التاريخ والفكر - سيرة ذاتية وفكر",
-    "التاريخ والفكر - فلسفة وحضارة"
+    "التاريخ والفكر - فلسفة وحضارة",
+    "السياسة والفكر السياسي الدولي",
+    "التاريخ الحديث والمعاصر والحروب"
   ],
   "marketing_strategy": [
     "الأعمال والنجاح - ذكاء مالي",
     "التسويق والإدارة - استراتيجية وقيادة",
-    "تراجم وسير - سيرة ذاتية وابتكار"
+    "تراجم وسير - سيرة ذاتية وابتكار",
+    "ريادة الأعمال وبناء الشركات",
+    "التجارة الإلكترونية والتسويق الرقمي"
   ],
   "mystery_classics": [
     "الغموض والإثارة - بوليسية وتحقيق",
+    "الرواية البوليسية الكلاسيكية - أجاثا وشيرلوك",
+    "الإثارة النفسية والجريمة المعاصرة",
+    "روايات التجسس والمخابرات",
     "الرواية العالمية - ديستوبيا وفلسفة",
-    "الكلاسيكيات العالمية - أدب ونفس"
+    "الكلاسيكيات الروسية والأوروبية",
+    "الرواية القصيرة - Novellas"
   ],
   "arabic_novels": [
+    "الأدب العربي - رواية وأدب كلاسيكي",
     "الأدب العربي - رواية تاريخية",
-    "الأدب العربي - سيرة ذاتية",
     "الأدب العربي - تشويق وخيال",
-    "الأدب العربي - رواية وأدب كلاسيكي"
+    "الأدب العربي - رواية بوليسية وجريمة",
+    "الأدب العربي - رواية رعب وما وراء الطبيعة",
+    "الأدب العربي - رواية اجتماعية وإنسانية",
+    "الأدب العربي - رواية رومانسية ودرامية",
+    "الأدب العربي - قصص قصيرة ومجموعات",
+    "الأدب العربي - سيرة ذاتية",
+    "الأدب العربي - أدب الرحلات والمذكرات",
+    "الأدب العربي - روايات خيال علمي وفانتازيا",
+    "الرواية المترجمة - روائع عالمية"
+  ],
+  "novels_horror_thriller": [
+    "ما وراء الطبيعة - أحمد خالد توفيق",
+    "رعب نفسي وغموض مظلم",
+    "تشويق وإثارة وجريمة",
+    "رعب عالمي - ستيفن كينج وأدغار آلان بو",
+    "فانتازيا مظلمة وأشباح",
+    "قصص رعب عربية معاصرة"
+  ],
+  "novels_social_drama": [
+    "روايات اجتماعية عربية معاصرة",
+    "روايات إنسانية وعائلية",
+    "دراما واقعية وقضايا مجتمعية",
+    "روايات رومانسية راقية",
+    "روايات نفسية ووجدانية"
+  ],
+  "novels_historical": [
+    "روايات الأندلس والتاريخ الإسلامي",
+    "روايات الحضارات القديمة والفرعونية",
+    "ملاحم تاريخية عربية",
+    "روايات الحروب والمقاومة والتاريخ الحديث",
+    "ملاحم تاريخية عالمية"
   ],
   "languages_skills": [
     "اللغات والمهارات - الألمانية",
-    "اللغات والمهارات - البلاغة واللغات"
+    "اللغات والمهارات - الإنجليزية والترجمة",
+    "اللغات والمهارات - البلاغة واللغات",
+    "مهارات القراءة السريعة والتفكير النقدي"
   ],
   "tech_ai": [
     "البرمجة والذكاء - الذكاء الاصطناعي",
-    "البرمجة والذكاء - هندسة برمجيات"
-  ],
-  "comics_manga": [
-    "كوميكس عربي - مارفل ودي سي",
-    "مجلات كلاسيكية - ميكي وتان تان",
-    "مانجا يابانية مترجمة",
-    "روايات مصورة عالمية - Graphic Novels"
+    "البرمجة والذكاء - هندسة برمجيات",
+    "تطوير الويب والتطبيقات",
+    "الأمن السيبراني والشبكات",
+    "علم البيانات وقواعد البيانات"
   ],
   "islamic_heritage": [
     "السيرة النبوية والتاريخ الإسلامي",
     "التفسير وعلوم القرآن والحديث",
     "التزكية والأخلاق والفكر الإسلامي",
+    "الفقه وأصوله ومقاصد الشريعة",
     "كتب إسلامية بالإنجليزية"
   ],
   "scifi_fantasy": [
     "ملاحم الخيال العلمي - Sci-Fi",
     "الفانتازيا والعوالم الملحمية",
-    "ديستوبيا ومستقبل الإنسان"
+    "ديستوبيا ومستقبل الإنسان",
+    "السفر عبر الزمن والفضاء",
+    "فانتازيا عربية حديثة"
   ],
   "science_cosmos": [
     "الفيزياء والكون والفضاء",
     "علوم الحياة والتطور وتبسيط العلوم",
-    "تاريخ العلم وسير العلماء"
+    "تاريخ العلم وسير العلماء",
+    "الكيمياء والرياضيات والمنطق العلمي"
   ],
   "philosophy_wisdom": [
     "الفلسفة الإسلامية والفكر العربي",
     "الفلسفة الكلاسيكية والرواقية",
-    "المنطق ونظرية المعرفة والاجتماع"
+    "المنطق ونظرية المعرفة",
+    "الفلسفة الوجودية والحديثة",
+    "الأخلاق والجمال"
+  ],
+  "sociology_society": [
+    "الفكر الاجتماعي ومقدمة ابن خلدون",
+    "علم الاجتماع الأسري والتربوي",
+    "الأنثروبولوجيا وتاريخ الثقافات",
+    "الإعلام والرأي العام والسلوك الجمعي",
+    "دراسات الحضارة والمجتمع العربي"
+  ],
+  "law_economics": [
+    "القانون المدني والجنائي والدستوري",
+    "المرافعات والقضاء والأنظمة",
+    "الاقتصاد الكلي والجزئي والسياسي",
+    "المالية والاستثمار والعملات",
+    "القانون الدولي وحقوق الإنسان"
+  ],
+  "education_pedagogy": [
+    "تربية الأبناء والمراهقين",
+    "طرق التدريس الحديثة والمناهج",
+    "علم النفس التربوي وصعوبات التعلم",
+    "التعليم الجامعي والبحث العلمي"
+  ],
+  "biography_memoirs": [
+    "سير القادة والمفكرين والعلماء",
+    "مذكرات الأدباء والفنانين",
+    "سير رواد الأعمال والمبتكرين",
+    "يوميات وتجارب إنسانية ملهمة"
+  ],
+  "misc_books": [
+    "أدب الرحلات والمغامرات",
+    "الفنون والتصوير والعمارة",
+    "الموسوعات والغرائب والمعرفة العامة",
+    "المقالات والخواطر الأدبية"
   ],
   "poetry_arts": [
     "دواوين الشعر العربي الكلاسيكي والحديث",
     "البلاغة والنقد والبيان العربي",
-    "الشعر والفن العالمي"
+    "الشعر والفن العالمي",
+    "المسرح والنصوص المسرحية"
+  ],
+  "self_development": [
+    "بناء العادات والانضباط الذاتي",
+    "الإنتاجية وإدارة الوقت والتركيز",
+    "القيادة وبناء الشخصية والتأثير",
+    "التخطيط الشخصي والنجاح المهني"
+  ],
+  "world_novels": [
+    "الأدب الروسي والكلاسيكيات الخالدة",
+    "الروايات اللاتينية والواقعية السحرية",
+    "الروايات اليابانية والآسيوية الحديثة",
+    "الأدب الأوروبي والأمريكي المترجم"
+  ],
+  "politics_media": [
+    "العلاقات الدولية والجيوسياسة",
+    "الفكر السياسي ونظم الحكم",
+    "الإعلام والاتصال الجماهيري",
+    "قضايا الشرق الأوسط والتاريخ السياسي"
+  ],
+  "engineering_arch": [
+    "العمارة والتصميم العمراني",
+    "الهندسة المدنية والإنشائية",
+    "الهندسة الكهربائية والميكانيكية",
+    "الأتمتة والأنظمة الصناعية"
+  ],
+  "children_youth": [
+    "قصص الأطفال المصورة والتربوية",
+    "حكايات ما قبل النوم والأساطير النظيفة",
+    "مغامرات الناشئة واليافعين",
+    "تبسيط العلوم والتاريخ للصغار"
+  ],
+  "arts_cinema": [
+    "تاريخ الفن والرسم التشكيلي",
+    "السينما والإخراج وكتابة السيناريو",
+    "التصميم الجرافيكي والتصوير الفوتوغرافي",
+    "المسرح والفنون الأدائية"
+  ],
+  "cooking_health": [
+    "التغذية العلاجية والصحية",
+    "الطهي وفنون المطبخ العربي والعالمي",
+    "صحة الأسرة واللياقة والوقاية"
+  ],
+  "geography_travel": [
+    "أدب الرحلات الكلاسيكي والمعاصر",
+    "الجغرافيا الطبيعية والبشرية والأطالس",
+    "تاريخ البلدان والمدن والحضارات"
   ]
 };
 
@@ -29372,24 +29649,6 @@
       "reason": "تبسيط علوم الفيزياء وفلسفة المعرفة"
     }
   ],
-  "comics_manga": [
-    {
-      "targetCat": "scifi_fantasy",
-      "targetTags": [
-        "خيال علمي",
-        "فانتازيا"
-      ],
-      "reason": "ملاحم الخيال العلمي والفانتازيا المصورة والروائية"
-    },
-    {
-      "targetCat": "mystery_classics",
-      "targetTags": [
-        "تشويق",
-        "غموض"
-      ],
-      "reason": "قصص التحقيق والغموض الدرامي"
-    }
-  ],
   "islamic_heritage": [
     {
       "targetCat": "history_thought",
@@ -29478,6 +29737,150 @@
         "نحو"
       ],
       "reason": "علوم البلاغة وفقه اللغة العربية"
+    }
+  ],
+  "novels_horror_thriller": [
+    {
+      "targetCat": "mystery_classics",
+      "targetTags": [
+        "تشويق نفسي",
+        "ألغاز وتحقيق"
+      ],
+      "reason": "روايات الغموض والجريمة والتحقيق النفسي"
+    },
+    {
+      "targetCat": "scifi_fantasy",
+      "targetTags": [
+        "فانتازيا",
+        "ديستوبيا"
+      ],
+      "reason": "عوالم الفانتازيا المظلمة والخيال التشويقي"
+    }
+  ],
+  "novels_social_drama": [
+    {
+      "targetCat": "arabic_novels",
+      "targetTags": [
+        "أدب عربي",
+        "سرد إنساني"
+      ],
+      "reason": "الأدب العربي الكلاسيكي والمعاصر"
+    },
+    {
+      "targetCat": "psychology_habits",
+      "targetTags": [
+        "علم نفس عملي",
+        "صحة نفسية"
+      ],
+      "reason": "فهم العلاقات والدوافع النفسية والإنسانية"
+    }
+  ],
+  "novels_historical": [
+    {
+      "targetCat": "history_thought",
+      "targetTags": [
+        "تاريخ أندلسي",
+        "حضارة وتاريخ"
+      ],
+      "reason": "الحقائق التاريخية وسير الحضارات خلف الملاحم"
+    },
+    {
+      "targetCat": "biography_memoirs",
+      "targetTags": [
+        "سيرة ذاتية",
+        "تجربة إنسانية"
+      ],
+      "reason": "سير القادة والشخصيات التي صنعت التاريخ"
+    }
+  ],
+  "sociology_society": [
+    {
+      "targetCat": "philosophy_wisdom",
+      "targetTags": [
+        "فلسفة",
+        "فكر وحضارة"
+      ],
+      "reason": "الفلسفة الاجتماعية وفلسفة الحضارة والأخلاق"
+    },
+    {
+      "targetCat": "psychology_habits",
+      "targetTags": [
+        "علم نفس سلوكي",
+        "فن الإقناع"
+      ],
+      "reason": "السلوك الفردي والجمعي وسيكولوجية الجماهير"
+    }
+  ],
+  "law_economics": [
+    {
+      "targetCat": "marketing_strategy",
+      "targetTags": [
+        "ذكاء مالي",
+        "استراتيجية وتسويق"
+      ],
+      "reason": "الاستثمار وريادة الأعمال وإدارة المال"
+    },
+    {
+      "targetCat": "sociology_society",
+      "targetTags": [
+        "مجتمع",
+        "سياسة"
+      ],
+      "reason": "التحولات الاجتماعية والاقتصاد السياسي"
+    }
+  ],
+  "education_pedagogy": [
+    {
+      "targetCat": "psychology_habits",
+      "targetTags": [
+        "علم نفس سلوكي",
+        "بناء العادات"
+      ],
+      "reason": "سيكولوجية التعلم وبناء العادات الإيجابية"
+    },
+    {
+      "targetCat": "languages_skills",
+      "targetTags": [
+        "مهارات لغوية",
+        "تعلم"
+      ],
+      "reason": "اكتساب اللغات ومهارات التفكير والبيان"
+    }
+  ],
+  "biography_memoirs": [
+    {
+      "targetCat": "history_thought",
+      "targetTags": [
+        "حضارة وتاريخ",
+        "فلسفة"
+      ],
+      "reason": "سياق التاريخ والفكر الذي شكّل مسيرة الأعلام"
+    },
+    {
+      "targetCat": "novels_historical",
+      "targetTags": [
+        "رواية تاريخية",
+        "أندلس"
+      ],
+      "reason": "الملاحم التاريخية المستلهمة من السير الحقيقية"
+    }
+  ],
+  "misc_books": [
+    {
+      "targetCat": "history_thought",
+      "targetTags": [
+        "ثقافة عامة",
+        "فكر وحضارة"
+      ],
+      "reason": "رحلات ومعارف عامة وتاريخ الثقافات"
+    },
+    {
+      "targetCat": "science_cosmos",
+      "targetTags": [
+        "تبسيط علوم",
+        "ثقافة عامة"
+      ],
+      "reason": "تبسيط العلوم والاكتشافات الموسوعية"
     }
   ]
 };
@@ -30046,17 +30449,2872 @@
     }
   ];
 
+  const BY_CAT = new Map();
+  const VAULT_NORM_RE = /[\u064B-\u065F\u0670\u0640]/g;
+
+  function normVaultKey(t) {
+    return String(t || '')
+      .toLowerCase()
+      .split('—')[0]
+      .split('–')[0]
+      .replace(/^(كتاب|رواية|قصة|موسوعة|ملخص)\s+/, '')
+      .replace(VAULT_NORM_RE, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[^\u0600-\u06FFa-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function rebuildCategoryIndex() {
+    BY_CAT.clear();
+    for (let i = 0; i < CURATED.length; i++) {
+      const b = CURATED[i];
+      if (!b || !b.cat) continue;
+      let arr = BY_CAT.get(b.cat);
+      if (!arr) { arr = []; BY_CAT.set(b.cat, arr); }
+      arr.push(b);
+    }
+  }
+  rebuildCategoryIndex();
+
+  const CAT_NAME_BY_ID = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));
+
+  function decodeVaultCover(covCode, dlType, dlVal) {
+    const c = String(covCode || '');
+    if (c.startsWith('G:')) return 'https://8ghrb.com/wp-content/uploads/' + c.slice(2);
+    if (c.startsWith('S:')) return 'https://foulabook.com/storage/' + c.slice(2);
+    if (c.startsWith('Y:')) return 'https://www.ysk-comics.com/' + c.slice(2);
+    if (c.startsWith('U:')) return c.slice(2);
+    if (dlType === 'A') return 'https://archive.org/services/img/' + encodeURIComponent(dlVal);
+    if (dlType === 'GU') return 'https://www.gutenberg.org/cache/epub/' + dlVal + '/pg' + dlVal + '.cover.medium.jpg';
+    return '';
+  }
+
+  function decodeVaultRow(row, idx, catsList, subCatsMap) {
+    if (!Array.isArray(row) || row.length < 8) return null;
+    const catId = catsList[row[0]] || 'misc_books';
+    const scList = subCatsMap[catId] || [];
+    const subCat = scList[row[1]] || scList[0] || '';
+    const title = row[2] || '';
+    const author = row[3] || '';
+    const lang = row[4] === 1 ? 'en' : 'ar';
+    const pages = Number(row[5]) || 240;
+    const fame = Number(row[6]) || 80;
+    const dlRaw = String(row[7] || '');
+    const covCode = String(row[8] || '');
+    const extraCode = row[9] ? String(row[9]) : '';
+
+    const sepIdx = dlRaw.indexOf(':');
+    const dlType = sepIdx > 0 ? dlRaw.slice(0, sepIdx) : '';
+    const dlVal = sepIdx > 0 ? dlRaw.slice(sepIdx + 1) : dlRaw;
+
+    let url = '', dlUrl = '', resolverType = 'archive', needsResolve = true, format = 'pdf', source = '', sourceId = '', extra = null, isComic = catId === 'comics_manga';
+    if (dlType === 'B') {
+      dlUrl = 'https://book-shadow.com/files/' + dlVal;
+      url = extraCode ? ('https://8ghrb.com/?p=' + extraCode) : '';
+      format = /\.epub/i.test(dlVal) ? 'epub' : 'pdf';
+      resolverType = '8gharb';
+      source = 'قهوة 8 غرب';
+      sourceId = '8gharb';
+    } else if (dlType === 'D') {
+      dlUrl = 'https://drive.google.com/uc?export=download&id=' + dlVal;
+      url = extraCode ? ('https://8ghrb.com/?p=' + extraCode) : '';
+      format = 'pdf';
+      resolverType = '8gharb';
+      source = 'قهوة 8 غرب';
+      sourceId = '8gharb';
+    } else if (dlType === 'R') {
+      dlUrl = dlVal.replace(/^http:\/\/(?:www\.)?bookleaks\.com\//i, 'https://www.bookleaks.com/');
+      url = extraCode ? ('https://8ghrb.com/?p=' + extraCode) : '';
+      format = /\.epub/i.test(dlUrl) ? 'epub' : (/\.cbz/i.test(dlUrl) ? 'cbz' : 'pdf');
+      resolverType = '8gharb';
+      source = 'قهوة 8 غرب';
+      sourceId = '8gharb';
+    } else if (dlType === 'F') {
+      url = 'https://foulabook.com/ar/book/' + encodeURIComponent(dlVal).replace(/%2F/gi, '/');
+      format = 'pdf';
+      resolverType = 'foulabook';
+      source = 'فولة بوك';
+      sourceId = 'foulabook';
+    } else if (dlType === 'M') {
+      url = 'https://www.alarabimag.com' + (dlVal.startsWith('/') ? dlVal : ('/' + dlVal));
+      format = 'pdf';
+      resolverType = 'alarabimag';
+      source = 'مجلة الكتب العربية';
+      sourceId = 'alarabimag';
+    } else if (dlType === 'Y') {
+      const slash = dlVal.indexOf('/');
+      const loc = slash > 0 ? dlVal.slice(0, slash) : 'ar';
+      const slug = slash > 0 ? dlVal.slice(slash + 1) : dlVal;
+      url = 'https://www.ysk-comics.com/' + loc + '/comic/' + encodeURIComponent(slug);
+      format = 'cbz';
+      isComic = true;
+      resolverType = 'yskcomics';
+      extra = { slug, comicLang: loc };
+      source = loc === 'ar' ? 'YSK Comics عربي' : 'YSK Comics';
+      sourceId = 'yskcomics';
+    } else if (dlType === 'GU') {
+      url = 'https://www.gutenberg.org/ebooks/' + dlVal;
+      dlUrl = 'https://www.gutenberg.org/ebooks/' + dlVal + '.epub3.images';
+      format = 'epub';
+      resolverType = 'opentextbooks';
+      needsResolve = false;
+      source = 'مشروع جوتنبرج Gutenberg';
+      sourceId = 'gutendex';
+    } else if (dlType === 'A') {
+      url = 'https://archive.org/details/' + encodeURIComponent(dlVal);
+      format = isComic ? 'cbz' : 'pdf';
+      resolverType = 'archive';
+      extra = { iaId: dlVal, preferCbz: isComic };
+      source = 'أرشيف الإنترنت Archive.org';
+      sourceId = 'archive';
+    } else if (dlType === 'W') {
+      url = '';
+      format = 'pdf';
+      resolverType = 'smart_multi';
+      needsResolve = true;
+      source = 'مكتبة مداد الشاملة';
+      sourceId = 'midad_multi';
+    } else {
+      return null;
+    }
+
+    const cover = decodeVaultCover(covCode, dlType, dlVal);
+    const catLabel = CAT_NAME_BY_ID[catId] || 'مكتبة مداد';
+    const b = {
+      id: 'cur_v_' + idx,
+      title,
+      author,
+      lang,
+      cat: catId,
+      subCat,
+      format,
+      pages,
+      fame,
+      cover,
+      url,
+      resolverType,
+      needsResolve,
+      source,
+      sourceId,
+      desc: (subCat || catLabel) + ' — نسخة رقمية موثقة جاهزة للتحميل (' + format.toUpperCase() + ').',
+      _fromVault: true,
+    };
+    if (dlUrl) b.dlUrl = dlUrl;
+    if (extra) b.extra = extra;
+    if (isComic) b.isComic = true;
+    return b;
+  }
+
+  let PACK_STORE = null;
+  let PACK_BY_CAT = new Map();
+  let PACK_CACHE = new Map();
+  const SEARCH_CACHE = new Map();
+  let TOTAL_VAULT_COUNT = CURATED.length;
+  let TOP_VAULT_AUTHORS_CACHE = null;
+  const VAULT_ROW_BY_ID = new Map();
+  let VAULT_SERIES = [];
+  const VAULT_SERIES_BY_ID = new Map();
+  const VAULT_SERIES_BY_NORM = new Map();
+  const VAULT_SERIES_ITEM_MAP = new Map();
+
+  function materializePackBook(packIdx) {
+    if (!PACK_STORE || packIdx < 0 || packIdx >= PACK_STORE.items.length) return null;
+    const hit = PACK_CACHE.get(packIdx);
+    if (hit) return hit;
+    const row = PACK_STORE.items[packIdx];
+    const synthetic = [
+      row[0],
+      row[1],
+      row[7] || '',
+      PACK_STORE.authors[row[4]] || (row[2] === 1 ? 'Author' : 'مؤلف عربي'),
+      row[2],
+      row[5] || 240,
+      row[6] || 80,
+      (PACK_STORE.prefixes[row[3]] || 'A:') + (row[8] || ''),
+      '',
+    ];
+    const book = decodeVaultRow(synthetic, 'p_' + packIdx, PACK_STORE.catsList, PACK_STORE.subCatsMap);
+    if (book) {
+      if (PACK_CACHE.size >= 1600) PACK_CACHE.delete(PACK_CACHE.keys().next().value);
+      PACK_CACHE.set(packIdx, book);
+    }
+    return book;
+  }
+
+  async function yieldVaultFrame(baseMs) {
+    await new Promise((r) => setTimeout(r, baseMs || 8));
+    let tries = 0;
+    while (tries < 28 && typeof window !== 'undefined' && (window.__midadScrolling || (window.__midadUiBusyUntil && Date.now() < window.__midadUiBusyUntil))) {
+      tries++;
+      await new Promise((r) => setTimeout(r, 32));
+    }
+  }
+
+  async function registerPackStore(data, catsList, subCatsMap) {
+    if (!data || !data.packs || !Array.isArray(data.packs.items) || !data.packs.items.length) {
+      TOTAL_VAULT_COUNT = CURATED.length;
+      if (window.KOTOB_CATALOG) window.KOTOB_CATALOG.TOTAL_BOOKS = TOTAL_VAULT_COUNT;
+      return;
+    }
+    const items = data.packs.items;
+    const authors = Array.isArray(data.packs.authors) ? data.packs.authors : [];
+    const prefixes = Array.isArray(data.packs.prefixes) ? data.packs.prefixes : ['A:', 'B:', 'D:', 'R:', 'F:', 'M:', 'GU:', 'W:'];
+    const normTitles = new Array(items.length);
+    const genericAuthorIds = [];
+    const genericAuthRe = /^(?:author|مؤلف غير محدد|مؤلف عربي|غير معروف)$/i;
+    const normAuthors = new Array(authors.length);
+    for (let aIdx = 0; aIdx < authors.length; aIdx++) {
+      if (aIdx > 0 && (aIdx % 4000) === 0) await yieldVaultFrame(4);
+      const aName = authors[aIdx] || '';
+      if (!aName || genericAuthRe.test(aName.trim())) genericAuthorIds.push(aIdx);
+      normAuthors[aIdx] = normVaultKey(aName);
+    }
+    const byCat = new Map();
+    const byAuthor = new Map();
+    for (let i = 0; i < items.length; i++) {
+      if (i > 0 && (i % 2500) === 0) {
+        await yieldVaultFrame(6);
+      }
+      const it = items[i];
+      if (!it || !it[7]) continue;
+      const cId = catsList[it[0]] || 'misc_books';
+      if (cId === 'comics_manga') continue;
+      normTitles[i] = normVaultKey(it[7]);
+      let arr = byCat.get(cId);
+      if (!arr) { arr = []; byCat.set(cId, arr); }
+      arr.push(i);
+      const aId = it[4];
+      let aArr = byAuthor.get(aId);
+      if (!aArr) { aArr = []; byAuthor.set(aId, aArr); }
+      aArr.push(i);
+    }
+    PACK_STORE = { items, authors, normAuthors, genericAuthorIds, prefixes, catsList, subCatsMap, normTitles, byAuthor };
+    PACK_BY_CAT = byCat;
+    SEARCH_CACHE.clear();
+    TOP_VAULT_AUTHORS_CACHE = null;
+    VAULT_SERIES = [];
+    VAULT_SERIES_BY_ID.clear();
+    VAULT_SERIES_BY_NORM.clear();
+    VAULT_SERIES_ITEM_MAP.clear();
+    if (Array.isArray(data.vaultSeries)) {
+      for (let si = 0; si < data.vaultSeries.length; si++) {
+        const vs = data.vaultSeries[si];
+        if (!vs || !vs.id || !vs.name || !Array.isArray(vs.parts) || vs.parts.length < 3) continue;
+        const cId = catsList.includes(vs.cat) ? vs.cat : 'misc_books';
+        const serObj = {
+          id: vs.id,
+          name: vs.name,
+          author: vs.author || (vs.lang === 'en' ? 'World Literature' : 'مؤلف عربي'),
+          lang: vs.lang || 'ar',
+          cat: cId,
+          _fromVaultSeries: true,
+          _partsCount: vs.parts.length,
+          vaultParts: vs.parts,
+        };
+        VAULT_SERIES.push(serObj);
+        VAULT_SERIES_BY_ID.set(serObj.id, serObj);
+        VAULT_SERIES_BY_NORM.set(normVaultKey(serObj.name), serObj);
+        const tot = vs.parts.length;
+        for (let pi = 0; pi < vs.parts.length; pi++) {
+          const pt = vs.parts[pi];
+          if (!pt || !Array.isArray(pt.ref) || pt.ref.length < 2) continue;
+          const bId = pt.ref[0] === 'p' ? ('cur_v_p_' + pt.ref[1]) : ('cur_v_' + pt.ref[1]);
+          VAULT_SERIES_ITEM_MAP.set(bId, {
+            seriesKey: serObj.id,
+            seriesName: serObj.name,
+            seriesPart: Number(pt.part) || (pi + 1),
+            totalParts: tot,
+            catId: serObj.cat,
+            author: serObj.author,
+          });
+        }
+      }
+    }
+    SERIES_ORDERED_CACHE.clear();
+    SERIES_PREVIEW_CACHE.clear();
+    AUTHOR_WORKS_CACHE.clear();
+    TOTAL_VAULT_COUNT = CURATED.length + items.length;
+    if (window.KOTOB_CATALOG) window.KOTOB_CATALOG.TOTAL_BOOKS = TOTAL_VAULT_COUNT;
+  }
+
+  function getPackPageForCat(catId, subCat, offset, limit, langFilter, lenFilter) {
+    if (!PACK_STORE || !PACK_STORE.items || !PACK_STORE.items.length) return { items: [], totalAvailable: 0 };
+    const off = Math.max(0, Number(offset) || 0);
+    const lim = Math.max(1, Number(limit) || 60);
+    const lFilter = langFilter === 'ar' ? 0 : (langFilter === 'en' ? 1 : -1);
+    const subLow = subCat && subCat !== 'all' ? String(subCat).toLowerCase() : '';
+    let subIdxFilter = -1;
+    if (catId && catId !== 'all' && subLow) {
+      const scArr = PACK_STORE.subCatsMap[catId] || [];
+      subIdxFilter = scArr.findIndex(s => s.toLowerCase() === subLow);
+    }
+    const indices = (catId && catId !== 'all') ? (PACK_BY_CAT.get(catId) || []) : null;
+    const totalPool = indices ? indices.length : PACK_STORE.items.length;
+    const out = [];
+    let matchedSeen = 0;
+    const stride = totalPool > 60000 && off === 0 && !subLow && lFilter < 0 && (!lenFilter || lenFilter === 'all') ? 7 : 1;
+    for (let pos = 0; pos < totalPool && out.length < lim; pos += stride) {
+      const pIdx = indices ? indices[pos] : pos;
+      const it = PACK_STORE.items[pIdx];
+      if (!it) continue;
+      if (lFilter >= 0 && it[2] !== lFilter) continue;
+      if (subIdxFilter >= 0 && it[1] !== subIdxFilter) continue;
+      if (lenFilter && lenFilter !== 'all') {
+        const pg = Number(it[5]) || 240;
+        if (lenFilter === 'short' && pg >= 150) continue;
+        if (lenFilter === 'medium' && (pg < 150 || pg > 300)) continue;
+        if (lenFilter === 'long' && pg <= 300) continue;
+      }
+      if (matchedSeen < off) {
+        matchedSeen++;
+        continue;
+      }
+      matchedSeen++;
+      const bk = materializePackBook(pIdx);
+      if (bk) out.push(bk);
+    }
+    return { items: out, totalAvailable: totalPool };
+  }
+
+  function getTopVaultAuthors(limit) {
+    const cap = Math.max(4, Number(limit) || 24);
+    if (TOP_VAULT_AUTHORS_CACHE && TOP_VAULT_AUTHORS_CACHE.length >= cap) {
+      return TOP_VAULT_AUTHORS_CACHE.slice(0, cap);
+    }
+    const skipRe = /^(?:author|مؤلف غير محدد|مؤلف عربي|غير معروف|various|unknown|anonymous|editor|مجهول|مجموعة مؤلفين|ERIC)$/i;
+    const uploaderRe = /مكتبة|أرشيف|مركز|دار\s+النشر|مؤسسة|وزارة|جامعة|معهد|هيئة|مجلس|لجنة|سرمد حاتم|الشندويلي|foulabook|archive\.org|library|press|books\.com/i;
+    const PRIORITY_AUTHORS = [
+      'أحمد خالد توفيق', 'أسامة المسلم', 'نجيب محفوظ', 'عمرو عبد الحميد', 'حنان لاشين',
+      'مصطفى محمود', 'أحمد مراد', 'حسن الجندي', 'عباس محمود العقاد', 'طه حسين',
+      'يوسف زيدان', 'رضوى عاشور', 'نبيل فاروق', 'غسان كنفاني', 'محمد طه',
+      'عماد رشاد عثمان', 'أجاثا كريستي', 'فيودور دوستويفسكي', 'دان براون', 'جبران خليل جبران',
+      'توفيق الحكيم', 'أيمن العتوم', 'خولة حمدي', 'إبراهيم الفقي'
+    ];
+    const PRIORITY_SET = new Map(PRIORITY_AUTHORS.map((pa, idx) => [normVaultKey(pa), { name: pa, boost: 5000 - idx * 40 }]));
+    const agg = new Map();
+    const bump = (rawName, catId, weight, boost) => {
+      const clean = String(rawName || '').split(/[,،/&|;—]/)[0].replace(/^\s*[-–—]+\s*/, '').trim();
+      if (!clean || clean.length < 4 || clean.length > 36 || skipRe.test(clean) || uploaderRe.test(clean) || /^\d+$/.test(clean)) return;
+      if (!/[\u0600-\u06FFa-zA-Z]{3,}/.test(clean)) return;
+      const nk = normVaultKey(clean);
+      if (!nk || nk.length < 4) return;
+      let rec = agg.get(nk);
+      if (!rec) {
+        const pri = PRIORITY_SET.get(nk);
+        rec = { name: (pri ? pri.name : clean), count: 0, rankScore: pri ? pri.boost : 0, cat: catId || 'arabic_novels', arScore: /[\u0600-\u06FF]/.test(clean) ? 1 : 0 };
+        agg.set(nk, rec);
+      }
+      rec.count += weight;
+      rec.rankScore += weight + (boost || 0);
+      if (/[\u0600-\u06FF]/.test(clean) && rec.name.length < clean.length && !PRIORITY_SET.has(nk)) rec.name = clean;
+    };
+    for (let i = 0; i < CURATED.length; i++) {
+      const b = CURATED[i];
+      if (b && b.author) bump(b.author, b.cat, 1, b._fromVault ? 2 : 12);
+    }
+    if (PACK_STORE && PACK_STORE.authors && PACK_STORE.byAuthor) {
+      const auths = PACK_STORE.authors;
+      const items = PACK_STORE.items;
+      for (let aIdx = 0; aIdx < auths.length; aIdx++) {
+        const list = PACK_STORE.byAuthor.get(aIdx);
+        if (!list || list.length < 2 || list.length > 260) continue;
+        const sampleIt = items[list[0]];
+        const cId = (sampleIt && PACK_STORE.catsList[sampleIt[0]]) || 'arabic_novels';
+        bump(auths[aIdx], cId, list.length, 0);
+      }
+    }
+    const list = Array.from(agg.values())
+      .filter(x => x.count >= 4)
+      .sort((a, b) => (b.arScore * 20 + b.rankScore) - (a.arScore * 20 + a.rankScore));
+    TOP_VAULT_AUTHORS_CACHE = list.slice(0, 60);
+    return TOP_VAULT_AUTHORS_CACHE.slice(0, cap);
+  }
+
+  function getVaultSimilarBooks(seedBook, catId, limit) {
+    if (!PACK_STORE || !PACK_STORE.items || !PACK_STORE.items.length) return [];
+    const cap = Math.max(4, Number(limit) || 40);
+    const idxs = (catId && catId !== 'all') ? (PACK_BY_CAT.get(catId) || []) : null;
+    const total = idxs ? idxs.length : PACK_STORE.items.length;
+    if (!total) return [];
+    const seedNt = seedBook && seedBook.title ? normVaultKey(seedBook.title) : '';
+    const seedToks = seedNt.split(' ').filter(w => w.length >= 3).slice(0, 5);
+    const seedNa = seedBook && seedBook.author ? normVaultKey(seedBook.author) : '';
+    const items = PACK_STORE.items;
+    const normTitles = PACK_STORE.normTitles;
+    const normAuthors = PACK_STORE.normAuthors || [];
+    const step = total > 8000 ? Math.max(1, Math.floor(total / 2500)) : 1;
+    const scored = [];
+    for (let pos = 0; pos < total; pos += step) {
+      const i = idxs ? idxs[pos] : pos;
+      const it = items[i];
+      if (!it) continue;
+      const nt = normTitles[i] || '';
+      if (!nt || nt === seedNt) continue;
+      let sc = Number(it[6] || 75);
+      const na = normAuthors[it[4]] || '';
+      if (seedNa && na && seedNa.length >= 4 && na === seedNa) sc += 55;
+      for (let t = 0; t < seedToks.length; t++) {
+        if (nt.includes(seedToks[t])) sc += 32;
+      }
+      scored.push({ sc, i });
+    }
+    scored.sort((a, b) => b.sc - a.sc);
+    const out = [];
+    for (let k = 0; k < scored.length && out.length < cap; k++) {
+      const b = materializePackBook(scored[k].i);
+      if (b) out.push(b);
+    }
+    return out;
+  }
+
+  const NOOR_LIVE_ESTIMATE = 1020000;
+  const NOOR_CAT_ESTIMATES = {
+    arabic_novels: 145000,
+    world_novels: 62000,
+    self_development: 48000,
+    psychology_habits: 39000,
+    islamic_heritage: 195000,
+    history_thought: 74000,
+    philosophy_wisdom: 36000,
+    poetry_arts: 68000,
+    medicine_neuro: 44000,
+    tech_ai: 31000,
+    engineering_arch: 41000,
+    marketing_strategy: 35000,
+    law_economics: 60000,
+    politics_media: 34000,
+    science_cosmos: 37000,
+    languages_skills: 26000,
+    education_pedagogy: 33000,
+    biography_memoirs: 29000,
+    children_youth: 29000,
+    arts_cinema: 24000,
+    cooking_health: 18000,
+    geography_travel: 16000,
+    mystery_classics: 42000,
+    scifi_fantasy: 25000,
+    novels_social_drama: 46000,
+    novels_horror_thriller: 22000,
+    novels_historical: 28000,
+    misc_books: 35000,
+  };
+
+  function getCategoryTotalCount(catId) {
+    if (catId === 'book_series') return getSeriesCountEstimate();
+    if (!catId || catId === 'all') return Math.max(TOTAL_VAULT_COUNT, CURATED.length);
+    return (BY_CAT.get(catId) || []).length + (PACK_BY_CAT.get(catId) || []).length;
+  }
+
+  function getCategoryReachCount(catId) {
+    if (catId === 'book_series') return getSeriesCountEstimate();
+    const localCnt = getCategoryTotalCount(catId);
+    if (!catId || catId === 'all') return localCnt + NOOR_LIVE_ESTIMATE;
+    return localCnt + (NOOR_CAT_ESTIMATES[catId] || 15000);
+  }
+
+  function getExtendedLibraryTotal() {
+    return Math.max(TOTAL_VAULT_COUNT, CURATED.length) + NOOR_LIVE_ESTIMATE;
+  }
+
+  function getVirtualSampleForCat(catId, subCat, limit, seed) {
+    const cap = Math.max(1, Number(limit) || 40);
+    if (!PACK_STORE) return [];
+    const out = [];
+    if (catId && catId !== 'all') {
+      const indices = PACK_BY_CAT.get(catId) || [];
+      if (!indices.length) return [];
+      const n = indices.length;
+      const step = Math.max(1, Math.floor(n / (cap * 2)));
+      const start = Math.abs(Number(seed) || 0) % n;
+      const subLow = subCat && subCat !== 'all' ? String(subCat).toLowerCase() : '';
+      let subIdxFilter = -1;
+      if (subLow) {
+        const scArr = PACK_STORE.subCatsMap[catId] || [];
+        subIdxFilter = scArr.findIndex(s => s.toLowerCase() === subLow);
+      }
+      let checked = 0;
+      for (let pos = start; checked < n && out.length < cap; pos = (pos + step) % n, checked++) {
+        const pIdx = indices[pos];
+        if (subIdxFilter >= 0 && PACK_STORE.items[pIdx][1] !== subIdxFilter) continue;
+        const bk = materializePackBook(pIdx);
+        if (bk) out.push(bk);
+      }
+      return out;
+    }
+    const total = PACK_STORE.items.length;
+    if (!total) return [];
+    const step = Math.max(1, Math.floor(total / cap));
+    const start = Math.abs(Number(seed) || 0) % total;
+    for (let i = 0; i < cap && i * step < total; i++) {
+      const pIdx = (start + i * step) % total;
+      const bk = materializePackBook(pIdx);
+      if (bk) out.push(bk);
+    }
+    return out;
+  }
+
+  function searchCatalog(rawQuery, opts) {
+    const o = opts || {};
+    const limit = Math.max(10, Number(o.limit) || 85);
+    const prefLang = o.lang || '';
+    const catFilter = (o.cat && o.cat !== 'all') ? o.cat : '';
+    const qNorm = normVaultKey(rawQuery);
+    if (!qNorm || qNorm.length < 2) return [];
+    const cacheKey = qNorm + '|' + prefLang + '|' + catFilter + '|' + limit;
+    if (SEARCH_CACHE.has(cacheKey)) return SEARCH_CACHE.get(cacheKey);
+    const qTokens = qNorm.split(' ').filter(t => t.length >= 2).slice(0, 6);
+    if (!qTokens.length) return [];
+
+    const tk0 = qTokens[0];
+    const tk1 = qTokens.length > 1 ? qTokens[1] : '';
+    const qLen = qTokens.length;
+    const langFilter = prefLang === 'ar' ? 0 : (prefLang === 'en' ? 1 : -1);
+    const scored = [];
+    const seenT = new Set();
+
+    const curSrc = catFilter ? (BY_CAT.get(catFilter) || []) : CURATED;
+    for (let i = 0; i < curSrc.length; i++) {
+      const b = curSrc[i];
+      if (!b || !b.title || b.cat === 'comics_manga') continue;
+      const bLangNum = b.lang === 'en' ? 1 : 0;
+      if (langFilter >= 0 && bLangNum !== langFilter) continue;
+      const nt = b._nvTitle || (b._nvTitle = normVaultKey(b.title));
+      const na = b._nvAuthor || (b._nvAuthor = normVaultKey(b.author));
+      if (!nt.includes(tk0) && (!na || !na.includes(tk0))) {
+        if (!tk1 || (!nt.includes(tk1) && (!na || !na.includes(tk1)))) continue;
+      }
+      let hits = 0;
+      let sc = 0;
+      if (nt === qNorm) sc += 140;
+      else if (nt.includes(qNorm)) sc += 90;
+      for (let t = 0; t < qLen; t++) {
+        const tk = qTokens[t];
+        if (nt.includes(tk)) { hits++; sc += 28; }
+        else if (na && na.includes(tk)) { hits++; sc += 22; }
+      }
+      if (!hits || seenT.has(nt)) continue;
+      if (hits === qLen) sc += 40;
+      sc += Math.min(20, (Number(b.fame) || 75) * 0.2);
+      seenT.add(nt);
+      scored.push({ sc, book: b, packIdx: -1 });
+    }
+
+    if (PACK_STORE && PACK_STORE.items.length) {
+      const normAuthors = PACK_STORE.normAuthors || [];
+      const normTitles = PACK_STORE.normTitles;
+      const items = PACK_STORE.items;
+      const catIdxs = catFilter ? (PACK_BY_CAT.get(catFilter) || []) : null;
+      const total = catIdxs ? catIdxs.length : items.length;
+      for (let k = 0; k < total; k++) {
+        const i = catIdxs ? catIdxs[k] : k;
+        const it = items[i];
+        if (!it || (langFilter >= 0 && it[2] !== langFilter)) continue;
+        const nt = normTitles[i] || '';
+        if (!nt) continue;
+        const na = normAuthors[it[4]] || '';
+        if (!nt.includes(tk0) && !na.includes(tk0)) {
+          if (qLen === 1 || !tk1 || (!nt.includes(tk1) && !na.includes(tk1))) continue;
+        }
+        let hits = 0;
+        let sc = 0;
+        if (nt === qNorm) sc += 140;
+        else if (nt.includes(qNorm)) sc += 90;
+        if (qLen === 1) {
+          if (nt.includes(tk0)) { hits = 1; sc += 28; }
+          else if (na.includes(tk0)) { hits = 1; sc += 22; }
+        } else {
+          for (let t = 0; t < qLen; t++) {
+            const tk = qTokens[t];
+            if (nt.includes(tk)) { hits++; sc += 28; }
+            else if (na.includes(tk)) { hits++; sc += 22; }
+          }
+        }
+        if (!hits || seenT.has(nt)) continue;
+        if (hits === qLen) sc += 40;
+        sc += Math.min(20, (Number(it[6]) || 75) * 0.2);
+        seenT.add(nt);
+        scored.push({ sc, book: null, packIdx: i });
+      }
+    }
+
+    scored.sort((a, b) => b.sc - a.sc);
+    const out = [];
+    for (let i = 0; i < scored.length && out.length < limit; i++) {
+      const row = scored[i];
+      const b = row.book || materializePackBook(row.packIdx);
+      if (b) out.push(b);
+    }
+    if (SEARCH_CACHE.size >= 48) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
+    SEARCH_CACHE.set(cacheKey, out);
+    return out;
+  }
+
+  let AUDIO_PACK_STORE = null;
+  let AUDIO_VIRTUAL_INDEX = [];
+  let AUDIO_BY_FILTER = { all: [], ar: [], en: [], fiction: [], self_dev: [], science_med: [], summaries: [] };
+  const AUDIO_MAT_CACHE = new Map();
+
+  function mapBookCatToAbCat(bookCat) {
+    if (bookCat === 'arabic_novels' || bookCat === 'novels_social_drama' || bookCat === 'novels_horror_thriller'
+      || bookCat === 'novels_historical' || bookCat === 'mystery_classics' || bookCat === 'scifi_fantasy' || bookCat === 'poetry_arts') {
+      return 'fiction';
+    }
+    if (bookCat === 'medicine_neuro' || bookCat === 'science_cosmos' || bookCat === 'tech_ai') return 'science_med';
+    return 'self_dev';
+  }
+
+  function mapAbCatToBookCat(abCat, lang) {
+    if (abCat === 'fiction') return lang === 'en' ? 'mystery_classics' : 'arabic_novels';
+    if (abCat === 'science_med') return 'science_med';
+    if (abCat === 'summaries') return 'psychology_habits';
+    return 'psychology_habits';
+  }
+
+  function materializeAudioPackItem(idx) {
+    if (!AUDIO_PACK_STORE || idx < 0 || idx >= AUDIO_PACK_STORE.items.length) return null;
+    const ck = 'ap_' + idx;
+    const hit = AUDIO_MAT_CACHE.get(ck);
+    if (hit) return hit;
+    const row = AUDIO_PACK_STORE.items[idx];
+    const abCat = AUDIO_PACK_STORE.cats[row[0]] || 'self_dev';
+    const lang = row[1] === 1 ? 'en' : 'ar';
+    const title = row[2] || '';
+    const author = AUDIO_PACK_STORE.authors[row[3]] || (lang === 'en' ? 'LibriVox' : 'الأرشيف الصوتي');
+    const iaId = row[4] || '';
+    const tHintNum = Number(row[5]) || 4;
+    const obj = {
+      id: 'ab_ia_' + iaId,
+      title,
+      author,
+      lang,
+      cat: mapAbCatToBookCat(abCat, lang),
+      abCat,
+      audioKind: abCat === 'summaries' ? 'summary' : 'book',
+      licenseType: 'free_open',
+      source: lang === 'en' ? 'LibriVox / الأرشيف' : 'الأرشيف الصوتي العربي',
+      audioType: 'archive',
+      iaId,
+      cover: 'https://archive.org/services/img/' + encodeURIComponent(iaId),
+      tracksHint: tHintNum > 5 ? (tHintNum + '+ مقطعاً صوتياً') : 'كتاب مسموع كامل',
+      summary: 'استماع مباشر أو تحميل للاستماع بدون إنترنت عبر مكتبة مداد الصوتية.',
+    };
+    if (AUDIO_MAT_CACHE.size >= 600) AUDIO_MAT_CACHE.delete(AUDIO_MAT_CACHE.keys().next().value);
+    AUDIO_MAT_CACHE.set(ck, obj);
+    return obj;
+  }
+
+  function materializeSmartAudioFromCatalog(ref) {
+    if (!ref) return null;
+    const ck = (ref.kind === 'p' ? 'sp_' : 'sc_') + ref.idx;
+    const hit = AUDIO_MAT_CACHE.get(ck);
+    if (hit) return hit;
+    const srcBook = ref.kind === 'p' ? materializePackBook(ref.idx) : CURATED[ref.idx];
+    if (!srcBook || !srcBook.title) return null;
+    const abCat = ref.abCat || mapBookCatToAbCat(srcBook.cat);
+    const obj = {
+      id: 'ab_smart_' + srcBook.id,
+      title: srcBook.title,
+      baseTitle: srcBook.title,
+      author: srcBook.author || (srcBook.lang === 'en' ? 'Global Library' : 'مكتبة مداد'),
+      lang: srcBook.lang === 'en' ? 'en' : 'ar',
+      cat: srcBook.cat || mapAbCatToBookCat(abCat, srcBook.lang),
+      abCat,
+      audioKind: 'book',
+      licenseType: 'free_open',
+      source: 'بث صوتي ذكي • مداد',
+      audioType: 'smart_audio',
+      cover: srcBook.cover || '',
+      tracksHint: 'استماع وتحميل مباشر',
+      summary: srcBook.desc || 'نسخة صوتية ذكية من مصادر الصوت المفتوحة والبودكاست.',
+    };
+    if (AUDIO_MAT_CACHE.size >= 600) AUDIO_MAT_CACHE.delete(AUDIO_MAT_CACHE.keys().next().value);
+    AUDIO_MAT_CACHE.set(ck, obj);
+    return obj;
+  }
+
+  async function registerAudioPackStore(data) {
+    const ap = data && data.audioPacks;
+    const cats = (ap && Array.isArray(ap.cats) && ap.cats.length) ? ap.cats : ['fiction', 'self_dev', 'science_med', 'summaries'];
+    const authors = (ap && Array.isArray(ap.authors)) ? ap.authors : [];
+    const items = (ap && Array.isArray(ap.items)) ? ap.items : [];
+    const apNorms = new Array(items.length);
+    const byF = { all: [], ar: [], en: [], fiction: [], self_dev: [], science_med: [], summaries: [] };
+    const seenTitles = new Set();
+
+    for (let i = 0; i < AUDIOBOOKS_CURATED.length; i++) {
+      const nk = normVaultKey(AUDIOBOOKS_CURATED[i] && AUDIOBOOKS_CURATED[i].title);
+      if (nk) seenTitles.add(nk);
+    }
+
+    let arCount = AUDIOBOOKS_CURATED.filter(b => b && b.lang === 'ar').length;
+    let enCount = AUDIOBOOKS_CURATED.filter(b => b && b.lang !== 'ar').length;
+
+    for (let i = 0; i < items.length; i++) {
+      if (i > 0 && (i % 2500) === 0) await yieldVaultFrame(4);
+      const r = items[i];
+      if (!r || !r[2]) continue;
+      const abCat = cats[r[0]] || 'self_dev';
+      const isEn = r[1] === 1;
+      const nk = normVaultKey(r[2]);
+      apNorms[i] = nk;
+      if (nk) seenTitles.add(nk);
+      const refIdx = byF.all.length;
+      const rec = { t: 'a', i, lang: isEn ? 'en' : 'ar', abCat, nt: nk, auth: authors[r[3]] || '' };
+      AUDIO_VIRTUAL_INDEX.push(rec);
+      byF.all.push(refIdx);
+      byF[isEn ? 'en' : 'ar'].push(refIdx);
+      if (byF[abCat]) byF[abCat].push(refIdx);
+      if (isEn) enCount++;
+      else arCount++;
+    }
+
+    AUDIO_PACK_STORE = { cats, authors, items, normTitles: apNorms };
+
+    // Project clean Arabic/English catalog titles as smart playable audiobooks until AR >= 10,800 & EN >= 2,000
+    const TARGET_AR = 10800;
+    const TARGET_EN = 2000;
+    const addSmartRef = (kind, idx, rawTitle, rawAuthor, bookCat, langCode) => {
+      const isEn = langCode === 'en';
+      if (!isEn && arCount >= TARGET_AR) return;
+      if (isEn && enCount >= TARGET_EN) return;
+      if (!rawTitle || bookCat === 'comics_manga') return;
+      const nk = normVaultKey(rawTitle);
+      if (!nk || nk.length < 3 || seenTitles.has(nk)) return;
+      seenTitles.add(nk);
+      const abCat = mapBookCatToAbCat(bookCat);
+      const refIdx = AUDIO_VIRTUAL_INDEX.length;
+      AUDIO_VIRTUAL_INDEX.push({ t: kind, i: idx, lang: isEn ? 'en' : 'ar', abCat, nt: nk, auth: rawAuthor || '' });
+      byF.all.push(refIdx);
+      byF[isEn ? 'en' : 'ar'].push(refIdx);
+      if (byF[abCat]) byF[abCat].push(refIdx);
+      if (isEn) enCount++;
+      else arCount++;
+    };
+
+    for (let i = 0; i < CURATED.length && (arCount < TARGET_AR || enCount < TARGET_EN); i++) {
+      if (i > 0 && (i % 2000) === 0) await yieldVaultFrame(4);
+      const b = CURATED[i];
+      if (!b) continue;
+      addSmartRef('c', i, b.title, b.author, b.cat, b.lang === 'en' ? 'en' : 'ar');
+    }
+    if (PACK_STORE && PACK_STORE.items.length) {
+      const pItems = PACK_STORE.items;
+      const pCats = PACK_STORE.catsList;
+      const pAuths = PACK_STORE.authors;
+      for (let i = 0; i < pItems.length && (arCount < TARGET_AR || enCount < TARGET_EN); i++) {
+        if (i > 0 && (i % 2500) === 0) await yieldVaultFrame(4);
+        const it = pItems[i];
+        if (!it) continue;
+        addSmartRef('p', i, it[7], pAuths[it[4]] || '', pCats[it[0]] || 'misc_books', it[2] === 1 ? 'en' : 'ar');
+      }
+    }
+
+    AUDIO_BY_FILTER = byF;
+    if (window.KOTOB_CATALOG) {
+      window.KOTOB_CATALOG.TOTAL_AUDIOBOOKS = AUDIOBOOKS_CURATED.length + AUDIO_VIRTUAL_INDEX.length;
+    }
+  }
+
+  function materializeAudioEntry(refIdx) {
+    const rec = AUDIO_VIRTUAL_INDEX[refIdx];
+    if (!rec) return null;
+    if (rec.t === 'a') return materializeAudioPackItem(rec.i);
+    return materializeSmartAudioFromCatalog({ kind: rec.t, idx: rec.i, abCat: rec.abCat });
+  }
+
+  function getAudiobooksTotalCount(abCat, abMode) {
+    if (abMode === 'offline') return 0;
+    const cat = abCat || 'all';
+    if (cat === 'ar' || cat === 'en' || cat === 'fiction' || cat === 'self_dev' || cat === 'science_med' || cat === 'summaries') {
+      const vLen = (AUDIO_BY_FILTER[cat] || []).length;
+      const cLen = AUDIOBOOKS_CURATED.filter(b => {
+        if (cat === 'ar') return b.lang === 'ar';
+        if (cat === 'en') return b.lang !== 'ar';
+        if (cat === 'fiction') return b.cat === 'arabic_novels' || b.cat === 'mystery_classics';
+        if (cat === 'self_dev') return b.cat === 'psychology_habits' || b.cat === 'marketing_strategy' || b.cat === 'history_thought';
+        if (cat === 'science_med') return b.cat === 'science_med';
+        if (cat === 'summaries') return b.audioKind === 'summary';
+        return true;
+      }).length;
+      return cLen + vLen;
+    }
+    return AUDIOBOOKS_CURATED.length + AUDIO_VIRTUAL_INDEX.length;
+  }
+
+  function getAudiobooksPage(opts) {
+    const o = opts || {};
+    const cat = o.cat || 'all';
+    const limit = Math.max(12, Number(o.limit) || 48);
+    const offset = Math.max(0, Number(o.offset) || 0);
+    if (!AUDIO_VIRTUAL_INDEX.length && CURATED.length) {
+      const out = [];
+      let matched = 0;
+      for (let i = 0; i < CURATED.length && out.length < limit; i++) {
+        const b = CURATED[i];
+        if (!b || !b.title || b.cat === 'comics_manga') continue;
+        const isEn = b.lang === 'en';
+        if (cat === 'ar' && isEn) continue;
+        if (cat === 'en' && !isEn) continue;
+        const abCat = mapBookCatToAbCat(b.cat);
+        if ((cat === 'fiction' || cat === 'self_dev' || cat === 'science_med') && abCat !== cat) continue;
+        if ((cat === 'all' || cat === 'free' || cat === 'popular') && isEn) continue;
+        if (matched++ < offset) continue;
+        const item = materializeSmartAudioFromCatalog({ kind: 'c', idx: i, abCat });
+        if (item) out.push(item);
+      }
+      return out;
+    }
+    let poolIdxs = AUDIO_BY_FILTER.all;
+    if (cat === 'ar' || cat === 'en' || cat === 'fiction' || cat === 'self_dev' || cat === 'science_med' || cat === 'summaries') {
+      poolIdxs = AUDIO_BY_FILTER[cat] || [];
+    } else if (cat === 'latest') {
+      poolIdxs = AUDIO_BY_FILTER.all.slice(-Math.min(AUDIO_BY_FILTER.all.length, offset + limit + 24)).reverse();
+    }
+    const end = Math.min(poolIdxs.length, offset + limit);
+    const out = [];
+    for (let k = offset; k < end; k++) {
+      const item = materializeAudioEntry(poolIdxs[k]);
+      if (item) out.push(item);
+    }
+    return out;
+  }
+
+  function searchAudiobooksCatalog(rawQuery, opts) {
+    const o = opts || {};
+    const limit = Math.max(10, Number(o.limit) || 55);
+    const prefLang = o.lang || '';
+    const qNorm = normVaultKey(rawQuery);
+    if (!qNorm || qNorm.length < 2) return [];
+    const qTokens = qNorm.split(' ').filter(t => t.length >= 2).slice(0, 5);
+    if (!qTokens.length) return [];
+
+    const scored = [];
+    const seenT = new Set();
+    for (let k = 0; k < AUDIO_VIRTUAL_INDEX.length; k++) {
+      const rec = AUDIO_VIRTUAL_INDEX[k];
+      if (prefLang && rec.lang !== prefLang) continue;
+      const nt = rec.nt || '';
+      if (!nt) continue;
+      let hits = 0;
+      let sc = rec.t === 'a' ? 25 : 0;
+      if (nt === qNorm) sc += 150;
+      else if (nt.includes(qNorm)) sc += 90;
+      const aNorm = rec.auth ? normVaultKey(rec.auth) : '';
+      for (let t = 0; t < qTokens.length; t++) {
+        const tk = qTokens[t];
+        if (nt.includes(tk)) { hits++; sc += 30; }
+        else if (aNorm && aNorm.includes(tk)) { hits++; sc += 20; }
+      }
+      if (!hits) continue;
+      if (hits === qTokens.length) sc += 35;
+      if (seenT.has(nt)) continue;
+      seenT.add(nt);
+      scored.push({ sc, k });
+    }
+    scored.sort((a, b) => b.sc - a.sc);
+    const out = [];
+    for (let i = 0; i < scored.length && out.length < limit; i++) {
+      const item = materializeAudioEntry(scored[i].k);
+      if (item) out.push(item);
+    }
+    return out;
+  }
+
+  let _vaultPromise = null;
+  function loadVault() {
+    if (window.KOTOB_CATALOG && window.KOTOB_CATALOG.VAULT_READY) {
+      return Promise.resolve(CURATED.length);
+    }
+    if (_vaultPromise) return _vaultPromise;
+    const rawLoader = (typeof window.Native !== 'undefined' && typeof window.Native.readVaultJson === 'function')
+      ? fetch('https://midad-local.app/vault.json')
+          .then((res) => {
+            if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+            return res.json();
+          })
+          .catch(() => new Promise((resolve, reject) => {
+            setTimeout(() => {
+              try {
+                const raw = window.Native.readVaultJson();
+                if (!raw) { resolve(null); return; }
+                resolve(JSON.parse(raw));
+              } catch (e) {
+                reject(e);
+              }
+            }, 0);
+          }))
+      : fetch('./catalog_vault.json').then((res) => {
+          if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+          return res.json();
+        });
+    _vaultPromise = rawLoader
+      .then(async (data) => {
+        if (!data || !Array.isArray(data.rows)) return CURATED.length;
+        const catsList = Array.isArray(data.cats) ? data.cats : CATEGORIES.filter(c => c.id !== 'all').map(c => c.id);
+        const subCatsMap = data.subCats || SUBCATEGORIES;
+        const nsfwCheck = (typeof window !== 'undefined' && window.KOTOB_SOURCES && typeof window.KOTOB_SOURCES.isAdultOrNsfwContent === 'function')
+          ? window.KOTOB_SOURCES.isAdultOrNsfwContent
+          : null;
+        const seen = new Set();
+        for (let i = 0; i < CURATED.length; i++) {
+          const nk = normVaultKey(CURATED[i] && CURATED[i].title);
+          if (nk) seen.add(nk);
+        }
+        let added = 0;
+        const CHUNK = 350;
+        for (let startIdx = 0; startIdx < data.rows.length; startIdx += CHUNK) {
+          const endIdx = Math.min(data.rows.length, startIdx + CHUNK);
+          for (let i = startIdx; i < endIdx; i++) {
+            const b = decodeVaultRow(data.rows[i], i, catsList, subCatsMap);
+            if (!b || !b.title || b.cat === 'comics_manga') continue;
+            if (nsfwCheck && nsfwCheck(b)) continue;
+            const nk = normVaultKey(b.title);
+            if (nk && seen.has(nk)) continue;
+            if (nk) seen.add(nk);
+            CURATED.push(b);
+            VAULT_ROW_BY_ID.set(b.id, b);
+            added++;
+          }
+          if (endIdx < data.rows.length) {
+            await yieldVaultFrame(8);
+          }
+        }
+        await yieldVaultFrame(6);
+        rebuildCategoryIndex();
+        await registerPackStore(data, catsList, subCatsMap);
+        await registerAudioPackStore(data);
+        if (window.KOTOB_CATALOG) {
+          window.KOTOB_CATALOG.VAULT_READY = true;
+          window.KOTOB_CATALOG.TOTAL_BOOKS = TOTAL_VAULT_COUNT;
+          window.KOTOB_CATALOG.TOTAL_AUDIOBOOKS = AUDIOBOOKS_CURATED.length + AUDIO_VIRTUAL_INDEX.length;
+        }
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('kotob:vaultLoaded', { detail: { total: TOTAL_VAULT_COUNT, curated: CURATED.length, added } }));
+        }
+        return TOTAL_VAULT_COUNT;
+      })
+      .catch(() => CURATED.length);
+    return _vaultPromise;
+  }
+
+  const GENRE_DIRECTORY = [
+    { id: 'book_series', name: 'سلاسل الكتب الكاملة', enName: 'Book Series', catId: 'book_series', subFilter: 'all', grSlug: 'fiction', grShelfAr: 'سلاسل', arQuery: 'سلاسل روايات كاملة', enQuery: 'book series', iconKey: 'bookOpen' },
+    { id: 'arabic_lit', name: 'الأدب والرواية العربية', enName: 'Arabic Literature', catId: 'arabic_novels', subFilter: 'all', grSlug: 'fiction', grShelfAr: 'arabic-novels', arQuery: 'روايات عربية', enQuery: 'Naguib Mahfouz', iconKey: 'feather' },
+    { id: 'fiction', name: 'الخيال الأدبي والروايات', enName: 'Fiction', catId: 'novels_social_drama', subFilter: 'all', grSlug: 'fiction', grShelfAr: 'روايات', arQuery: 'روايات عالمية مترجمة', enQuery: 'literary fiction bestsellers', iconKey: 'bookOpen' },
+    { id: 'mystery', name: 'الغموض والتحقيق', enName: 'Mystery', catId: 'mystery_classics', subFilter: 'الغموض والإثارة - بوليسية وتحقيق', grSlug: 'mystery', grShelfAr: 'روايات-بوليسية', arQuery: 'روايات بوليسية أجاثا كريستي', enQuery: 'mystery detective thriller', iconKey: 'compass' },
+    { id: 'crime', name: 'الجريمة والألغاز', enName: 'Crime', catId: 'mystery_classics', subFilter: 'الإثارة النفسية والجريمة المعاصرة', grSlug: 'crime', grShelfAr: 'جريمة', arQuery: 'روايات جريمة وتحقيق', enQuery: 'crime fiction detective', iconKey: 'compass' },
+    { id: 'thriller', name: 'الإثارة والتشويق', enName: 'Thriller', catId: 'novels_horror_thriller', subFilter: 'تشويق وإثارة وجريمة', grSlug: 'thriller', grShelfAr: 'تشويق', arQuery: 'روايات تشويق وإثارة نفسية', enQuery: 'psychological thriller bestseller', iconKey: 'compass' },
+    { id: 'suspense', name: 'الغموض النفسي والترقّب', enName: 'Suspense', catId: 'mystery_classics', subFilter: 'الإثارة النفسية والجريمة المعاصرة', grSlug: 'suspense', grShelfAr: 'إثارة-وتشويق', arQuery: 'روايات غموض وتشويق', enQuery: 'suspense psychological novel', iconKey: 'compass' },
+    { id: 'horror', name: 'الرعب وما وراء الطبيعة', enName: 'Horror', catId: 'novels_horror_thriller', subFilter: 'رعب نفسي وغموض مظلم', grSlug: 'horror', grShelfAr: 'رعب', arQuery: 'روايات رعب ما وراء الطبيعة', enQuery: 'horror Stephen King', iconKey: 'compass' },
+    { id: 'paranormal', name: 'الظواهر الغامضة والخوارق', enName: 'Paranormal', catId: 'novels_horror_thriller', subFilter: 'ما وراء الطبيعة - أحمد خالد توفيق', grSlug: 'paranormal', grShelfAr: 'ما-وراء-الطبيعة', arQuery: 'ما وراء الطبيعة أساطير', enQuery: 'paranormal supernatural fiction', iconKey: 'moonBook' },
+    { id: 'fantasy', name: 'الفانتازيا والعوالم الملحمية', enName: 'Fantasy', catId: 'scifi_fantasy', subFilter: 'الفانتازيا والعوالم الملحمية', grSlug: 'fantasy', grShelfAr: 'فانتازيا', arQuery: 'بساتين عربستان فانتازيا عربية', enQuery: 'epic fantasy Brandon Sanderson', iconKey: 'rocket' },
+    { id: 'scifi', name: 'الخيال العلمي', enName: 'Science Fiction', catId: 'scifi_fantasy', subFilter: 'ملاحم الخيال العلمي - Sci-Fi', grSlug: 'science-fiction', grShelfAr: 'خيال-علمي', arQuery: 'روايات خيال علمي', enQuery: 'Dune science fiction', iconKey: 'rocket' },
+    { id: 'classics', name: 'الكلاسيكيات العالمية', enName: 'Classics', catId: 'mystery_classics', subFilter: 'الكلاسيكيات الروسية والأوروبية', grSlug: 'classics', grShelfAr: 'كلاسيكيات', arQuery: 'دوستويفسكي تولستوي كلاسيكيات', enQuery: 'classic literature Dostoevsky', iconKey: 'scroll' },
+    { id: 'historical_fiction', name: 'الرواية التاريخية', enName: 'Historical Fiction', catId: 'novels_historical', subFilter: 'all', grSlug: 'historical-fiction', grShelfAr: 'روايات-تاريخية', arQuery: 'روايات تاريخية الأندلس', enQuery: 'historical fiction', iconKey: 'scroll' },
+    { id: 'contemporary', name: 'الأدب المعاصر والدراما', enName: 'Contemporary', catId: 'novels_social_drama', subFilter: 'روايات اجتماعية عربية معاصرة', grSlug: 'contemporary', grShelfAr: 'روايات-اجتماعية', arQuery: 'روايات اجتماعية عربية معاصرة', enQuery: 'contemporary literary fiction', iconKey: 'feather' },
+    { id: 'romance', name: 'الرومانسية والدراما الراقية', enName: 'Romance', catId: 'novels_social_drama', subFilter: 'روايات رومانسية راقية', grSlug: 'romance', grShelfAr: 'رومانسية', arQuery: 'روايات رومانسية راقية', enQuery: 'clean classic romance novel', iconKey: 'feather' },
+    { id: 'young_adult', name: 'أدب اليافعين والشباب', enName: 'Young Adult', catId: 'scifi_fantasy', subFilter: 'فانتازيا عربية حديثة', grSlug: 'young-adult', grShelfAr: 'أدب-شباب', arQuery: 'روايات شبابية مغامرة', enQuery: 'young adult bestseller', iconKey: 'rocket' },
+    { id: 'psychology', name: 'علم النفس والتحليل السلوكي', enName: 'Psychology', catId: 'psychology_habits', subFilter: 'علم النفس - علم الأعصاب السلوكي', grSlug: 'psychology', grShelfAr: 'علم-النفس', arQuery: 'علم النفس جلسات نفسية', enQuery: 'psychology Kahneman', iconKey: 'brain' },
+    { id: 'self_help', name: 'تطوير الذات وبناء العادات', enName: 'Self Help', catId: 'self_development', subFilter: 'all', grSlug: 'self-help', grShelfAr: 'تطوير-الذات', arQuery: 'العادات الذرية تطوير الذات', enQuery: 'Atomic Habits self help', iconKey: 'brain' },
+    { id: 'world_novels', name: 'الروايات العالمية المترجمة', enName: 'World Novels', catId: 'world_novels', subFilter: 'all', grSlug: 'classics', grShelfAr: 'روايات-مترجمة', arQuery: 'روايات عالمية مترجمة', enQuery: 'world literature classic novels', iconKey: 'globe' },
+    { id: 'business', name: 'الأعمال والقيادة والتسويق', enName: 'Business', catId: 'marketing_strategy', subFilter: 'التسويق والإدارة - استراتيجية وقيادة', grSlug: 'business', grShelfAr: 'إدارة-وأعمال', arQuery: 'إدارة الأعمال والتسويق', enQuery: 'business strategy leadership', iconKey: 'briefcase' },
+    { id: 'economics', name: 'الاقتصاد والذكاء المالي', enName: 'Economics & Finance', catId: 'law_economics', subFilter: 'الاقتصاد الكلي والجزئي والسياسي', grSlug: 'economics', grShelfAr: 'اقتصاد', arQuery: 'الاقتصاد والاستثمار والذكاء المالي', enQuery: 'economics personal finance', iconKey: 'briefcase' },
+    { id: 'politics', name: 'السياسة والفكر السياسي', enName: 'Politics', catId: 'politics_media', subFilter: 'all', grSlug: 'politics', grShelfAr: 'سياسة', arQuery: 'السياسة والفكر السياسي', enQuery: 'politics international relations', iconKey: 'columns' },
+    { id: 'history', name: 'التاريخ والحضارات', enName: 'History', catId: 'history_thought', subFilter: 'all', grSlug: 'history', grShelfAr: 'تاريخ', arQuery: 'تاريخ الحضارات والأندلس', enQuery: 'world history civilizations', iconKey: 'scroll' },
+    { id: 'biography', name: 'السير الذاتية والتراجم', enName: 'Biography', catId: 'biography_memoirs', subFilter: 'سير القادة والمفكرين والعلماء', grSlug: 'biography', grShelfAr: 'سيرة-ذاتية', arQuery: 'سيرة ذاتية وتراجم', enQuery: 'biography leaders thinkers', iconKey: 'feather' },
+    { id: 'memoir', name: 'المذكرات واليوميات', enName: 'Memoir', catId: 'biography_memoirs', subFilter: 'مذكرات الأدباء والفنانين', grSlug: 'memoir', grShelfAr: 'مذكرات', arQuery: 'مذكرات أدباء وكتب إنسانية', enQuery: 'memoir autobiography', iconKey: 'feather' },
+    { id: 'philosophy', name: 'الفلسفة والمنطق والحكمة', enName: 'Philosophy', catId: 'philosophy_wisdom', subFilter: 'all', grSlug: 'philosophy', grShelfAr: 'فلسفة', arQuery: 'الفلسفة والمنطق', enQuery: 'philosophy stoicism', iconKey: 'columns' },
+    { id: 'religion', name: 'التراث والفكر الإسلامي', enName: 'Religion & Heritage', catId: 'islamic_heritage', subFilter: 'all', grSlug: 'religion', grShelfAr: 'كتب-دينية', arQuery: 'السيرة النبوية تزكية النفس', enQuery: 'Islamic history spirituality', iconKey: 'moonBook' },
+    { id: 'spirituality', name: 'الروحانيات والتزكية', enName: 'Spirituality', catId: 'islamic_heritage', subFilter: 'التزكية والأخلاق والفكر الإسلامي', grSlug: 'spirituality', grShelfAr: 'تزكية', arQuery: 'تزكية النفس والرقائق', enQuery: 'mindfulness spirituality meaning', iconKey: 'moonBook' },
+    { id: 'poetry', name: 'الشعر والبلاغة والأدب', enName: 'Poetry', catId: 'poetry_arts', subFilter: 'دواوين الشعر العربي الكلاسيكي والحديث', grSlug: 'poetry', grShelfAr: 'شعر', arQuery: 'دواوين الشعر العربي المتنبي', enQuery: 'poetry anthology classics', iconKey: 'quill' },
+    { id: 'science', name: 'العلوم والكون والفيزياء', enName: 'Science', catId: 'science_cosmos', subFilter: 'all', grSlug: 'science', grShelfAr: 'علوم', arQuery: 'تبسيط العلوم الفيزياء والكون', enQuery: 'popular science physics cosmos', iconKey: 'atom' },
+    { id: 'medicine', name: 'الطب وعلوم الأعصاب', enName: 'Medicine & Health', catId: 'medicine_neuro', subFilter: 'all', grSlug: 'medicine', grShelfAr: 'طب', arQuery: 'الطب وعلوم الأعصاب', enQuery: 'medicine neuroscience clinical', iconKey: 'heartPulse' },
+    { id: 'tech_ai', name: 'البرمجة والذكاء الاصطناعي', enName: 'Programming & AI', catId: 'tech_ai', subFilter: 'all', grSlug: 'programming', grShelfAr: 'برمجة', arQuery: 'البرمجة والذكاء الاصطناعي', enQuery: 'software engineering AI algorithms', iconKey: 'code' },
+    { id: 'engineering', name: 'الهندسة والعمارة', enName: 'Engineering', catId: 'engineering_arch', subFilter: 'all', grSlug: 'architecture', grShelfAr: 'هندسة', arQuery: 'الهندسة والعمارة', enQuery: 'engineering architecture design', iconKey: 'code' },
+    { id: 'sociology', name: 'علم الاجتماع والثقافات', enName: 'Sociology', catId: 'sociology_society', subFilter: 'all', grSlug: 'sociology', grShelfAr: 'علم-الاجتماع', arQuery: 'علم الاجتماع ابن خلدون', enQuery: 'sociology culture society', iconKey: 'columns' },
+    { id: 'education', name: 'التربية والتعليم', enName: 'Education', catId: 'education_pedagogy', subFilter: 'all', grSlug: 'education', grShelfAr: 'تربية', arQuery: 'التربية وتنشئة الأبناء', enQuery: 'education pedagogy learning', iconKey: 'bookOpen' },
+    { id: 'children', name: 'كتب الأطفال واليافعين', enName: 'Children & Youth', catId: 'children_youth', subFilter: 'all', grSlug: 'childrens', grShelfAr: 'أدب-أطفال', arQuery: 'قصص الأطفال واليافعين', enQuery: 'children stories', iconKey: 'bookOpen' },
+    { id: 'art', name: 'الفنون والعمارة والتصميم', enName: 'Art & Cinema', catId: 'arts_cinema', subFilter: 'all', grSlug: 'art', grShelfAr: 'فنون', arQuery: 'تاريخ الفن والعمارة والسينما', enQuery: 'art history cinema design', iconKey: 'quill' },
+    { id: 'cooking_health', name: 'الصحة والتغذية والأسرة', enName: 'Health & Nutrition', catId: 'cooking_health', subFilter: 'all', grSlug: 'health', grShelfAr: 'صحة-وتغذية', arQuery: 'التغذية الصحية والأسرة', enQuery: 'nutrition health wellness', iconKey: 'heartPulse' },
+    { id: 'travel', name: 'الجغرافيا وأدب الرحلات', enName: 'Geography & Travel', catId: 'geography_travel', subFilter: 'all', grSlug: 'travel', grShelfAr: 'أدب-الرحلات', arQuery: 'أدب الرحلات ابن بطوطة', enQuery: 'travel writing geography', iconKey: 'compass' },
+    { id: 'humor', name: 'الأدب الساخر والفكاهة', enName: 'Humor', catId: 'misc_books', subFilter: 'المقالات والخواطر الأدبية', grSlug: 'humor', grShelfAr: 'أدب-ساخر', arQuery: 'أدب ساخر مقالات فكاهية', enQuery: 'humor essays satire', iconKey: 'grid' }
+  ];
+
+  const BOOK_SERIES = [
+    {
+      id: 'basatin_arabistan',
+      name: 'سلسلة بساتين عربستان',
+      author: 'أسامة المسلم',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      matchRe: /بساتين عربستان|عصبة الشياطين|رياح هجر|العرجاء|الساحرة الهجينة|عرين الأسد/i,
+      parts: [
+        { part: 1, title: 'بساتين عربستان', matches: ['بساتين عربستان'], pages: 536 },
+        { part: 2, title: 'عصبة الشياطين', matches: ['عصبة الشياطين'], pages: 512 },
+        { part: 3, title: 'رياح هجر', matches: ['رياح هجر'], pages: 520 },
+        { part: 4, title: 'العرجاء', matches: ['العرجاء'], pages: 488 },
+        { part: 5, title: 'الساحرة الهجينة', matches: ['الساحرة الهجينة'], pages: 504 },
+        { part: 6, title: 'عرين الأسد', matches: ['عرين الأسد', 'عرين الاسد'], pages: 528 }
+      ]
+    },
+    {
+      id: 'mamlaka_albalagha',
+      name: 'سلسلة مملكة البلاغة',
+      author: 'حنان لاشين',
+      lang: 'ar',
+      cat: 'arabic_novels',
+      matchRe: /مملكة البلاغة|إيكادولي|ايكادولي|أوبال|اوبال|أمانوس|امانوس|كويكول|سقطرى|سقطري|سيروش/i,
+      parts: [
+        { part: 1, title: 'إيكادولي', matches: ['ايكادولي', 'إيكادولي'], pages: 318 },
+        { part: 2, title: 'أوبال', matches: ['اوبال', 'أوبال'], pages: 344 },
+        { part: 3, title: 'أمانوس', matches: ['امانوس', 'أمانوس'], pages: 356 },
+        { part: 4, title: 'كويكول', matches: ['كويكول'], pages: 368 },
+        { part: 5, title: 'سقطرى', matches: ['سقطرى', 'سقطري'], pages: 352 },
+        { part: 6, title: 'سيروش', matches: ['سيروش'], pages: 360 }
+      ]
+    },
+    {
+      id: 'ard_zikola',
+      name: 'سلسلة أرض زيكولا',
+      author: 'عمرو عبد الحميد',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      matchRe: /أرض زيكولا|ارض زيكولا|أماريتا|اماريتا|وادي الذئاب المنسية/i,
+      parts: [
+        { part: 1, title: 'أرض زيكولا', matches: ['ارض زيكولا', 'أرض زيكولا'], pages: 288 },
+        { part: 2, title: 'أماريتا', matches: ['اماريتا', 'أماريتا'], pages: 324 },
+        { part: 3, title: 'وادي الذئاب المنسية', matches: ['وادي الذئاب المنسية'], pages: 310 }
+      ]
+    },
+    {
+      id: 'qawaed_jartin',
+      name: 'سلسلة قواعد جارتين',
+      author: 'عمرو عبد الحميد',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      matchRe: /قواعد جارتين|دقات الشامو|أمواج أكما|امواج اكما/i,
+      parts: [
+        { part: 1, title: 'قواعد جارتين', matches: ['قواعد جارتين'], pages: 316 },
+        { part: 2, title: 'دقات الشامو', matches: ['دقات الشامو'], pages: 332 },
+        { part: 3, title: 'أمواج أكما', matches: ['امواج اكما', 'أمواج أكما'], pages: 340 }
+      ]
+    },
+    {
+      id: 'bohor_saba',
+      name: 'سلسلة ملحمة البحور السبعة',
+      author: 'أسامة المسلم',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      matchRe: /البحور السبعة|^لج(?:\s|$)|ملكة الغرانيق|ثورة الحور|صراع الملكات|فجر الساحرات/i,
+      parts: [
+        { part: 1, title: 'لج', matches: ['لج'], pages: 440 },
+        { part: 2, title: 'ملكة الغرانيق', matches: ['ملكة الغرانيق'], pages: 460 },
+        { part: 3, title: 'ثورة الحور', matches: ['ثورة الحور'], pages: 472 },
+        { part: 4, title: 'صراع الملكات', matches: ['صراع الملكات'], pages: 485 },
+        { part: 5, title: 'فجر الساحرات', matches: ['فجر الساحرات'], pages: 496 }
+      ]
+    },
+    {
+      id: 'khawf_series',
+      name: 'سلسلة خوف',
+      author: 'أسامة المسلم',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      matchRe: /^خوف(?:\s|$|2|3|الجزء)/i,
+      parts: [
+        { part: 1, title: 'خوف', matches: ['خوف 1', 'خوف الجزء الاول', 'خوف'], pages: 320 },
+        { part: 2, title: 'خوف - الجزء الثاني', matches: ['خوف 2', 'خوف الجزء الثاني'], pages: 344 },
+        { part: 3, title: 'خوف - الجزء الثالث', matches: ['خوف 3', 'خوف الجزء الثالث'], pages: 360 }
+      ]
+    },
+    {
+      id: 'ma_waraa',
+      name: 'سلسلة ما وراء الطبيعة',
+      author: 'أحمد خالد توفيق',
+      lang: 'ar',
+      cat: 'novels_horror_thriller',
+      openEnded: true,
+      matchRe: /ما وراء الطبيعة|أسطورة /i,
+      parts: [
+        { part: 1, title: 'مصاص الدماء وأسطورة الرجل الذئب - سلسلة ما وراء الطبيعة', matches: ['مصاص الدماء'], pages: 140 },
+        { part: 2, title: 'أسطورة النداهة - سلسلة ما وراء الطبيعة', matches: ['أسطورة النداهة', 'اسطورة النداهة'], pages: 140 },
+        { part: 3, title: 'أسطورة وحش البحيرة - سلسلة ما وراء الطبيعة', matches: ['وحش البحيرة'], pages: 140 },
+        { part: 4, title: 'أسطورة آكل البشر - سلسلة ما وراء الطبيعة', matches: ['آكل البشر', 'اكل البشر'], pages: 144 },
+        { part: 5, title: 'أسطورة الموتى الأحياء - سلسلة ما وراء الطبيعة', matches: ['الموتى الأحياء', 'الموتى الاحياء'], pages: 144 },
+        { part: 6, title: 'أسطورة رأس ميدوسا - سلسلة ما وراء الطبيعة', matches: ['رأس ميدوسا', 'راس ميدوسا'], pages: 140 },
+        { part: 7, title: 'أسطورة حارس الكهف - سلسلة ما وراء الطبيعة', matches: ['حارس الكهف'], pages: 142 },
+        { part: 8, title: 'أسطورة أرض أخرى - سلسلة ما وراء الطبيعة', matches: ['أرض أخرى', 'ارض اخرى'], pages: 140 },
+        { part: 9, title: 'أسطورة لعنة الفرعون - سلسلة ما وراء الطبيعة', matches: ['لعنة الفرعون'], pages: 144 },
+        { part: 10, title: 'حلقة الرعب - سلسلة ما وراء الطبيعة', matches: ['حلقة الرعب'], pages: 140 },
+        { part: 11, title: 'أسطورة الكاهن الأخير - سلسلة ما وراء الطبيعة', matches: ['الكاهن الأخير', 'الكاهن الاخير'], pages: 144 },
+        { part: 12, title: 'أسطورة البيت - سلسلة ما وراء الطبيعة', matches: ['أسطورة البيت', 'اسطورة البيت'], pages: 144 },
+        { part: 13, title: 'أسطورة اللهب الأزرق - سلسلة ما وراء الطبيعة', matches: ['اللهب الأزرق', 'اللهب الازرق'], pages: 144 }
+      ]
+    },
+    {
+      id: 'bn_ishaq',
+      name: 'سلسلة مخطوطة بن إسحاق',
+      author: 'حسن الجندي',
+      lang: 'ar',
+      cat: 'novels_horror_thriller',
+      matchRe: /مخطوطة بن إسحاق|مخطوطة بن اسحاق|مدينة الموتى/i,
+      parts: [
+        { part: 1, title: 'مخطوطة بن إسحاق: مدينة الموتى', matches: ['مدينة الموتى', 'مخطوطة بن إسحاق 1'], pages: 312 },
+        { part: 2, title: 'مخطوطة بن إسحاق: المرتد', matches: ['المرتد'], pages: 348 },
+        { part: 3, title: 'مخطوطة بن إسحاق: العائد', matches: ['العائد'], pages: 364 }
+      ]
+    },
+    {
+      id: 'antichristos',
+      name: 'سلسلة أنتيخريستوس',
+      author: 'أحمد خالد مصطفى',
+      lang: 'ar',
+      cat: 'novels_historical',
+      matchRe: /أنتيخريستوس|انتيخريستوس/i,
+      parts: [
+        { part: 1, title: 'أنتيخريستوس', matches: ['أنتيخريستوس', 'انتيخريستوس'], pages: 312 },
+        { part: 2, title: 'أنتيخريستوس 2', matches: ['أنتيخريستوس 2', 'انتيخريستوس 2'], pages: 356 }
+      ]
+    },
+    {
+      id: 'granada_trilogy',
+      name: 'ثلاثية غرناطة',
+      author: 'رضوى عاشور',
+      lang: 'ar',
+      cat: 'novels_historical',
+      matchRe: /ثلاثية غرناطة|^غرناطة$|^مريمة$|^الرحيل$/i,
+      parts: [
+        { part: 1, title: 'غرناطة - ثلاثية غرناطة', matches: ['ثلاثية غرناطة', 'غرناطة'], pages: 240 },
+        { part: 2, title: 'مريمة - ثلاثية غرناطة', matches: ['مريمة'], pages: 192 },
+        { part: 3, title: 'الرحيل - ثلاثية غرناطة', matches: ['الرحيل'], pages: 168 }
+      ]
+    },
+    {
+      id: 'cairo_trilogy',
+      name: 'ثلاثية القاهرة',
+      author: 'Naguib Mahfouz — نجيب محفوظ',
+      lang: 'ar',
+      cat: 'arabic_novels',
+      matchRe: /بين القصرين|قصر الشوق|السكرية|ثلاثية نجيب محفوظ/i,
+      parts: [
+        { part: 1, title: 'بين القصرين', matches: ['بين القصرين'], pages: 512 },
+        { part: 2, title: 'قصر الشوق', matches: ['قصر الشوق'], pages: 488 },
+        { part: 3, title: 'السكرية', matches: ['السكرية'], pages: 416 }
+      ]
+    },
+    {
+      id: 'forgotten_books',
+      name: 'رباعية مقبرة الكتب المنسية',
+      author: 'Carlos Ruiz Zafon — كارلوس رويث ثافون',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      matchRe: /مقبرة الكتب المنسية|ظل الريح|لعبة الملاك|سجين السماء|متاهة الأرواح/i,
+      parts: [
+        { part: 1, title: 'ظل الريح - مقبرة الكتب المنسية', matches: ['ظل الريح'], pages: 544 },
+        { part: 2, title: 'لعبة الملاك - مقبرة الكتب المنسية', matches: ['لعبة الملاك'], pages: 608 },
+        { part: 3, title: 'سجين السماء - مقبرة الكتب المنسية', matches: ['سجين السماء'], pages: 384 },
+        { part: 4, title: 'متاهة الأرواح - مقبرة الكتب المنسية', matches: ['متاهة الأرواح', 'متاهة الارواح'], pages: 864 }
+      ]
+    },
+    {
+      id: 'robert_langdon',
+      name: 'سلسلة روبرت لانغدون',
+      author: 'Dan Brown — دان براون',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      matchRe: /شيفرة دافنشي|ملائكة وشياطين|الرمز المفقود|الجحيم.*دان|أصل.*دان براون|da vinci code|angels & demons|angels and demons|lost symbol|robert langdon/i,
+      parts: [
+        { part: 1, title: 'ملائكة وشياطين — Angels & Demons', matches: ['ملائكة وشياطين', 'angels & demons', 'angels and demons'], pages: 576 },
+        { part: 2, title: 'شيفرة دافنشي — The Da Vinci Code', matches: ['شيفرة دافنشي', 'شفرة دافنشي', 'the da vinci code', 'da vinci code'], pages: 544 },
+        { part: 3, title: 'الرمز المفقود — The Lost Symbol', matches: ['الرمز المفقود', 'lost symbol'], pages: 528 },
+        { part: 4, title: 'الجحيم (إنفيرنو) — Inferno', matches: ['الجحيم دان براون', 'الجحيم (إنفيرنو)', 'الجحيم إنفيرنو', 'الجحيم انفيرنو', 'inferno dan brown'], pages: 496 },
+        { part: 5, title: 'الأصل — Origin', matches: ['الأصل دان براون', 'الاصل دان براون', 'الأصل - دان براون', 'origin dan brown'], pages: 512 }
+      ]
+    },
+    {
+      id: 'harry_potter',
+      name: 'سلسلة هاري بوتر',
+      author: 'J.K. Rowling — ج. ك. رولينغ',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /هاري بوتر|harry potter/i,
+      parts: [
+        { part: 1, title: 'هاري بوتر وحجر الفيلسوف — Philosopher\'s Stone', matches: ['حجر الفيلسوف', 'philosopher', 'sorcerer'], pages: 310 },
+        { part: 2, title: 'هاري بوتر وحجرة الأسرار — Chamber of Secrets', matches: ['حجرة الأسرار', 'حجرة الاسرار', 'chamber of secrets'], pages: 340 },
+        { part: 3, title: 'هاري بوتر وسجين أزكابان — Prisoner of Azkaban', matches: ['سجين أزكابان', 'سجين ازكابان', 'prisoner of azkaban'], pages: 435 },
+        { part: 4, title: 'هاري بوتر وكأس النار — Goblet of Fire', matches: ['كأس النار', 'كاس النار', 'goblet of fire'], pages: 734 },
+        { part: 5, title: 'هاري بوتر وجماعة العنقاء — Order of the Phoenix', matches: ['جماعة العنقاء', 'order of the phoenix'], pages: 870 },
+        { part: 6, title: 'هاري بوتر والأمير الهجين — Half-Blood Prince', matches: ['الأمير الهجين', 'الامير الهجين', 'half-blood prince'], pages: 652 },
+        { part: 7, title: 'هاري بوتر ومقدسات الموت — Deathly Hallows', matches: ['مقدسات الموت', 'deathly hallows'], pages: 759 }
+      ]
+    },
+    {
+      id: 'middle_earth',
+      name: 'سلسلة سيد الخواتم والهوبيت',
+      author: 'J.R.R. Tolkien — تولكين',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /سيد الخواتم|الهوبيت|lord of the rings|hobbit|fellowship of the ring|two towers|return of the king/i,
+      parts: [
+        { part: 1, title: 'الهوبيت — The Hobbit', matches: ['الهوبيت', 'hobbit'], pages: 310 },
+        { part: 2, title: 'سيد الخواتم: رفقة الخاتم — The Fellowship of the Ring', matches: ['رفقة الخاتم', 'fellowship of the ring'], pages: 423 },
+        { part: 3, title: 'سيد الخواتم: البرجان — The Two Towers', matches: ['البرجان', 'two towers'], pages: 352 },
+        { part: 4, title: 'سيد الخواتم: عودة الملك — The Return of the King', matches: ['عودة الملك', 'return of the king'], pages: 416 }
+      ]
+    },
+    {
+      id: 'ice_fire',
+      name: 'سلسلة أغنية الجليد والنار',
+      author: 'George R.R. Martin — جورج مارتن',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /لعبة العروش|أغنية الجليد|song of ice and fire|game of thrones|clash of kings|storm of swords|feast for crows|dance with dragons/i,
+      parts: [
+        { part: 1, title: 'لعبة العروش — A Game of Thrones', matches: ['لعبة العروش', 'game of thrones'], pages: 835 },
+        { part: 2, title: 'صدام الملوك — A Clash of Kings', matches: ['صدام الملوك', 'clash of kings'], pages: 969 },
+        { part: 3, title: 'عاصفة السيوف — A Storm of Swords', matches: ['عاصفة السيوف', 'storm of swords'], pages: 1177 },
+        { part: 4, title: 'وليمة للغربان — A Feast for Crows', matches: ['وليمة للغربان', 'feast for crows'], pages: 976 },
+        { part: 5, title: 'رقصة مع التنانين — A Dance with Dragons', matches: ['رقصة مع التنانين', 'dance with dragons'], pages: 1040 }
+      ]
+    },
+    {
+      id: 'dune_saga',
+      name: 'سلسلة كثيب (Dune)',
+      author: 'Frank Herbert — فرانك هربرت',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /كثيب|\bdune\b/i,
+      parts: [
+        { part: 1, title: 'كثيب — Dune', matches: ['كثيب', 'dune'], pages: 658 },
+        { part: 2, title: 'مسيح كثيب — Dune Messiah', matches: ['مسيح كثيب', 'dune messiah'], pages: 336 },
+        { part: 3, title: 'ذرية كثيب — Children of Dune', matches: ['ذرية كثيب', 'children of dune'], pages: 592 },
+        { part: 4, title: 'الإمبراطور الإله لكثيب — God Emperor of Dune', matches: ['الإمبراطور الإله', 'god emperor of dune'], pages: 587 },
+        { part: 5, title: 'هراطقة كثيب — Heretics of Dune', matches: ['هراطقة كثيب', 'heretics of dune'], pages: 654 },
+        { part: 6, title: 'مقصورة كثيب — Chapterhouse: Dune', matches: ['مقصورة كثيب', 'chapterhouse'], pages: 592 }
+      ]
+    },
+    {
+      id: 'sherlock_holmes',
+      name: 'سلسلة شيرلوك هولمز',
+      author: 'Arthur Conan Doyle — آرثر كونان دويل',
+      lang: 'en',
+      cat: 'mystery_classics',
+      matchRe: /شيرلوك هولمز|sherlock holmes|study in scarlet|sign of the four|hound of the baskervilles|valley of fear/i,
+      parts: [
+        { part: 1, title: 'دراسة في اللون القرمزي — A Study in Scarlet', matches: ['اللون القرمزي', 'study in scarlet'], pages: 148 },
+        { part: 2, title: 'علامة الأربعة — The Sign of the Four', matches: ['علامة الأربعة', 'sign of the four'], pages: 164 },
+        { part: 3, title: 'مغامرات شيرلوك هولمز — The Adventures of Sherlock Holmes', matches: ['مغامرات شيرلوك هولمز', 'adventures of sherlock holmes'], pages: 312 },
+        { part: 4, title: 'مذكرات شيرلوك هولمز — The Memoirs of Sherlock Holmes', matches: ['مذكرات شيرلوك هولمز', 'memoirs of sherlock holmes'], pages: 288 },
+        { part: 5, title: 'كلب آل باسكرفيل — The Hound of the Baskervilles', matches: ['باسكرفيل', 'baskervilles'], pages: 248 },
+        { part: 6, title: 'عودة شيرلوك هولمز — The Return of Sherlock Holmes', matches: ['عودة شيرلوك هولمز', 'return of sherlock holmes'], pages: 336 },
+        { part: 7, title: 'وادي الخوف — The Valley of Fear', matches: ['وادي الخوف', 'valley of fear'], pages: 210 }
+      ]
+    },
+    {
+      id: 'hercule_poirot',
+      name: 'سلسلة تحقيقات هيركيول بوارو',
+      author: 'Agatha Christie — أجاثا كريستي',
+      lang: 'en',
+      cat: 'mystery_classics',
+      matchRe: /بوارو|poirot|ستايلز|أكرويد|اكرويد|قطار الشرق|أبجدية القتلى|على ضفاف النيل|بلاد الرافدين|roger ackroyd|orient express|death on the nile/i,
+      parts: [
+        { part: 1, title: 'قضية ستايلز الغامضة — The Mysterious Affair at Styles', matches: ['ستايلز', 'styles'], pages: 224 },
+        { part: 2, title: 'مقتل روجر أكرويد — The Murder of Roger Ackroyd', matches: ['روجر أكرويد', 'روجر اكرويد', 'roger ackroyd'], pages: 288 },
+        { part: 3, title: 'جريمة في قطار الشرق السريع — Murder on the Orient Express', matches: ['قطار الشرق', 'orient express'], pages: 256 },
+        { part: 4, title: 'أبجدية القتلى — The A.B.C. Murders', matches: ['أبجدية القتلى', 'abc murders'], pages: 252 },
+        { part: 5, title: 'موت على ضفاف النيل — Death on the Nile', matches: ['على ضفاف النيل', 'death on the nile'], pages: 336 },
+        { part: 6, title: 'جريمة في بلاد الرافدين — Murder in Mesopotamia', matches: ['بلاد الرافدين', 'murder in mesopotamia'], pages: 268 }
+      ]
+    },
+    {
+      id: 'rajol_mostahil',
+      name: 'سلسلة رجل المستحيل',
+      author: 'نبيل فاروق',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      openEnded: true,
+      matchRe: /رجل المستحيل/i,
+      parts: [
+        { part: 1, title: 'الاختفاء الغامض - رجل المستحيل #1', matches: ['الاختفاء الغامض'], pages: 128 },
+        { part: 2, title: 'سباق الموت - رجل المستحيل #2', matches: ['سباق الموت'], pages: 128 },
+        { part: 3, title: 'العميل الصامت - رجل المستحيل #3', matches: ['العميل الصامت'], pages: 128 }
+      ]
+    },
+    {
+      id: 'malaf_mostaqbal',
+      name: 'سلسلة ملف المستقبل',
+      author: 'نبيل فاروق',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      openEnded: true,
+      matchRe: /ملف المستقبل/i,
+      parts: [
+        { part: 1, title: 'أشعة الموت - ملف المستقبل #1', matches: ['أشعة الموت'], pages: 128 },
+        { part: 2, title: 'الزمن المفقود - ملف المستقبل #2', matches: ['الزمن المفقود'], pages: 128 },
+        { part: 3, title: 'الرمال الحية - ملف المستقبل #3', matches: ['الرمال الحية'], pages: 128 }
+      ]
+    },
+    {
+      id: 'sarkhat_roab',
+      name: 'سلسلة صرخة الرعب',
+      author: 'R.L. Stine — ر. ل. شتاين',
+      lang: 'ar',
+      cat: 'novels_horror_thriller',
+      openEnded: true,
+      matchRe: /صرخة الرعب|goosebumps/i,
+      parts: [
+        { part: 1, title: 'منزل الموتى - صرخة الرعب #1', matches: ['منزل الموتى'], pages: 140 },
+        { part: 2, title: 'ابق بعيداً عن القبو - صرخة الرعب #2', matches: ['القبر', 'القبو'], pages: 140 },
+        { part: 3, title: 'القناع المسكون - صرخة الرعب #3', matches: ['القناع المسكون'], pages: 140 }
+      ]
+    },
+    {
+      id: 'fantazia_ahmed',
+      name: 'سلسلة فانتازيا',
+      author: 'أحمد خالد توفيق',
+      lang: 'ar',
+      cat: 'scifi_fantasy',
+      openEnded: true,
+      matchRe: /سلسلة فانتازيا|فانتازيا\s*#?\d/i,
+      parts: [
+        { part: 1, title: 'قصة لا تنتهي - فانتازيا #1', matches: ['قصة لا تنتهي فانتازيا', 'فانتازيا 1'], pages: 128 },
+        { part: 2, title: 'حكاية من يأجوج - فانتازيا #2', matches: ['فانتازيا 2', 'حكاية من يأجوج'], pages: 128 },
+        { part: 3, title: 'شيء من حتى - فانتازيا #3', matches: ['شيء من حتى', 'فانتازيا 3'], pages: 128 }
+      ]
+    },
+    {
+      id: 'safari_ahmed',
+      name: 'سلسلة سافاري',
+      author: 'أحمد خالد توفيق',
+      lang: 'ar',
+      cat: 'novels_social_drama',
+      openEnded: true,
+      matchRe: /سلسلة سافاري|سافاري\s*#?\d|علاء عبد العظيم/i,
+      parts: [
+        { part: 1, title: 'وباء في الكاميرون - سافاري #1', matches: ['وباء في الكاميرون', 'سافاري 1'], pages: 132 },
+        { part: 2, title: 'الرقصة التي تقتل - سافاري #2', matches: ['الرقصة التي تقتل', 'سافاري 2'], pages: 132 },
+        { part: 3, title: 'القلب الذي يرى - سافاري #3', matches: ['القلب الذي يرى', 'سافاري 3'], pages: 132 }
+      ]
+    },
+    {
+      id: 'riwayat_tarikh_islam',
+      name: 'سلسلة روايات تاريخ الإسلام',
+      author: 'جرجي زيدان',
+      lang: 'ar',
+      cat: 'novels_historical',
+      matchRe: /تاريخ الإسلام.*زيدان|فتاة غسان|أرمانوسة المصرية|عذراء قريش|غادة كربلاء|الحجاج بن يوسف.*زيدان|فتح الأندلس.*زيدان|صلاح الدين الأيوبي.*زيدان|شجرة الدر.*زيدان/i,
+      parts: [
+        { part: 1, title: 'فتاة غسان', matches: ['فتاة غسان'], pages: 310 },
+        { part: 2, title: 'أرمانوسة المصرية', matches: ['أرمانوسة المصرية'], pages: 280 },
+        { part: 3, title: 'عذراء قريش', matches: ['عذراء قريش'], pages: 300 },
+        { part: 4, title: '17 رمضان', matches: ['17 رمضان'], pages: 270 },
+        { part: 5, title: 'غادة كربلاء', matches: ['غادة كربلاء'], pages: 290 },
+        { part: 6, title: 'الحجاج بن يوسف الثقفي', matches: ['الحجاج بن يوسف'], pages: 280 },
+        { part: 7, title: 'فتح الأندلس', matches: ['فتح الأندلس'], pages: 300 },
+        { part: 8, title: 'شارل وعبد الرحمن', matches: ['شارل وعبد الرحمن'], pages: 290 },
+        { part: 9, title: 'صلاح الدين الأيوبي ومكائد الحشاشين', matches: ['صلاح الدين الأيوبي'], pages: 320 },
+        { part: 10, title: 'شجرة الدر', matches: ['شجرة الدر'], pages: 295 }
+      ]
+    },
+    {
+      id: 'abqariyat_aqqad',
+      name: 'سلسلة العبقريات',
+      author: 'عباس محمود العقاد',
+      lang: 'ar',
+      cat: 'islamic_heritage',
+      matchRe: /عبقرية محمد|عبقرية الصديق|عبقرية عمر|عبقرية عثمان|عبقرية الإمام|عبقرية خالد/i,
+      parts: [
+        { part: 1, title: 'عبقرية محمد', matches: ['عبقرية محمد'], pages: 240 },
+        { part: 2, title: 'عبقرية الصديق', matches: ['عبقرية الصديق'], pages: 210 },
+        { part: 3, title: 'عبقرية عمر', matches: ['عبقرية عمر'], pages: 250 },
+        { part: 4, title: 'ذو النورين عثمان', matches: ['ذو النورين عثمان', 'عبقرية عثمان'], pages: 220 },
+        { part: 5, title: 'عبقرية الإمام علي', matches: ['عبقرية الإمام', 'عبقرية علي'], pages: 230 },
+        { part: 6, title: 'عبقرية خالد', matches: ['عبقرية خالد'], pages: 210 }
+      ]
+    },
+    {
+      id: 'malhat_falastin',
+      name: 'سلسلة الملهاة الفلسطينية',
+      author: 'إبراهيم نصر الله',
+      lang: 'ar',
+      cat: 'novels_historical',
+      matchRe: /الملهاة الفلسطينية|زمن الخيول البيضاء|أعراس آمنة|قناديل ملك الجليل|أرواح كليمنجارو|طفل الممحاة/i,
+      parts: [
+        { part: 1, title: 'قناديل ملك الجليل', matches: ['قناديل ملك الجليل'], pages: 480 },
+        { part: 2, title: 'زمن الخيول البيضاء', matches: ['زمن الخيول البيضاء'], pages: 512 },
+        { part: 3, title: 'أعراس آمنة', matches: ['أعراس آمنة'], pages: 280 },
+        { part: 4, title: 'ظلال المفاتيح', matches: ['ظلال المفاتيح'], pages: 240 },
+        { part: 5, title: 'أرواح كليمنجارو', matches: ['أرواح كليمنجارو'], pages: 360 }
+      ]
+    },
+    {
+      id: 'mosteghanemi_trilogy',
+      name: 'ثلاثية أحلام مستغانمي (الذاكرة والجسد)',
+      author: 'أحلام مستغانمي',
+      lang: 'ar',
+      cat: 'arabic_novels',
+      matchRe: /ذاكرة الجسد|فوضى الحواس|عابر سرير/i,
+      parts: [
+        { part: 1, title: 'ذاكرة الجسد', matches: ['ذاكرة الجسد'], pages: 408 },
+        { part: 2, title: 'فوضى الحواس', matches: ['فوضى الحواس'], pages: 384 },
+        { part: 3, title: 'عابر سرير', matches: ['عابر سرير'], pages: 344 }
+      ]
+    },
+    {
+      id: 'layla_fi_jahannam',
+      name: 'سلسلة ليلة في جهنم',
+      author: 'حسن الجندي',
+      lang: 'ar',
+      cat: 'novels_horror_thriller',
+      matchRe: /ليلة في جهنم|منزل أبو خطوة|رصد.*الجندي|أيام مع الباشا/i,
+      parts: [
+        { part: 1, title: 'ليلة في جهنم: منزل أبو خطوة', matches: ['منزل أبو خطوة', 'منزل ابو خطوة'], pages: 288 },
+        { part: 2, title: 'ليلة في جهنم: الرصد', matches: ['الرصد', 'ليلة في جهنم 2'], pages: 296 },
+        { part: 3, title: 'ليلة في جهنم: أيام مع الباشا', matches: ['أيام مع الباشا', 'ليلة في جهنم 3'], pages: 320 }
+      ]
+    },
+    {
+      id: 'wahaj_banafsaj',
+      name: 'ثنائية وهج البنفسج',
+      author: 'أسامة المسلم',
+      lang: 'ar',
+      cat: 'arabic_novels',
+      matchRe: /وهج البنفسج/i,
+      parts: [
+        { part: 1, title: 'وهج البنفسج — الجزء الأول', matches: ['وهج البنفسج'], pages: 312 },
+        { part: 2, title: 'وهج البنفسج 2 — الجزء الثاني', matches: ['وهج البنفسج 2'], pages: 336 }
+      ]
+    },
+    {
+      id: 'sakhab_khasf',
+      name: 'ثنائية صخب الخسف',
+      author: 'أسامة المسلم',
+      lang: 'ar',
+      cat: 'novels_horror_thriller',
+      matchRe: /صخب الخسف/i,
+      parts: [
+        { part: 1, title: 'صخب الخسف — الجزء الأول', matches: ['صخب الخسف'], pages: 368 },
+        { part: 2, title: 'صخب الخسف 2 — الجزء الثاني', matches: ['صخب الخسف 2'], pages: 352 }
+      ]
+    },
+    {
+      id: 'moghameron_5',
+      name: 'سلسلة المغامرون الخمسة',
+      author: 'محمود سالم',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      openEnded: true,
+      matchRe: /المغامرون الخمسة/i,
+      parts: [
+        { part: 1, title: 'لغز الكوخ المحترق - المغامرون الخمسة #1', matches: ['لغز الكوخ المحترق'], pages: 112 },
+        { part: 2, title: 'لغز البيت الخفي - المغامرون الخمسة #2', matches: ['لغز البيت الخفي'], pages: 112 },
+        { part: 3, title: 'لغز الرسائل الغامضة - المغامرون الخمسة #3', matches: ['لغز الرسائل الغامضة'], pages: 112 }
+      ]
+    },
+    {
+      id: 'shayatin_13',
+      name: 'سلسلة الشياطين الـ 13',
+      author: 'محمود سالم',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      openEnded: true,
+      matchRe: /الشياطين الـ?\s*13|الشياطين الثلاثة عشر/i,
+      parts: [
+        { part: 1, title: 'أبطال الجزيرة الغامضة - الشياطين الـ 13 #1', matches: ['أبطال الجزيرة الغامضة', 'الشياطين 13'], pages: 120 },
+        { part: 2, title: 'الرصاصة الفضية - الشياطين الـ 13 #2', matches: ['الرصاصة الفضية'], pages: 120 },
+        { part: 3, title: 'لغز القلعة السوداء - الشياطين الـ 13 #3', matches: ['لغز القلعة السوداء'], pages: 120 }
+      ]
+    },
+    {
+      id: 'maktab_19',
+      name: 'سلسلة المكتب رقم 19',
+      author: 'شريف شوقي',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      openEnded: true,
+      matchRe: /المكتب رقم 19/i,
+      parts: [
+        { part: 1, title: 'الزائر الغامض - المكتب رقم 19 #1', matches: ['الزائر الغامض'], pages: 128 },
+        { part: 2, title: 'جزيرة الشيطان - المكتب رقم 19 #2', matches: ['جزيرة الشيطان'], pages: 128 },
+        { part: 3, title: 'الصقر الذهبي - المكتب رقم 19 #3', matches: ['الصقر الذهبي'], pages: 128 }
+      ]
+    },
+    {
+      id: 'alam_almaarifa',
+      name: 'سلسلة عالم المعرفة الثقافية',
+      author: 'المجلس الوطني للثقافة',
+      lang: 'ar',
+      cat: 'history_thought',
+      openEnded: true,
+      matchRe: /عالم المعرفة/i,
+      parts: [
+        { part: 1, title: 'الحضارة - عالم المعرفة #1', matches: ['عالم المعرفة 1', 'الحضارة عالم المعرفة'], pages: 280 },
+        { part: 2, title: 'اتجاهات الشعر العربي المعاصر - عالم المعرفة #2', matches: ['اتجاهات الشعر العربي المعاصر'], pages: 260 },
+        { part: 3, title: 'التفكير العلمي - فؤاد زكريا (عالم المعرفة)', matches: ['التفكير العلمي فؤاد زكريا'], pages: 310 }
+      ]
+    },
+    {
+      id: 'psych_awareness_series',
+      name: 'سلسلة الوعي النفسي والعلاقات',
+      author: 'د. محمد طه',
+      lang: 'ar',
+      cat: 'psychology_habits',
+      matchRe: /الخروج عن النص|علاقات خطرة|لأ بطعم الفلامنكو|ذكر شرقي منقرض/i,
+      parts: [
+        { part: 1, title: 'الخروج عن النص', matches: ['الخروج عن النص'], pages: 272 },
+        { part: 2, title: 'علاقات خطرة', matches: ['علاقات خطرة'], pages: 248 },
+        { part: 3, title: 'لأ بطعم الفلامنكو', matches: ['لأ بطعم الفلامنكو', 'بطعم الفلامنكو'], pages: 296 },
+        { part: 4, title: 'ذكر شرقي منقرض', matches: ['ذكر شرقي منقرض'], pages: 232 }
+      ]
+    },
+    {
+      id: 'recovery_emad_series',
+      name: 'سلسلة التعافي والعلاقات النفسية',
+      author: 'د. عماد رشاد عثمان',
+      lang: 'ar',
+      cat: 'psychology_habits',
+      matchRe: /أحببت وغداً|ممتلئ بالفراغ|أبي الذي أكره|اقتحام الخلوة/i,
+      parts: [
+        { part: 1, title: 'أحببت وغداً', matches: ['أحببت وغدا', 'أحببت وغداً'], pages: 288 },
+        { part: 2, title: 'ممتلئ بالفراغ', matches: ['ممتلئ بالفراغ'], pages: 272 },
+        { part: 3, title: 'أبي الذي أكره', matches: ['أبي الذي أكره'], pages: 296 },
+        { part: 4, title: 'اقتحام الخلوة', matches: ['اقتحام الخلوة'], pages: 240 }
+      ]
+    },
+    {
+      id: 'miss_marple',
+      name: 'سلسلة الآنسة ماربل',
+      author: 'Agatha Christie — أجاثا كريستي',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      matchRe: /الآنسة ماربل|miss marple|جريمة في بيت الكاهن|جثة في المكتبة|إعلان عن جريمة/i,
+      parts: [
+        { part: 1, title: 'جريمة في بيت الكاهن — The Murder at the Vicarage', matches: ['جريمة في بيت الكاهن', 'murder at the vicarage'], pages: 288 },
+        { part: 2, title: 'جثة في المكتبة — The Body in the Library', matches: ['جثة في المكتبة', 'body in the library'], pages: 224 },
+        { part: 3, title: 'إعلان عن جريمة — A Murder Is Announced', matches: ['إعلان عن جريمة', 'murder is announced'], pages: 288 }
+      ]
+    },
+    {
+      id: 'arsene_lupin',
+      name: 'سلسلة أرسين لوبين اللص الظريف',
+      author: 'Maurice Leblanc — موريس لوبلان',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      matchRe: /أرسين لوبين|ارسين لوبين|arsene lupin/i,
+      parts: [
+        { part: 1, title: 'أرسين لوبين اللص الظريف', matches: ['اللص الظريف', 'gentleman burglar'], pages: 240 },
+        { part: 2, title: 'أرسين لوبين ضد هيرلوك شولمز', matches: ['ضد هيرلوك شولمز', 'herlock sholmes'], pages: 256 },
+        { part: 3, title: 'الإبرة المجوفة — The Hollow Needle', matches: ['الإبرة المجوفة', 'hollow needle'], pages: 264 }
+      ]
+    },
+    {
+      id: 'hunger_games',
+      name: 'ثلاثية مباريات الجوع',
+      author: 'Suzanne Collins — سوزان كولينز',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /مباريات الجوع|ألعاب الجوع|hunger games|catching fire|mockingjay/i,
+      parts: [
+        { part: 1, title: 'مباريات الجوع — The Hunger Games', matches: ['مباريات الجوع', 'ألعاب الجوع', 'hunger games'], pages: 374 },
+        { part: 2, title: 'ألسنة اللهب — Catching Fire', matches: ['ألسنة اللهب', 'catching fire'], pages: 391 },
+        { part: 3, title: 'الطائر المقلد — Mockingjay', matches: ['الطائر المقلد', 'mockingjay'], pages: 390 }
+      ]
+    },
+    {
+      id: 'witcher_saga',
+      name: 'سلسلة الساحر — The Witcher',
+      author: 'Andrzej Sapkowski',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /the witcher|last wish|blood of elves|sword of destiny|الساحر ويتشر/i,
+      parts: [
+        { part: 1, title: 'الأمنية الأخيرة — The Last Wish', matches: ['الأمنية الأخيرة', 'last wish'], pages: 384 },
+        { part: 2, title: 'سيف القدر — Sword of Destiny', matches: ['سيف القدر', 'sword of destiny'], pages: 400 },
+        { part: 3, title: 'دماء الجان — Blood of Elves', matches: ['دماء الجان', 'blood of elves'], pages: 398 }
+      ]
+    },
+    {
+      id: 'narnia_chronicles',
+      name: 'سجلات نارنيا — The Chronicles of Narnia',
+      author: 'C.S. Lewis — سي. إس. لويس',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /نارنيا|narnia/i,
+      parts: [
+        { part: 1, title: 'الأسد والساحرة وخزانة الملابس — The Lion, the Witch and the Wardrobe', matches: ['الأسد والساحرة', 'lion, the witch'], pages: 208 },
+        { part: 2, title: 'الأمير قزوين — Prince Caspian', matches: ['الأمير قزوين', 'prince caspian'], pages: 240 },
+        { part: 3, title: 'رحلة داون تريدر — The Voyage of the Dawn Treader', matches: ['داون تريدر', 'dawn treader'], pages: 256 }
+      ]
+    },
+    {
+      id: 'percy_jackson',
+      name: 'سلسلة بيرسي جاكسون والأوليمبيون',
+      author: 'Rick Riordan — ريك ريوردان',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /بيرسي جاكسون|percy jackson|lightning thief|sea of monsters/i,
+      parts: [
+        { part: 1, title: 'سارق البرق — The Lightning Thief', matches: ['سارق البرق', 'lightning thief'], pages: 377 },
+        { part: 2, title: 'بحر الوحوش — The Sea of Monsters', matches: ['بحر الوحوش', 'sea of monsters'], pages: 279 },
+        { part: 3, title: 'لعنة التيتان — The Titan\'s Curse', matches: ['لعنة التيتان', 'titan\'s curse'], pages: 312 }
+      ]
+    },
+    {
+      id: 'foundation_asimov',
+      name: 'سلسلة المؤسسة — Foundation',
+      author: 'Isaac Asimov — إسحاق عظيموف',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /foundation and empire|second foundation|المؤسسة والإمبراطورية|المؤسسة الثانية|\bfoundation\b/i,
+      parts: [
+        { part: 1, title: 'المؤسسة — Foundation', matches: ['المؤسسة', 'foundation'], pages: 296 },
+        { part: 2, title: 'المؤسسة والإمبراطورية — Foundation and Empire', matches: ['المؤسسة والإمبراطورية', 'foundation and empire'], pages: 304 },
+        { part: 3, title: 'المؤسسة الثانية — Second Foundation', matches: ['المؤسسة الثانية', 'second foundation'], pages: 288 }
+      ]
+    },
+    {
+      id: 'maze_runner',
+      name: 'سلسلة متاهة العداء — Maze Runner',
+      author: 'James Dashner',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /maze runner|scorch trials|death cure|عداء المتاهة/i,
+      parts: [
+        { part: 1, title: 'عداء المتاهة — The Maze Runner', matches: ['عداء المتاهة', 'maze runner'], pages: 375 },
+        { part: 2, title: 'تجارب الحرق — The Scorch Trials', matches: ['تجارب الحرق', 'scorch trials'], pages: 360 },
+        { part: 3, title: 'علاج الموت — The Death Cure', matches: ['علاج الموت', 'death cure'], pages: 325 }
+      ]
+    },
+    {
+      id: 'dark_tower',
+      name: 'سلسلة برج الظلام — The Dark Tower',
+      author: 'Stephen King — ستيفن كينج',
+      lang: 'en',
+      cat: 'novels_horror_thriller',
+      matchRe: /برج الظلام|dark tower|gunslinger/i,
+      parts: [
+        { part: 1, title: 'حامل السلاح — The Gunslinger', matches: ['حامل السلاح', 'gunslinger'], pages: 288 },
+        { part: 2, title: 'اجتذاب الثلاثة — The Drawing of the Three', matches: ['drawing of the three'], pages: 463 },
+        { part: 3, title: 'الأراضي اليباب — The Waste Lands', matches: ['waste lands'], pages: 608 }
+      ]
+    },
+    {
+      id: 'mistborn_saga',
+      name: 'ثلاثية ميستبورن — Mistborn',
+      author: 'Brandon Sanderson',
+      lang: 'en',
+      cat: 'scifi_fantasy',
+      matchRe: /mistborn|well of ascension|hero of ages/i,
+      parts: [
+        { part: 1, title: 'الإمبراطورية الأخيرة — The Final Empire', matches: ['final empire', 'mistborn'], pages: 541 },
+        { part: 2, title: 'بئر الصعود — The Well of Ascension', matches: ['well of ascension'], pages: 590 },
+        { part: 3, title: 'بطل العصور — The Hero of Ages', matches: ['hero of ages'], pages: 572 }
+      ]
+    },
+    {
+      id: 'jules_verne_voyages',
+      name: 'سلسلة الرحلات الاستثنائية — جول فيرن',
+      author: 'Jules Verne — جول فيرن',
+      lang: 'ar',
+      cat: 'mystery_classics',
+      matchRe: /حول العالم في ثمانين يوما|عشرون ألف فرسخ|رحلة إلى مركز الأرض|twenty thousand leagues|around the world in eighty days/i,
+      parts: [
+        { part: 1, title: 'رحلة إلى مركز الأرض', matches: ['رحلة إلى مركز الأرض', 'journey to the center of the earth'], pages: 240 },
+        { part: 2, title: 'عشرون ألف فرسخ تحت الماء', matches: ['عشرون ألف فرسخ', 'twenty thousand leagues'], pages: 420 },
+        { part: 3, title: 'حول العالم في ثمانين يوماً', matches: ['حول العالم في ثمانين يوما', 'around the world in eighty days'], pages: 260 }
+      ]
+    },
+    {
+      id: 'alf_layla',
+      name: 'سلسلة ألف ليلة وليلة (الطبعة الكاملة)',
+      author: 'التراث القصصي العربي',
+      lang: 'ar',
+      cat: 'arabic_novels',
+      matchRe: /ألف ليلة وليلة|الف ليلة وليلة/i,
+      parts: [
+        { part: 1, title: 'ألف ليلة وليلة — المجلد الأول', matches: ['ألف ليلة وليلة 1', 'الف ليلة وليلة 1', 'ألف ليلة وليلة'], pages: 480 },
+        { part: 2, title: 'ألف ليلة وليلة — المجلد الثاني', matches: ['ألف ليلة وليلة 2', 'الف ليلة وليلة 2'], pages: 490 },
+        { part: 3, title: 'ألف ليلة وليلة — المجلد الثالث', matches: ['ألف ليلة وليلة 3', 'الف ليلة وليلة 3'], pages: 470 },
+        { part: 4, title: 'ألف ليلة وليلة — المجلد الرابع', matches: ['ألف ليلة وليلة 4', 'الف ليلة وليلة 4'], pages: 500 }
+      ]
+    }
+  ];
+
+  // Register every series directly inside SUBCATEGORIES for discoverability
+  (function syncSeriesSubcategories() {
+    SUBCATEGORIES.book_series = BOOK_SERIES.map(s => s.name);
+    for (let i = 0; i < BOOK_SERIES.length; i++) {
+      const s = BOOK_SERIES[i];
+      if (!s.cat) continue;
+      if (!Array.isArray(SUBCATEGORIES[s.cat])) SUBCATEGORIES[s.cat] = [];
+      if (!SUBCATEGORIES[s.cat].includes(s.name)) {
+        SUBCATEGORIES[s.cat].push(s.name);
+      }
+    }
+  })();
+
+  const SERIES_BY_ID = new Map(BOOK_SERIES.map(s => [s.id, s]));
+  const SERIES_BY_NORM_NAME = new Map(BOOK_SERIES.map(s => [normVaultKey(s.name), s]));
+  const INITIAL_CURATED = CURATED.slice();
+  for (let i = 0; i < BOOK_SERIES.length; i++) {
+    const ser = BOOK_SERIES[i];
+    ser._authToks = ser.author ? normVaultKey(ser.author).split(' ').filter(t => t.length >= 3) : [];
+    if (Array.isArray(ser.parts)) {
+      for (let p = 0; p < ser.parts.length; p++) {
+        const pt = ser.parts[p];
+        pt._normMatches = (pt.matches || []).map(mk => normVaultKey(mk)).filter(Boolean);
+      }
+    }
+  }
+
+  function getAllSeries() {
+    if (!VAULT_SERIES.length) return BOOK_SERIES.slice();
+    const out = BOOK_SERIES.slice();
+    const seenNames = new Set(BOOK_SERIES.map(s => normVaultKey(s.name)));
+    for (let i = 0; i < VAULT_SERIES.length; i++) {
+      const vs = VAULT_SERIES[i];
+      const nk = normVaultKey(vs.name);
+      if (nk && seenNames.has(nk)) continue;
+      if (nk) seenNames.add(nk);
+      out.push(vs);
+    }
+    return out;
+  }
+
+  function findSeriesMeta(keyOrName) {
+    if (!keyOrName) return null;
+    const raw = String(keyOrName).trim();
+    if (SERIES_BY_ID.has(raw)) return SERIES_BY_ID.get(raw);
+    if (VAULT_SERIES_BY_ID.has(raw)) return VAULT_SERIES_BY_ID.get(raw);
+    const nk = normVaultKey(raw);
+    if (SERIES_BY_NORM_NAME.has(nk)) return SERIES_BY_NORM_NAME.get(nk);
+    if (VAULT_SERIES_BY_NORM.has(nk)) return VAULT_SERIES_BY_NORM.get(nk);
+    for (let i = 0; i < BOOK_SERIES.length; i++) {
+      const s = BOOK_SERIES[i];
+      if (s.matchRe && (s.matchRe.test(raw) || s.matchRe.test(nk))) return s;
+    }
+    return null;
+  }
+
+  function extractPartNumFromText(text) {
+    const t = String(text || '');
+    const m = t.match(/#\s*(\d{1,3})|(?:الجزء|جزء|كتاب|ج)\s*(\d{1,3}|الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن)|[-–(]\s*(\d{1,2})\s*[)-]?$|\s(\d{1,2})$/);
+    if (!m) return 0;
+    const tok = m[1] || m[2] || m[3] || m[4] || '';
+    const ord = { 'الأول': 1, 'الاول': 1, 'الثاني': 2, 'الثالث': 3, 'الرابع': 4, 'الخامس': 5, 'السادس': 6, 'السابع': 7, 'الثامن': 8 };
+    const n = ord[tok] || Number(tok) || 0;
+    return (n > 0 && n <= 120) ? n : 0;
+  }
+
+  function getBookNormAuthor(book) {
+    if (!book) return '';
+    if (book._aNorm !== undefined) return book._aNorm;
+    const rawAuth = String(book.author || '').trim();
+    if (!rawAuth || /^(?:author|مؤلف غير محدد|مؤلف عربي|غير معروف)$/i.test(rawAuth)) {
+      book._aNorm = '';
+      return '';
+    }
+    const na = book._nvAuthor || (book._nvAuthor = normVaultKey(rawAuth));
+    book._aNorm = (na && na.length >= 3) ? na : '';
+    return book._aNorm;
+  }
+
+  function seriesAuthorCompatible(ser, book) {
+    if (!ser || !ser.author || !book) return true;
+    const bAuth = getBookNormAuthor(book);
+    if (!bAuth) return true;
+    const sToks = ser._authToks || (ser._authToks = normVaultKey(ser.author).split(' ').filter(t => t.length >= 3));
+    if (!sToks.length) return true;
+    for (let i = 0; i < sToks.length; i++) {
+      if (bAuth.includes(sToks[i])) return true;
+    }
+    return false;
+  }
+
+  function hasExactSeriesAuthor(ser, book) {
+    if (!ser || !ser.author || !book) return false;
+    const bAuth = getBookNormAuthor(book);
+    if (!bAuth) return false;
+    const sToks = ser._authToks || (ser._authToks = normVaultKey(ser.author).split(' ').filter(t => t.length >= 3));
+    for (let i = 0; i < sToks.length; i++) {
+      if (bAuth.includes(sToks[i])) return true;
+    }
+    return false;
+  }
+
+  const SER_PREFIX_HIT_RE = /(?:بساتين عربستان|مملكة البلاغة|أرض زيكولا|قواعد جارتين|البحور السبعة|ما وراء الطبيعة|مخطوطة بن إسحاق|رجل المستحيل|ملف المستقبل|صرخة الرعب|ثلاثية غرناطة|مقبرة الكتب المنسية|هاري بوتر|سيد الخواتم|شيرلوك هولمز|harry potter|lord of the rings|sherlock holmes|dune)/i;
+
+  function seriesPartMatchesNorm(ser, book, tNorm, nm) {
+    if (!nm || nm.length < 2) return false;
+    if (nm === 'لج') return tNorm === 'لج' || /^لج(?:\s|$)/.test(tNorm);
+    if (tNorm === nm || tNorm.startsWith(nm + ' ')) return true;
+    if (!tNorm.includes(nm)) return false;
+    return hasExactSeriesAuthor(ser, book) || SER_PREFIX_HIT_RE.test(String(book && book.title || ''));
+  }
+
+  function seriesPartMatchesTitle(ser, book, tNorm, mk) {
+    return seriesPartMatchesNorm(ser, book, tNorm, normVaultKey(mk));
+  }
+
+  function matchBookAgainstSingleSeries(ser, raw) {
+    if (!ser || !raw || !raw.title) return 0;
+    if (raw.id && VAULT_SERIES_ITEM_MAP.has(raw.id)) {
+      const vInfo = VAULT_SERIES_ITEM_MAP.get(raw.id);
+      return (vInfo && vInfo.seriesKey === ser.id) ? (vInfo.seriesPart || -1) : 0;
+    }
+    if (raw.seriesKey === ser.id) {
+      return raw.seriesPart || extractPartNumFromText(raw.title) || extractPartNumFromText(raw.series) || -1;
+    }
+    if (!seriesAuthorCompatible(ser, raw)) return 0;
+    const tNorm = raw._tNorm || (raw._tNorm = normVaultKey(raw.title));
+    if (ser.parts && ser.parts.length) {
+      for (let p = 0; p < ser.parts.length; p++) {
+        const pt = ser.parts[p];
+        const nms = pt._normMatches || [];
+        for (let m = 0; m < nms.length; m++) {
+          if (seriesPartMatchesNorm(ser, raw, tNorm, nms[m])) return pt.part;
+        }
+      }
+    }
+    if (ser.matchRe && hasExactSeriesAuthor(ser, raw) && (ser.matchRe.test(raw.title) || ser.matchRe.test(tNorm))) {
+      return extractPartNumFromText(raw.title) || -1;
+    }
+    return 0;
+  }
+
+  function detectBookSeries(book) {
+    if (!book || !book.title) return null;
+    if (book._seriesChecked) return book._seriesInfo || null;
+    if (book._seriesInfo) return book._seriesInfo;
+    if (book.id && VAULT_SERIES_ITEM_MAP.has(book.id)) {
+      const vInfo = VAULT_SERIES_ITEM_MAP.get(book.id);
+      book._seriesInfo = vInfo;
+      book._seriesChecked = true;
+      book.seriesKey = vInfo.seriesKey;
+      book.seriesName = vInfo.seriesName;
+      book.seriesPart = vInfo.seriesPart;
+      book.seriesTotal = vInfo.totalParts;
+      book.series = vInfo.seriesName + ' #' + vInfo.seriesPart;
+      return vInfo;
+    }
+    const titleStr = String(book.title || '');
+    const tNorm = book._tNorm || (book._tNorm = normVaultKey(titleStr));
+    let ser = null;
+    let part = 0;
+    if (book.seriesKey && SERIES_BY_ID.has(book.seriesKey)) {
+      const candS = SERIES_BY_ID.get(book.seriesKey);
+      if (seriesAuthorCompatible(candS, book)) ser = candS;
+    }
+    if (!ser && book.series) {
+      const sClean = String(book.series).replace(/#\d+.*$/, '').trim();
+      const candS = findSeriesMeta(sClean);
+      if (candS && seriesAuthorCompatible(candS, book)) {
+        ser = candS;
+        part = extractPartNumFromText(book.series);
+      }
+    }
+    if (!ser) {
+      for (let i = 0; i < BOOK_SERIES.length; i++) {
+        const s = BOOK_SERIES[i];
+        if (!seriesAuthorCompatible(s, book)) continue;
+        let hit = false;
+        if (s.parts && s.parts.length) {
+          for (let p = 0; p < s.parts.length; p++) {
+            const pt = s.parts[p];
+            const nms = pt._normMatches || [];
+            for (let m = 0; m < nms.length; m++) {
+              if (seriesPartMatchesNorm(s, book, tNorm, nms[m])) {
+                ser = s;
+                part = pt.part;
+                hit = true;
+                break;
+              }
+            }
+            if (hit) break;
+          }
+        }
+        if (hit) break;
+        if (hasExactSeriesAuthor(s, book) && s.matchRe && (s.matchRe.test(titleStr) || s.matchRe.test(tNorm))) {
+          ser = s;
+          break;
+        }
+      }
+    }
+    if (ser && !part && ser.parts && ser.parts.length) {
+      for (let p = 0; p < ser.parts.length; p++) {
+        const pt = ser.parts[p];
+        const nms = pt._normMatches || [];
+        for (let m = 0; m < nms.length; m++) {
+          if (seriesPartMatchesNorm(ser, book, tNorm, nms[m])) {
+            part = pt.part;
+            break;
+          }
+        }
+        if (part) break;
+      }
+    }
+    if (ser && !part) {
+      part = extractPartNumFromText(titleStr) || extractPartNumFromText(book.series);
+    }
+    if (ser) {
+      const info = {
+        seriesKey: ser.id,
+        seriesName: ser.name,
+        seriesPart: part || 0,
+        totalParts: ser.openEnded ? 0 : (ser.parts ? ser.parts.length : 0),
+        catId: ser.cat,
+        author: ser.author,
+      };
+      book._seriesInfo = info;
+      book._seriesChecked = true;
+      book.seriesKey = info.seriesKey;
+      book.seriesName = info.seriesName;
+      book.seriesPart = info.seriesPart;
+      book.seriesTotal = info.totalParts;
+      book.series = info.seriesName + (info.seriesPart ? (' #' + info.seriesPart) : '');
+      return info;
+    }
+    book._seriesChecked = true;
+    return null;
+  }
+
+  function scoreSeriesEditionQuality(b, ser) {
+    if (!b) return -999;
+    let sc = 0;
+    const dl = String(b.dlUrl || '');
+    if (dl && !/t\.me\/|scribd\.com\/search/i.test(dl)) sc += 320;
+    else if (b.url && !b._fromVault) sc += 200;
+    if (b.cover && /^https?:\/\//i.test(String(b.cover))) sc += 180;
+    if (!b._fromVault && b.id && !String(b.id).startsWith('cur_v_')) sc += 130;
+    if (ser && seriesAuthorCompatible(ser, b)) sc += 90;
+    const sumLen = String(b.summary || b.desc || '').length;
+    if (sumLen > 60 && !String(b.desc || '').includes('نسخة رقمية موثقة جاهزة للتحميل')) sc += 80;
+    sc += Number(b.grRating || 0) * 26;
+    sc += Math.min(85, Number(b.fame || 0) * 0.75);
+    const fmt = String(b.format || '').toLowerCase();
+    if (fmt.includes('epub') && fmt.includes('pdf')) sc += 45;
+    else if (fmt.includes('pdf') || fmt.includes('epub')) sc += 30;
+    if (/مصور|scan|pdf$/i.test(String(b.title || ''))) sc -= 40;
+    if (/رواياتي$/i.test(String(b.title || '').trim())) sc -= 75;
+    if (/[\u0900-\u0DFF\u4E00-\u9FFF]/.test(String(b.title || ''))) sc -= 600;
+    return sc;
+  }
+
+  function pickBestSeriesEdition(candidates, ser) {
+    if (!candidates || !candidates.length) return null;
+    const sorted = candidates.slice().sort((a, b) => scoreSeriesEditionQuality(b, ser) - scoreSeriesEditionQuality(a, ser));
+    const win = Object.assign({}, sorted[0]);
+    const sources = [];
+    const seenSrc = new Set();
+    for (let i = 0; i < sorted.length; i++) {
+      const c = sorted[i];
+      if (!win.cover && c.cover) win.cover = c.cover;
+      if (!win.dlUrl && c.dlUrl) {
+        win.dlUrl = c.dlUrl;
+        if (!win.url && c.url) win.url = c.url;
+      }
+      if ((!win.grRating || c.grRating > win.grRating) && c.grRating > 0) {
+        win.grRating = c.grRating;
+        win.grRatingsCount = c.grRatingsCount || win.grRatingsCount || 0;
+      }
+      if ((!win.summary || win.summary.length < 40) && c.summary && c.summary.length > 40) win.summary = c.summary;
+      if ((!win.desc || win.desc.length < 40) && c.desc && c.desc.length > 40) win.desc = c.desc;
+      if (c.source && !seenSrc.has(c.source)) {
+        seenSrc.add(c.source);
+        sources.push(c.source);
+      }
+    }
+    win._variantCount = Math.max(Number(win._variantCount || 1), sorted.length);
+    win._sourceNames = sources.length ? sources : (win.source ? [win.source] : []);
+    win._bestEdition = true;
+    return win;
+  }
+
+  function stripSeriesNoisySuffix(title) {
+    return normVaultKey(
+      String(title || '')
+        .replace(/\s*[-–—]\s*سلسلة\s+.*$/i, '')
+        .replace(/\(.*?سلسلة.*?\)/gi, '')
+        .replace(/\s+#\d+$/g, '')
+    );
+  }
+
+  const SERIES_ORDERED_CACHE = new Map();
+  const SERIES_PREVIEW_CACHE = new Map();
+  const AUTHOR_WORKS_CACHE = new Map();
+
+  function getSeriesPreviewBooks(seriesKeyOrName, maxCount) {
+    const ser = findSeriesMeta(seriesKeyOrName);
+    if (!ser) return [];
+    const cap = Math.max(1, Number(maxCount) || 3);
+    if (SERIES_ORDERED_CACHE.has(ser.id)) {
+      return SERIES_ORDERED_CACHE.get(ser.id).slice(0, cap);
+    }
+    if (SERIES_PREVIEW_CACHE.has(ser.id)) {
+      return SERIES_PREVIEW_CACHE.get(ser.id).slice(0, cap);
+    }
+    if (ser._fromVaultSeries && Array.isArray(ser.vaultParts)) {
+      const vPreview = [];
+      for (let i = 0; i < ser.vaultParts.length && vPreview.length < cap; i++) {
+        const vp = ser.vaultParts[i];
+        if (!vp || !Array.isArray(vp.ref)) continue;
+        const bRaw = vp.ref[0] === 'p'
+          ? materializePackBook(vp.ref[1])
+          : VAULT_ROW_BY_ID.get('cur_v_' + vp.ref[1]);
+        if (bRaw) vPreview.push(bRaw);
+      }
+      if (PACK_STORE && vPreview.length) SERIES_PREVIEW_CACHE.set(ser.id, vPreview);
+      return vPreview;
+    }
+
+    const pickedByPart = new Map();
+    const extras = [];
+    for (let i = 0; i < INITIAL_CURATED.length; i++) {
+      const raw = INITIAL_CURATED[i];
+      if (!raw || !raw.title) continue;
+      const part = matchBookAgainstSingleSeries(ser, raw);
+      if (!part) continue;
+      if (part > 0) {
+        const prev = pickedByPart.get(part);
+        const hasCov = Boolean(raw.cover && /^https?:\/\//i.test(String(raw.cover)));
+        const prevCov = Boolean(prev && prev.cover && /^https?:\/\//i.test(String(prev.cover)));
+        if (!prev || (!prevCov && hasCov)) pickedByPart.set(part, raw);
+      } else if (extras.length < cap) {
+        extras.push(raw);
+      }
+    }
+
+    const preview = [];
+    if (ser.parts && ser.parts.length) {
+      for (let p = 0; p < ser.parts.length && preview.length < cap; p++) {
+        const pt = ser.parts[p];
+        const hit = pickedByPart.get(pt.part);
+        if (hit) {
+          preview.push(hit);
+        } else {
+          preview.push({
+            id: 'ser_' + ser.id + '_p' + pt.part,
+            title: pt.title,
+            author: ser.author,
+            lang: ser.lang || 'ar',
+            cat: ser.cat || 'arabic_novels',
+            pages: pt.pages || 280,
+          });
+        }
+      }
+    }
+    for (let i = 0; i < extras.length && preview.length < cap; i++) {
+      preview.push(extras[i]);
+    }
+    SERIES_PREVIEW_CACHE.set(ser.id, preview);
+    return preview.slice(0, cap);
+  }
+
+  function getSeriesBooksOrdered(seriesKeyOrName) {
+    const ser = findSeriesMeta(seriesKeyOrName);
+    if (!ser) return [];
+    if (SERIES_ORDERED_CACHE.has(ser.id)) return SERIES_ORDERED_CACHE.get(ser.id);
+    if (ser._fromVaultSeries && Array.isArray(ser.vaultParts)) {
+      const vOrdered = [];
+      const tot = ser.vaultParts.length;
+      for (let i = 0; i < ser.vaultParts.length; i++) {
+        const vp = ser.vaultParts[i];
+        if (!vp || !Array.isArray(vp.ref)) continue;
+        const bRaw = vp.ref[0] === 'p'
+          ? materializePackBook(vp.ref[1])
+          : VAULT_ROW_BY_ID.get('cur_v_' + vp.ref[1]);
+        if (!bRaw) continue;
+        const win = Object.assign({}, bRaw);
+        const pNum = Number(vp.part) || (i + 1);
+        win.seriesKey = ser.id;
+        win.seriesName = ser.name;
+        win.seriesPart = pNum;
+        win.seriesTotal = tot;
+        win.series = ser.name + ' #' + pNum;
+        win._seriesOrderLabel = 'الجزء ' + pNum + ' من ' + tot;
+        win._bestEdition = true;
+        win._bestEditionBadge = 'أفضل نسخة';
+        vOrdered.push(win);
+      }
+      if (PACK_STORE) SERIES_ORDERED_CACHE.set(ser.id, vOrdered);
+      return vOrdered;
+    }
+    const partBuckets = new Map();
+    const extraBuckets = new Map();
+
+    const seenCuratedRefs = new Set();
+    const considerBook = (raw) => {
+      if (!raw || !raw.title || seenCuratedRefs.has(raw)) return;
+      seenCuratedRefs.add(raw);
+      const mPart = matchBookAgainstSingleSeries(ser, raw);
+      if (!mPart) return;
+      const matchedPart = mPart > 0 ? mPart : 0;
+      if (matchedPart > 0) {
+        let arr = partBuckets.get(matchedPart);
+        if (!arr) { arr = []; partBuckets.set(matchedPart, arr); }
+        arr.push(raw);
+      } else if (ser.openEnded) {
+        const tNorm = raw._tNorm || (raw._tNorm = normVaultKey(raw.title));
+        const cleanKey = stripSeriesNoisySuffix(raw.title) || tNorm;
+        let arr = extraBuckets.get(cleanKey);
+        if (!arr) { arr = []; extraBuckets.set(cleanKey, arr); }
+        arr.push(raw);
+      }
+    };
+
+    for (let i = 0; i < INITIAL_CURATED.length; i++) {
+      considerBook(INITIAL_CURATED[i]);
+    }
+    const catCurated = (ser.cat && BY_CAT.get(ser.cat)) || [];
+    for (let i = 0; i < catCurated.length; i++) {
+      considerBook(catCurated[i]);
+    }
+    if (PACK_STORE && PACK_STORE.items && PACK_STORE.items.length) {
+      const normTitles = PACK_STORE.normTitles;
+      const partMatchNorms = [];
+      if (ser.parts) {
+        for (let p = 0; p < ser.parts.length; p++) {
+          const ms = ser.parts[p].matches || [];
+          for (let m = 0; m < ms.length; m++) {
+            const nk = normVaultKey(ms[m]);
+            if (nk.length >= 3) partMatchNorms.push(nk);
+          }
+        }
+      }
+      const pmLen = partMatchNorms.length;
+      const serNameNorm = normVaultKey(ser.name).replace(/^سلسله\s+/, '');
+      const scannedPackIdx = new Set();
+      const checkPackIdx = (i) => {
+        if (scannedPackIdx.has(i)) return;
+        scannedPackIdx.add(i);
+        const nt = normTitles[i] || '';
+        if (!nt) return;
+        let quickHit = (serNameNorm.length >= 4 && nt.includes(serNameNorm));
+        if (!quickHit) {
+          for (let m = 0; m < pmLen; m++) {
+            if (nt.includes(partMatchNorms[m])) { quickHit = true; break; }
+          }
+        }
+        if (!quickHit) return;
+        const b = materializePackBook(i);
+        if (b) considerBook(b);
+      };
+
+      // 1) Fast path: check only authors whose normalized name matches any token of ser.author
+      const authToks = ser.author ? normVaultKey(ser.author).split(' ').filter(t => t.length >= 3) : [];
+      if (authToks.length && PACK_STORE.normAuthors && PACK_STORE.byAuthor) {
+        const naArr = PACK_STORE.normAuthors;
+        for (let aIdx = 0; aIdx < naArr.length; aIdx++) {
+          const na = naArr[aIdx];
+          if (!na || !authToks.some(tk => na.includes(tk))) continue;
+          const aBooks = PACK_STORE.byAuthor.get(aIdx);
+          if (!aBooks) continue;
+          for (let bi = 0; bi < aBooks.length; bi++) checkPackIdx(aBooks[bi]);
+        }
+      }
+
+      // 2) Secondary fallback: scan only the series category bucket if parts remain unmatched or series is open-ended
+      const needMoreParts = ser.openEnded || (ser.parts && partBuckets.size < ser.parts.length);
+      if (needMoreParts) {
+        const catIndices = (ser.cat && PACK_BY_CAT.get(ser.cat)) || null;
+        if (catIndices) {
+          for (let pos = 0; pos < catIndices.length; pos++) checkPackIdx(catIndices[pos]);
+        }
+      }
+    }
+
+    const ordered = [];
+    const totalDefined = ser.openEnded ? 0 : (ser.parts ? ser.parts.length : 0);
+    if (ser.parts && ser.parts.length) {
+      for (let p = 0; p < ser.parts.length; p++) {
+        const pt = ser.parts[p];
+        const cands = partBuckets.get(pt.part) || [];
+        let winner = pickBestSeriesEdition(cands, ser);
+        if (!winner) {
+          winner = {
+            id: 'ser_' + ser.id + '_p' + pt.part,
+            title: pt.title,
+            author: ser.author,
+            lang: ser.lang || 'ar',
+            cat: ser.cat || 'arabic_novels',
+            subCat: ser.name,
+            format: 'pdf / epub',
+            pages: pt.pages || 280,
+            query: pt.title + ' ' + ser.author,
+            resolverType: 'smart_multi',
+            needsResolve: true,
+            source: 'سلسلة ' + ser.name,
+            sourceId: 'midad_multi',
+            desc: 'الجزء ' + pt.part + ' من ' + ser.name + ' للكاتب ' + ser.author + '.',
+            fame: 88,
+            _variantCount: 1,
+            _sourceNames: ['مكتبة مداد'],
+            _bestEdition: true,
+          };
+        } else if (pt.title && winner._fromVault && (/رواياتي/i.test(String(winner.title || '')) || /[\u0900-\u0DFF\u4E00-\u9FFF]/.test(String(winner.title || '')))) {
+          winner.query = winner.query || winner.title;
+          winner.title = pt.title;
+          if (!winner.author || /^(?:مؤلف عربي|author)$/i.test(String(winner.author).trim())) winner.author = ser.author;
+        } else if (!winner.author || /^(?:مؤلف عربي|author)$/i.test(String(winner.author).trim())) {
+          winner.author = ser.author;
+        }
+        winner.seriesKey = ser.id;
+        winner.seriesName = ser.name;
+        winner.seriesPart = pt.part;
+        winner.seriesTotal = totalDefined;
+        winner.series = ser.name + ' #' + pt.part;
+        winner._seriesOrderLabel = totalDefined ? ('الجزء ' + pt.part + ' من ' + totalDefined) : ('الجزء ' + pt.part);
+        winner._bestEditionBadge = 'أفضل نسخة' + (winner._variantCount > 1 ? (' • ' + winner._variantCount + ' مصادر') : '');
+        ordered.push(winner);
+      }
+    }
+
+    if (ser.openEnded && extraBuckets.size) {
+      let nextIdx = ordered.length + 1;
+      for (const [, cands] of extraBuckets.entries()) {
+        const winner = pickBestSeriesEdition(cands, ser);
+        if (!winner) continue;
+        const wNorm = stripSeriesNoisySuffix(winner.title);
+        if (ordered.some(x => stripSeriesNoisySuffix(x.title) === wNorm)) continue;
+        const pNum = extractPartNumFromText(winner.title) || nextIdx++;
+        winner.seriesKey = ser.id;
+        winner.seriesName = ser.name;
+        winner.seriesPart = pNum;
+        winner.seriesTotal = 0;
+        winner.series = ser.name + ' #' + pNum;
+        winner._seriesOrderLabel = 'الجزء ' + pNum;
+        winner._bestEditionBadge = 'أفضل نسخة' + (winner._variantCount > 1 ? (' • ' + winner._variantCount + ' مصادر') : '');
+        ordered.push(winner);
+      }
+    }
+
+    ordered.sort((a, b) => (Number(a.seriesPart || 0) - Number(b.seriesPart || 0)));
+    if (PACK_STORE) SERIES_ORDERED_CACHE.set(ser.id, ordered);
+    return ordered;
+  }
+
+  function getSeriesCountEstimate() {
+    const all = getAllSeries();
+    let total = 0;
+    for (let i = 0; i < all.length; i++) {
+      const s = all[i];
+      total += (s.parts ? s.parts.length : (s._partsCount || 0));
+    }
+    return total;
+  }
+
+  // ------------------------------------------------------------------ Complete Author Works Resolver (Series + Standalones + Bilingual Aliases)
+  const AUTHOR_ALIASES_GROUPS = [
+    ['أسامة المسلم', 'اسامة المسلم', 'Osamah Al Muslim', 'Osama Al Muslim'],
+    ['عمرو عبد الحميد', 'Amr Abdelhamid', 'Amr Abdulhamid'],
+    ['حنان لاشين', 'Hanan Lashin', 'Hanan Lasheen'],
+    ['أحمد خالد توفيق', 'احمد خالد توفيق', 'Ahmed Khaled Tawfik', 'Ahmed Khaled Towfik'],
+    ['نبيل فاروق', 'د. نبيل فاروق', 'Nabil Farouk'],
+    ['حسن الجندي', 'Hassan El Gendy', 'Hassan Al Gendy'],
+    ['أحمد خالد مصطفى', 'احمد خالد مصطفى', 'Ahmed Khaled Mostafa'],
+    ['أحمد مراد', 'احمد مراد', 'Ahmed Mourad', 'Ahmed Morad'],
+    ['نجيب محفوظ', 'Naguib Mahfouz'],
+    ['طه حسين', 'د. طه حسين', 'Taha Hussein'],
+    ['توفيق الحكيم', 'Tawfiq al-Hakim', 'Tawfik Al-Hakim'],
+    ['عباس محمود العقاد', 'العقاد', 'Abbas Mahmoud al-Aqqad'],
+    ['مصطفى محمود', 'د. مصطفى محمود', 'Mustafa Mahmoud'],
+    ['رضوى عاشور', 'Radwa Ashour'],
+    ['غسان كنفاني', 'Ghassan Kanafani'],
+    ['يوسف زيدان', 'Youssef Ziedan', 'Youssef Zeidan'],
+    ['إبراهيم نصر الله', 'ابراهيم نصر الله', 'Ibrahim Nasrallah'],
+    ['أيمن العتوم', 'ايمن العتوم', 'Ayman Al-Otoom'],
+    ['خولة حمدي', 'Khawla Hamdi'],
+    ['محمد طه', 'د. محمد طه', 'دكتور محمد طه', 'Mohamed Taha'],
+    ['عماد رشاد عثمان', 'د. عماد رشاد عثمان', 'Emad Rashad Othman'],
+    ['يوسف الحسني', 'د. يوسف الحسني'],
+    ['إبراهيم الفقي', 'ابراهيم الفقي', 'د. إبراهيم الفقي', 'Ibrahim Elfiky'],
+    ['علي الوردي', 'د. علي الوردي', 'Ali Al-Wardi'],
+    ['جبران خليل جبران', 'جبران', 'Kahlil Gibran', 'Gibran Khalil Gibran'],
+    ['أجاثا كريستي', 'اجاثا كريستي', 'Agatha Christie'],
+    ['آرثر كونان دويل', 'ارثر كونان دويل', 'Arthur Conan Doyle'],
+    ['دان براون', 'Dan Brown'],
+    ['فيودور دوستويفسكي', 'دوستويفسكي', 'Fyodor Dostoevsky', 'Fyodor Dostoyevsky', 'Dostoevsky'],
+    ['ليو تولستوي', 'تولستوي', 'Leo Tolstoy', 'Tolstoy'],
+    ['فرانز كافكا', 'كافكا', 'Franz Kafka', 'Kafka'],
+    ['جورج أورويل', 'جورج اورويل', 'George Orwell'],
+    ['ألبير كامو', 'البير كامو', 'Albert Camus'],
+    ['فيكتور هوجو', 'فيكتور هوغو', 'Victor Hugo'],
+    ['غابرييل غارسيا ماركيز', 'جابرييل جارسيا ماركيز', 'ماركيز', 'Gabriel Garcia Marquez'],
+    ['باولو كويلو', 'Paulo Coelho'],
+    ['كارلوس رويث ثافون', 'كارلوس زافون', 'Carlos Ruiz Zafon'],
+    ['هاروكي موراكامي', 'موراكامي', 'Haruki Murakami'],
+    ['خالد حسيني', 'Khaled Hosseini'],
+    ['أليف شافاق', 'اليف شافاق', 'Elif Shafak'],
+    ['ستيفن كينج', 'ستيفن كينغ', 'Stephen King'],
+    ['ج. ك. رولينغ', 'ج ك رولينغ', 'ج.ك. رولينغ', 'J.K. Rowling', 'J K Rowling', 'JK Rowling'],
+    ['ج. ر. ر. تولكين', 'تولكين', 'J.R.R. Tolkien', 'J R R Tolkien', 'Tolkien'],
+    ['جورج مارتن', 'جورج ر. ر. مارتن', 'جورج ر ر مارتن', 'George R.R. Martin', 'George RR Martin'],
+    ['فرانك هربرت', 'Frank Herbert'],
+    ['جيمس كلير', 'James Clear'],
+    ['روبرت سيالديني', 'Robert Cialdini'],
+    ['روبرت غرين', 'روبرت جرين', 'Robert Greene'],
+    ['دانيال كانيمان', 'Daniel Kahneman'],
+    ['تشارلز دويج', 'Charles Duhigg'],
+    ['مارك مانسون', 'Mark Manson'],
+    ['كال نيوبورت', 'Cal Newport'],
+    ['ستيفن كوفي', 'Stephen Covey', 'Stephen R. Covey'],
+    ['ديل كارنيجي', 'Dale Carnegie'],
+    ['فيكتور فرانكل', 'Viktor Frankl', 'Viktor E. Frankl'],
+    ['إيكهارت تول', 'ايكهارت تول', 'Eckhart Tolle'],
+    ['ماركوس أوريليوس', 'ماركوس اوريليوس', 'Marcus Aurelius'],
+    ['نيكولو مكيافيلي', 'مكيافيلي', 'Niccolo Machiavelli'],
+    ['ر. ل. شتاين', 'ر ل شتاين', 'R.L. Stine', 'RL Stine']
+  ];
+
+  const CANONICAL_AUTHOR_STANDALONES = {
+    'اسامه المسلم': [
+      { title: 'وهج البنفسج', cat: 'arabic_novels', pages: 312 },
+      { title: 'وهج البنفسج 2', cat: 'arabic_novels', pages: 336 },
+      { title: 'هذا ما حدث معي', cat: 'arabic_novels', pages: 248 },
+      { title: 'شبكة العنكبوت', cat: 'arabic_novels', pages: 280 },
+      { title: 'سعد الدباس', cat: 'arabic_novels', pages: 264 },
+      { title: 'النداء', cat: 'novels_horror_thriller', pages: 296 },
+      { title: 'مخطوطات مدفونة', cat: 'novels_horror_thriller', pages: 256 },
+      { title: 'ليلة ماطرة', cat: 'arabic_novels', pages: 240 },
+      { title: 'الدوائر الخمس', cat: 'scifi_fantasy', pages: 344 },
+      { title: 'صخب الخسف', cat: 'scifi_fantasy', pages: 368 },
+      { title: 'صخب الخسف 2', cat: 'scifi_fantasy', pages: 352 },
+      { title: 'أجيج', cat: 'scifi_fantasy', pages: 360 },
+      { title: 'أرض القرابين', cat: 'novels_horror_thriller', pages: 320 },
+      { title: 'جحيم العابرين', cat: 'novels_horror_thriller', pages: 310 }
+    ],
+    'عمرو عبد الحميد': [
+      { title: 'فتاة الياقة الزرقاء', cat: 'arabic_novels', pages: 272 }
+    ],
+    'حنان لاشين': [
+      { title: 'كوني صحابية', cat: 'history_thought', pages: 240 },
+      { title: 'ممنوع الضحك', cat: 'arabic_novels', pages: 224 },
+      { title: 'غزل البنات', cat: 'novels_social_drama', pages: 256 },
+      { title: 'الهالة المقدسة', cat: 'novels_social_drama', pages: 288 },
+      { title: 'منارات الحب', cat: 'novels_social_drama', pages: 232 },
+      { title: 'قطار الجنة', cat: 'novels_social_drama', pages: 264 }
+    ],
+    'احمد خالد توفيق': [
+      { title: 'يوتوبيا', cat: 'arabic_novels', pages: 192 },
+      { title: 'في ممر الفئران', cat: 'scifi_fantasy', pages: 384 },
+      { title: 'شآبيب', cat: 'arabic_novels', pages: 344 },
+      { title: 'مثل إيكاروس', cat: 'arabic_novels', pages: 336 },
+      { title: 'السنجة', cat: 'novels_social_drama', pages: 264 },
+      { title: 'قهوة باليورانيوم', cat: 'arabic_novels', pages: 220 },
+      { title: 'عقل بلا جسد', cat: 'scifi_fantasy', pages: 210 },
+      { title: 'الآن نفتح الصندوق', cat: 'novels_horror_thriller', pages: 204 },
+      { title: 'فقاقيع', cat: 'arabic_novels', pages: 196 },
+      { title: 'زغازيغ', cat: 'arabic_novels', pages: 188 },
+      { title: 'أفلام الحافظة الزرقاء', cat: 'arabic_novels', pages: 230 },
+      { title: 'قصاصات قابلة للحرق', cat: 'arabic_novels', pages: 216 },
+      { title: 'لست وحدك', cat: 'arabic_novels', pages: 212 },
+      { title: 'هادم الأساطير', cat: 'novels_horror_thriller', pages: 240 }
+    ],
+    'احمد مراد': [
+      { title: 'الفيل الأزرق', cat: 'novels_horror_thriller', pages: 392 },
+      { title: 'تراب الماس', cat: 'mystery_classics', pages: 384 },
+      { title: '1919', cat: 'novels_historical', pages: 448 },
+      { title: 'أرض الإله', cat: 'novels_historical', pages: 416 },
+      { title: 'موسم صيد الغزلان', cat: 'scifi_fantasy', pages: 336 },
+      { title: 'فيرتيجو', cat: 'mystery_classics', pages: 360 },
+      { title: 'لوكاندة بير الوطاويط', cat: 'novels_historical', pages: 368 },
+      { title: 'القتل للمبتدئين', cat: 'mystery_classics', pages: 256 }
+    ],
+    'نجيب محفوظ': [
+      { title: 'أولاد حارتنا', cat: 'arabic_novels', pages: 552 },
+      { title: 'ملحمة الحرافيش', cat: 'arabic_novels', pages: 568 },
+      { title: 'زقاق المدق', cat: 'arabic_novels', pages: 288 },
+      { title: 'بداية ونهاية', cat: 'arabic_novels', pages: 384 },
+      { title: 'اللص والكلاب', cat: 'arabic_novels', pages: 176 },
+      { title: 'ثرثرة فوق النيل', cat: 'arabic_novels', pages: 192 },
+      { title: 'ميرامار', cat: 'arabic_novels', pages: 208 },
+      { title: 'الكرنك', cat: 'arabic_novels', pages: 144 },
+      { title: 'ليالي ألف ليلة', cat: 'arabic_novels', pages: 272 },
+      { title: 'رحلة ابن فطومة', cat: 'arabic_novels', pages: 168 },
+      { title: 'حديث الصباح والمساء', cat: 'arabic_novels', pages: 248 },
+      { title: 'أصداء السيرة الذاتية', cat: 'arabic_novels', pages: 144 },
+      { title: 'خان الخليلي', cat: 'arabic_novels', pages: 256 },
+      { title: 'القاهرة الجديدة', cat: 'arabic_novels', pages: 232 },
+      { title: 'السراب', cat: 'arabic_novels', pages: 320 },
+      { title: 'الطريق', cat: 'arabic_novels', pages: 184 },
+      { title: 'الشحاذ', cat: 'arabic_novels', pages: 176 },
+      { title: 'حضرة المحترم', cat: 'arabic_novels', pages: 192 }
+    ],
+    'حسن الجندي': [
+      { title: 'ليلة في جهنم: منزل أبو خطوة', cat: 'novels_horror_thriller', pages: 288 },
+      { title: 'أبتسم فأنت ميت', cat: 'novels_horror_thriller', pages: 264 },
+      { title: 'نصف ميت دفن حياً', cat: 'novels_horror_thriller', pages: 296 },
+      { title: 'في حضرة الجان', cat: 'novels_horror_thriller', pages: 256 },
+      { title: 'الجزار', cat: 'novels_horror_thriller', pages: 312 },
+      { title: 'لقاء مع كاتب رعب', cat: 'novels_horror_thriller', pages: 240 },
+      { title: 'حكايات فرغلي المستكاوي', cat: 'novels_horror_thriller', pages: 232 },
+      { title: 'شارع 13', cat: 'novels_horror_thriller', pages: 248 },
+      { title: 'الرصد', cat: 'novels_horror_thriller', pages: 280 }
+    ],
+    'يوسف زيدان': [
+      { title: 'عزازيل', cat: 'novels_historical', pages: 392 },
+      { title: 'ظل الأفعى', cat: 'arabic_novels', pages: 224 },
+      { title: 'النبطي', cat: 'novels_historical', pages: 384 },
+      { title: 'محال', cat: 'arabic_novels', pages: 256 },
+      { title: 'جوانتانامو', cat: 'arabic_novels', pages: 248 },
+      { title: 'حاكم: جنون ابن الهيثم', cat: 'novels_historical', pages: 280 },
+      { title: 'شجون مصرية', cat: 'history_thought', pages: 240 }
+    ],
+    'رضوي عاشور': [
+      { title: 'الطنطورية', cat: 'novels_historical', pages: 448 },
+      { title: 'أثقل من رضوى', cat: 'novels_social_drama', pages: 400 },
+      { title: 'فرج', cat: 'novels_social_drama', pages: 256 },
+      { title: 'قطعة من أوروبا', cat: 'novels_historical', pages: 272 },
+      { title: 'سراج', cat: 'novels_historical', pages: 144 },
+      { title: 'خديجة وسوسن', cat: 'novels_social_drama', pages: 208 },
+      { title: 'الرحلة: أيام طالبة مصرية في أمريكا', cat: 'novels_social_drama', pages: 224 }
+    ],
+    'طه حسين': [
+      { title: 'الأيام (الأجزاء الثلاثة)', cat: 'arabic_novels', pages: 360 },
+      { title: 'في الشعر الجاهلي', cat: 'history_thought', pages: 232 },
+      { title: 'مستقبل الثقافة في مصر', cat: 'history_thought', pages: 352 },
+      { title: 'دعاء الكروان', cat: 'arabic_novels', pages: 168 },
+      { title: 'شجرة البؤس', cat: 'arabic_novels', pages: 192 },
+      { title: 'المعذبون في الأرض', cat: 'arabic_novels', pages: 184 },
+      { title: 'على هامش السيرة', cat: 'history_thought', pages: 420 },
+      { title: 'الفتنة الكبرى', cat: 'history_thought', pages: 480 },
+      { title: 'الوعد الحق', cat: 'history_thought', pages: 216 },
+      { title: 'أديب', cat: 'arabic_novels', pages: 176 },
+      { title: 'حديث الأربعاء', cat: 'history_thought', pages: 368 }
+    ],
+    'مصطفي محمود': [
+      { title: 'حوار مع صديقي الملحد', cat: 'history_thought', pages: 144 },
+      { title: 'رحلتي من الشك إلى الإيمان', cat: 'history_thought', pages: 160 },
+      { title: 'العنكبوت', cat: 'scifi_fantasy', pages: 136 },
+      { title: 'رجل تحت الصفر', cat: 'scifi_fantasy', pages: 168 },
+      { title: 'الخروج من التابوت', cat: 'arabic_novels', pages: 152 },
+      { title: 'لغز الموت', cat: 'history_thought', pages: 128 },
+      { title: 'لغز الحياة', cat: 'history_thought', pages: 136 },
+      { title: 'أينشتاين والنسبية', cat: 'science_cosmos', pages: 120 },
+      { title: 'القرآن كائن حي', cat: 'history_thought', pages: 144 },
+      { title: 'رأيت الله', cat: 'history_thought', pages: 128 },
+      { title: 'عصر القرود', cat: 'history_thought', pages: 132 },
+      { title: 'المستحيل', cat: 'arabic_novels', pages: 176 }
+    ],
+    'محمد طه': [
+      { title: 'علاقات خطرة', cat: 'psychology_habits', pages: 248 },
+      { title: 'الخروج عن النص', cat: 'psychology_habits', pages: 272 },
+      { title: 'لأ بطعم الفلامنكو', cat: 'psychology_habits', pages: 296 },
+      { title: 'ذكر شرقي منقرض', cat: 'psychology_habits', pages: 232 }
+    ],
+    'عماد رشاد عثمان': [
+      { title: 'أحببت وغداً', cat: 'psychology_habits', pages: 288 },
+      { title: 'ممتلئ بالفراغ', cat: 'psychology_habits', pages: 272 },
+      { title: 'أبي الذي أكره', cat: 'psychology_habits', pages: 296 },
+      { title: 'اقتحام الخلوة', cat: 'psychology_habits', pages: 240 }
+    ],
+    'اجاثا كريستي': [
+      { title: 'ثم لم يبق أحد — And Then There Were None', cat: 'mystery_classics', pages: 272 },
+      { title: 'جريمة في قطار الشرق السريع — Murder on the Orient Express', cat: 'mystery_classics', pages: 256 },
+      { title: 'مقتل روجر أكرويد — The Murder of Roger Ackroyd', cat: 'mystery_classics', pages: 288 },
+      { title: 'موت على ضفاف النيل — Death on the Nile', cat: 'mystery_classics', pages: 336 },
+      { title: 'أبجدية القتلى — The A.B.C. Murders', cat: 'mystery_classics', pages: 252 },
+      { title: 'البيت الأعوج — Crooked House', cat: 'mystery_classics', pages: 224 },
+      { title: 'ليل لا ينتهي — Endless Night', cat: 'mystery_classics', pages: 224 },
+      { title: 'المصيدة — The Mousetrap', cat: 'mystery_classics', pages: 192 }
+    ],
+    'فيودور دوستويفسكي': [
+      { title: 'الجريمة والعقاب — Crime and Punishment', cat: 'mystery_classics', pages: 672 },
+      { title: 'الإخوة كارامازوف — The Brothers Karamazov', cat: 'mystery_classics', pages: 824 },
+      { title: 'الأبله — The Idiot', cat: 'mystery_classics', pages: 656 },
+      { title: 'الشياطين — Demons', cat: 'mystery_classics', pages: 736 },
+      { title: 'الليالي البيضاء — White Nights', cat: 'mystery_classics', pages: 128 },
+      { title: 'رسائل من تحت الأرض — Notes from Underground', cat: 'mystery_classics', pages: 160 },
+      { title: 'المقامر — The Gambler', cat: 'mystery_classics', pages: 192 },
+      { title: 'مذلون ومهانون — Humiliated and Insulted', cat: 'mystery_classics', pages: 448 },
+      { title: 'الفقراء — Poor Folk', cat: 'mystery_classics', pages: 176 },
+      { title: 'حلم رجل مضحك — The Dream of a Ridiculous Man', cat: 'mystery_classics', pages: 96 }
+    ],
+    'جورج اورويل': [
+      { title: '1984 — Nineteen Eighty-Four', cat: 'mystery_classics', pages: 328 },
+      { title: 'مزرعة الحيوان — Animal Farm', cat: 'mystery_classics', pages: 128 },
+      { title: 'متشرداً في باريس ولندن — Down and Out in Paris and London', cat: 'mystery_classics', pages: 240 },
+      { title: 'الحنين إلى كاتالونيا — Homage to Catalonia', cat: 'history_thought', pages: 256 }
+    ],
+    'فرانز كافكا': [
+      { title: 'المسخ — The Metamorphosis', cat: 'mystery_classics', pages: 112 },
+      { title: 'المحاكمة — The Trial', cat: 'mystery_classics', pages: 256 },
+      { title: 'القلعة — The Castle', cat: 'mystery_classics', pages: 368 },
+      { title: 'رسائل إلى ميلينا — Letters to Milena', cat: 'mystery_classics', pages: 280 },
+      { title: 'رسالة إلى الوالد — Letter to His Father', cat: 'mystery_classics', pages: 96 }
+    ]
+  };
+
+  function resolveAuthorAliases(rawAuthor) {
+    const raw = String(rawAuthor || '').trim();
+    if (!raw) return { displayAuthor: '', aliases: [], normAliases: [] };
+    const splitParts = raw
+      .split(/\s*[—–|/،,]\s*/g)
+      .map(s => s.trim())
+      .filter(s => s.length >= 2);
+    const seedList = [raw, ...splitParts];
+    const seedNorms = seedList.map(normVaultKey).filter(Boolean);
+
+    const outSet = new Map();
+    const addAlias = (name) => {
+      const n = String(name || '').trim();
+      const nk = normVaultKey(n);
+      if (nk && !outSet.has(nk)) outSet.set(nk, n);
+    };
+    seedList.forEach(addAlias);
+
+    for (let g = 0; g < AUTHOR_ALIASES_GROUPS.length; g++) {
+      const grp = AUTHOR_ALIASES_GROUPS[g];
+      const grpNorms = grp.map(normVaultKey);
+      const matched = seedNorms.some((sn) =>
+        grpNorms.some((gn) => sn === gn || (sn.length >= 5 && gn.includes(sn)) || (gn.length >= 5 && sn.includes(gn)))
+      );
+      if (matched) {
+        for (let i = 0; i < grp.length; i++) addAlias(grp[i]);
+      }
+    }
+
+    const aliases = Array.from(outSet.values());
+    const normAliases = Array.from(outSet.keys()).sort((a, b) => b.length - a.length);
+    const displayAuthor = splitParts.find(p => /[\u0600-\u06FF]/.test(p)) || splitParts[0] || raw;
+    return { displayAuthor, aliases, normAliases };
+  }
+
+  function parseAuthorAliases(normAliases) {
+    const out = [];
+    for (let i = 0; i < (normAliases || []).length; i++) {
+      const na = normAliases[i];
+      if (!na || na.length < 4) continue;
+      const toks = na.split(' ').filter(t => t.length >= 3);
+      out.push({ na, toks, anchor: toks[0] || na });
+    }
+    return out;
+  }
+
+  function authorNormMatchesParsed(ba, parsedAliases) {
+    if (!ba || ba.length < 4 || !parsedAliases.length) return false;
+    let quickHit = false;
+    for (let i = 0; i < parsedAliases.length; i++) {
+      const pa = parsedAliases[i];
+      if (ba === pa.na) return true;
+      if (ba.includes(pa.anchor)) { quickHit = true; break; }
+    }
+    if (!quickHit) return false;
+    const baWords = new Set(ba.split(' ').filter(w => w.length >= 2));
+    for (let i = 0; i < parsedAliases.length; i++) {
+      const pa = parsedAliases[i];
+      if (pa.toks.length >= 2) {
+        if (pa.toks.every(t => baWords.has(t))) return true;
+      } else if (pa.toks.length === 1 && baWords.has(pa.toks[0]) && pa.toks[0].length >= 6) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function authorMatchesAliases(candidateAuthor, normAliases) {
+    if (!candidateAuthor || !normAliases || !normAliases.length) return false;
+    const raw = String(candidateAuthor || '').trim();
+    if (!raw || /^(?:author|مؤلف غير محدد|مؤلف عربي|غير معروف)$/i.test(raw)) return false;
+    const ba = normVaultKey(raw);
+    return authorNormMatchesParsed(ba, parseAuthorAliases(normAliases));
+  }
+
+  function cleanCanonicalBookTitle(rawTitle, authorAliases) {
+    let t = String(rawTitle || '').trim();
+    if (!t) return '';
+    t = t
+      .replace(/^(?:(?:19|20)\d{2}\s+)?(?:تحميل\s+)?(?:وقراءة\s+)?(?:كتاب|رواية)\s+/i, '')
+      .replace(/^[a-z0-9\s.'-]{2,24}\s+(?=(?:رواية|كتاب)\s+[\u0600-\u06FF])/i, '')
+      .replace(/^(?:كتاب|رواية)\s+/i, '')
+      .replace(/\s+\d{3,}\s*foulabook(?:\.com)?.*$/i, '')
+      .replace(/\s*(?:بصيغة\s*pdf\s*)?(?:تأليف|تاليف|للكاتب|المؤلف)(?:\s+.*)?$/i, '')
+      .replace(/\s*[-–—|]?\s*رواياتي(?:\s+pdf)?\s*$/i, '')
+      .replace(/\s*pdf\s*$/i, '')
+      .trim();
+    if (Array.isArray(authorAliases)) {
+      for (let i = 0; i < authorAliases.length; i++) {
+        const a = String(authorAliases[i] || '').trim();
+        if (a.length < 4) continue;
+        const escA = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        t = t.replace(new RegExp('\\s*[-–—|]?\\s*' + escA + '\\s*[.,،]*\\s*$', 'i'), '').trim();
+      }
+    }
+    return t || String(rawTitle || '').trim();
+  }
+
+  function canonicalWorkKey(rawTitle, authorAliases) {
+    const cleaned = cleanCanonicalBookTitle(rawTitle, authorAliases);
+    let nk = normVaultKey(cleaned);
+    nk = nk
+      .replace(/^(?:[1-9]|1[0-9])\s+(?=[a-z\u0600-\u06FF]{3,})/g, '')
+      .replace(/^(?:19|20)\d{2}\s+(?=[\u0600-\u06FF]{3,}|[a-z]{3,})/g, '')
+      .replace(/\s+\d+\s+foulabook(?:\s+com)?$/g, '')
+      .replace(/\s*\(?\s*(?:الجزء|جزء)\s+(?:الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن)\s*\)?/g, '')
+      .replace(/\bمصور\b|\bمترجمه\b|\bمترجمة\b|\bكامله\b|\bكاملة\b|\bبصيغه\b|\bتاليف\b|\bpdf\b/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return nk || normVaultKey(rawTitle);
+  }
+
+  function getAuthorBooksComplete(rawAuthor) {
+    const { displayAuthor, aliases, normAliases } = resolveAuthorAliases(rawAuthor);
+    if (!normAliases.length) {
+      return { author: rawAuthor || '', aliases: [], seriesList: [], seriesBooks: [], standaloneBooks: [], allBooks: [] };
+    }
+    const cacheKey = normAliases[normAliases.length - 1] + '|' + (PACK_STORE ? 'p' : 'c');
+    if (AUTHOR_WORKS_CACHE.has(cacheKey)) return AUTHOR_WORKS_CACHE.get(cacheKey);
+
+    const parsedAliases = parseAuthorAliases(normAliases);
+    const genericAuthRe = /^(?:author|مؤلف غير محدد|مؤلف عربي|غير معروف)$/i;
+
+    // 1. Resolve all Series owned by this author in exact reading order (#1..#N)
+    const authorSeriesList = [];
+    const seriesBookKeys = new Set();
+    const allSeriesBooksOrdered = [];
+    const registerSeriesKey = (text) => {
+      if (!text) return;
+      const wk = canonicalWorkKey(text, aliases);
+      if (wk && wk.length >= 2) seriesBookKeys.add(wk);
+      const rk = normVaultKey(text);
+      if (rk && rk.length >= 2) seriesBookKeys.add(rk);
+    };
+    for (let i = 0; i < BOOK_SERIES.length; i++) {
+      const ser = BOOK_SERIES[i];
+      if (!authorMatchesAliases(ser.author, normAliases)) continue;
+      const ordered = getSeriesBooksOrdered(ser.id);
+      if (!ordered || !ordered.length) continue;
+      authorSeriesList.push({ series: ser, books: ordered });
+      if (Array.isArray(ser.parts)) {
+        for (let p = 0; p < ser.parts.length; p++) {
+          const pt = ser.parts[p];
+          registerSeriesKey(pt.title);
+          if (Array.isArray(pt.matches)) {
+            for (let m = 0; m < pt.matches.length; m++) {
+              registerSeriesKey(pt.matches[m]);
+            }
+          }
+        }
+      }
+      for (let j = 0; j < ordered.length; j++) {
+        const sb = ordered[j];
+        allSeriesBooksOrdered.push(sb);
+        registerSeriesKey(sb.title);
+      }
+    }
+
+    // 2. Prepare canonical famous standalones for this author (if defined)
+    let canonicalStandalones = [];
+    for (let i = 0; i < normAliases.length; i++) {
+      const hit = CANONICAL_AUTHOR_STANDALONES[normAliases[i]];
+      if (hit && hit.length) {
+        canonicalStandalones = hit;
+        break;
+      }
+    }
+    const canonicalStandaloneNorms = canonicalStandalones.map(w => canonicalWorkKey(w.title, aliases)).filter(Boolean);
+
+    const standaloneBuckets = new Map();
+    const addCandidate = (book) => {
+      if (!book || !book.title || book.cat === 'comics_manga') return;
+      for (let s = 0; s < authorSeriesList.length; s++) {
+        if (matchBookAgainstSingleSeries(authorSeriesList[s].series, book)) return;
+      }
+      const wk = canonicalWorkKey(book.title, aliases);
+      const rawWk = book._tNorm || (book._tNorm = normVaultKey(book.title));
+      if (!wk || seriesBookKeys.has(wk) || (rawWk && seriesBookKeys.has(rawWk))) return;
+      let arr = standaloneBuckets.get(wk);
+      if (!arr) { arr = []; standaloneBuckets.set(wk, arr); }
+      arr.push(book);
+    };
+
+    const matchesGenericTitleByAuthor = (normTitle) => {
+      if (!normTitle) return false;
+      for (let i = 0; i < normAliases.length; i++) {
+        const na = normAliases[i];
+        if (na.length >= 6 && normTitle.includes(na)) return true;
+      }
+      if (canonicalStandaloneNorms.length) {
+        for (let j = 0; j < canonicalStandaloneNorms.length; j++) {
+          const cw = canonicalStandaloneNorms[j];
+          if (cw.length >= 4 && (normTitle === cw || normTitle.startsWith(cw + ' '))) return true;
+        }
+      }
+      return false;
+    };
+
+    // 3. Scan CURATED using pre-cached normalized author names
+    for (let i = 0; i < CURATED.length; i++) {
+      const b = CURATED[i];
+      if (!b || !b.title || b.cat === 'comics_manga') continue;
+      const ba = getBookNormAuthor(b);
+      if (ba) {
+        if (authorNormMatchesParsed(ba, parsedAliases)) addCandidate(b);
+      } else {
+        const nt = b._nvTitle || (b._nvTitle = normVaultKey(b.title));
+        if (matchesGenericTitleByAuthor(nt)) addCandidate(b);
+      }
+    }
+
+    // 4. Scan PACK_STORE via precomputed normAuthors + byAuthor index
+    if (PACK_STORE && PACK_STORE.items && PACK_STORE.items.length) {
+      const normAuths = PACK_STORE.normAuthors || [];
+      const normTitles = PACK_STORE.normTitles;
+      const byAuthor = PACK_STORE.byAuthor;
+      const matchingAuthorIds = [];
+      for (let aIdx = 0; aIdx < normAuths.length; aIdx++) {
+        const ba = normAuths[aIdx];
+        if (ba && authorNormMatchesParsed(ba, parsedAliases)) {
+          matchingAuthorIds.push(aIdx);
+        }
+      }
+      const genericAuthorIds = PACK_STORE.genericAuthorIds || [];
+      if (byAuthor) {
+        for (let k = 0; k < matchingAuthorIds.length; k++) {
+          const idxs = byAuthor.get(matchingAuthorIds[k]) || [];
+          for (let j = 0; j < idxs.length; j++) {
+            const b = materializePackBook(idxs[j]);
+            if (b) addCandidate(b);
+          }
+        }
+        for (let k = 0; k < genericAuthorIds.length; k++) {
+          const idxs = byAuthor.get(genericAuthorIds[k]) || [];
+          for (let j = 0; j < idxs.length; j++) {
+            const i = idxs[j];
+            const nt = normTitles[i] || '';
+            if (matchesGenericTitleByAuthor(nt)) {
+              const b = materializePackBook(i);
+              if (b) addCandidate(b);
+            }
+          }
+        }
+      } else {
+        const items = PACK_STORE.items;
+        const matchSet = new Set(matchingAuthorIds);
+        const genSet = new Set(genericAuthorIds);
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (!it) continue;
+          if (matchSet.has(it[4])) {
+            const b = materializePackBook(i);
+            if (b) addCandidate(b);
+          } else if (genSet.has(it[4])) {
+            const nt = normTitles[i] || '';
+            if (matchesGenericTitleByAuthor(nt)) {
+              const b = materializePackBook(i);
+              if (b) addCandidate(b);
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Collapse duplicates per work using pickBestSeriesEdition ("أفضل نسخة")
+    const dedupedStandalones = [];
+    for (const [wk, cands] of standaloneBuckets.entries()) {
+      const winner = pickBestSeriesEdition(cands, null);
+      if (!winner) continue;
+      if (winner._fromVault || /^رواية\s+/i.test(String(winner.title || '')) || /رواياتي/i.test(String(winner.title || ''))) {
+        const cleanT = cleanCanonicalBookTitle(winner.title, aliases);
+        if (cleanT && cleanT.length >= 2) {
+          winner.query = winner.query || winner.title;
+          winner.title = cleanT;
+        }
+      }
+      if (!winner.author || /^(?:author|مؤلف غير محدد|مؤلف عربي|غير معروف)$/i.test(String(winner.author).trim())) {
+        winner.author = displayAuthor;
+      }
+      winner._bestEditionBadge = 'أفضل نسخة' + (winner._variantCount > 1 ? (' • ' + winner._variantCount + ' مصادر') : '');
+      dedupedStandalones.push(winner);
+    }
+
+    // 6. Ensure every canonical famous standalone work for this author is present
+    const presentKeys = new Set(dedupedStandalones.map(b => canonicalWorkKey(b.title, aliases)));
+    for (let i = 0; i < canonicalStandalones.length; i++) {
+      const cw = canonicalStandalones[i];
+      const cwk = canonicalWorkKey(cw.title, aliases);
+      if (!cwk || seriesBookKeys.has(cwk) || presentKeys.has(cwk)) continue;
+      presentKeys.add(cwk);
+      const isEn = !/[\u0600-\u06FF]/.test(cw.title);
+      dedupedStandalones.push({
+        id: 'auth_' + normAliases[0].replace(/\s+/g, '_') + '_' + i,
+        title: cw.title,
+        author: displayAuthor,
+        lang: isEn ? 'en' : 'ar',
+        cat: cw.cat || 'arabic_novels',
+        subCat: 'أعمال ' + displayAuthor,
+        format: 'pdf / epub',
+        pages: cw.pages || 260,
+        query: cw.title + ' ' + displayAuthor,
+        resolverType: 'smart_multi',
+        needsResolve: true,
+        source: 'مكتبة مداد',
+        sourceId: 'midad_multi',
+        desc: cw.title + ' — للكاتب ' + displayAuthor + '.',
+        fame: 88,
+        _variantCount: 1,
+        _sourceNames: ['مكتبة مداد'],
+        _bestEdition: true,
+        _bestEditionBadge: 'أفضل نسخة',
+      });
+    }
+
+    dedupedStandalones.sort((a, b) => scoreSeriesEditionQuality(b, null) - scoreSeriesEditionQuality(a, null));
+
+    const res = {
+      author: displayAuthor,
+      aliases,
+      seriesList: authorSeriesList,
+      seriesBooks: allSeriesBooksOrdered,
+      standaloneBooks: dedupedStandalones,
+      allBooks: [...allSeriesBooksOrdered, ...dedupedStandalones],
+    };
+    if (PACK_STORE) AUTHOR_WORKS_CACHE.set(cacheKey, res);
+    return res;
+  }
+
   window.KOTOB_CATALOG = {
+    GENRE_DIRECTORY,
     CATEGORIES,
     SUBCATEGORIES,
+    BOOK_SERIES,
+    getAllSeries,
+    findSeriesMeta,
+    detectBookSeries,
+    getSeriesPreviewBooks,
+    getSeriesBooksOrdered,
+    getAuthorBooksComplete,
+    cleanCanonicalBookTitle,
+    canonicalWorkKey,
     CROSS_DOMAIN_BRIDGES,
     READER_COHORTS,
     COLD_START_BOOK_IDS,
     TABLET_TASTE_SEED,
     CURATED,
+    BY_CAT,
+    TOTAL_BOOKS: CURATED.length,
+    VAULT_READY: false,
+    loadVault,
+    getByCat: (catId) => (!catId || catId === 'all') ? CURATED : (BY_CAT.get(catId) || []),
+    getCategoryTotalCount,
+    getCategoryReachCount,
+    getExtendedLibraryTotal,
+    getVirtualSampleForCat,
+    getPackPageForCat,
+    getTopVaultAuthors,
+    getVaultSimilarBooks,
+    searchCatalog,
+    materializePackBook,
     TELEGRAM_HUB,
+    NOOR_CATEGORIES,
     QUICK_PROMPTS,
     AUDIOBOOKS_CURATED,
     AUDIOBOOKS_PLATFORMS,
+    TOTAL_AUDIOBOOKS: AUDIOBOOKS_CURATED.length,
+    getAudiobooksTotalCount,
+    getAudiobooksPage,
+    searchAudiobooksCatalog,
   };
 })();

@@ -68,7 +68,10 @@ public final class BookStorage {
         if (s.endsWith(".azw3")) return "application/vnd.amazon.ebook";
         if (s.endsWith(".djvu")) return "image/vnd.djvu";
         if (s.endsWith(".cbz")) return "application/vnd.comicbook+zip";
+        if (s.endsWith(".cbr")) return "application/vnd.comicbook-rar";
         if (s.endsWith(".fb2")) return "application/x-fictionbook+xml";
+        if (s.endsWith(".docx")) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        if (s.endsWith(".rtf")) return "application/rtf";
         if (s.endsWith(".txt") || s.endsWith(".md")) return "text/plain";
         if (s.endsWith(".html") || s.endsWith(".htm") || s.endsWith(".xhtml")) return "text/html";
         return "application/pdf";
@@ -83,7 +86,8 @@ public final class BookStorage {
         String lower = t.toLowerCase();
         if (lower.endsWith(".pdf") || lower.endsWith(".epub") || lower.endsWith(".mobi") || lower.endsWith(".prc")
                 || lower.endsWith(".azw3") || lower.endsWith(".djvu") || lower.endsWith(".fb2")
-                || lower.endsWith(".cbz") || lower.endsWith(".txt") || lower.endsWith(".md")
+                || lower.endsWith(".docx") || lower.endsWith(".rtf")
+                || lower.endsWith(".cbz") || lower.endsWith(".cbr") || lower.endsWith(".txt") || lower.endsWith(".md")
                 || lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".xhtml")
                 || lower.endsWith(".mp3") || lower.endsWith(".m4b") || lower.endsWith(".m4a")
                 || lower.endsWith(".aac") || lower.endsWith(".ogg") || lower.endsWith(".opus") || lower.endsWith(".wav")) {
@@ -147,6 +151,19 @@ public final class BookStorage {
                     ContentValues cv = new ContentValues();
                     cv.put(MediaStore.Downloads.IS_PENDING, 0);
                     ctx.getContentResolver().update(t.contentUri, cv, null, null);
+                    String realName = queryDisplayName(ctx, t.contentUri);
+                    if (realName != null && !realName.trim().isEmpty()) {
+                        t.displayName = realName.trim();
+                    }
+                    String realPath = queryMediaPath(ctx, t.contentUri);
+                    if (realPath != null && !realPath.isEmpty()) {
+                        File rf = new File(realPath);
+                        if (rf.exists() && rf.length() > 0 && rf.canRead()) {
+                            t.file = rf;
+                            t.contentUri = BookFileProvider.uriFor(rf);
+                            t.displayName = rf.getName();
+                        }
+                    }
                 } else {
                     ctx.getContentResolver().delete(t.contentUri, null, null);
                 }
@@ -182,7 +199,7 @@ public final class BookStorage {
 
     public static boolean isLikelyNonBookFile(String name) {
         if (name == null || name.trim().isEmpty()) return true;
-        String base = name.replaceFirst("(?i)\\.(pdf|epub|mobi|prc|azw3|djvu|fb2|cbz|txt|md|html?|xhtml)$", "").trim();
+        String base = name.replaceFirst("(?i)\\.(pdf|epub|mobi|prc|azw3|djvu|fb2|docx|rtf|cbz|cbr|txt|md|html?|xhtml)$", "").trim();
         if (base.isEmpty() || base.matches("^[\\d_\\-.\\s]+$")) return true;
         return NON_BOOK_FILE_PAT.matcher(base).find();
     }
@@ -192,7 +209,8 @@ public final class BookStorage {
         String s = name.toLowerCase(Locale.ROOT).trim();
         return s.endsWith(".pdf") || s.endsWith(".epub") || s.endsWith(".azw3")
                 || s.endsWith(".mobi") || s.endsWith(".prc") || s.endsWith(".fb2")
-                || s.endsWith(".cbz") || s.endsWith(".djvu") || s.endsWith(".txt")
+                || s.endsWith(".docx") || s.endsWith(".rtf")
+                || s.endsWith(".cbz") || s.endsWith(".cbr") || s.endsWith(".djvu") || s.endsWith(".txt")
                 || s.endsWith(".md") || s.endsWith(".html") || s.endsWith(".htm") || s.endsWith(".xhtml");
     }
 
@@ -201,7 +219,8 @@ public final class BookStorage {
         String s = name.toLowerCase(Locale.ROOT).trim();
         return s.endsWith(".pdf") || s.endsWith(".epub") || s.endsWith(".azw3")
                 || s.endsWith(".mobi") || s.endsWith(".prc") || s.endsWith(".fb2")
-                || s.endsWith(".cbz") || s.endsWith(".djvu");
+                || s.endsWith(".docx") || s.endsWith(".rtf")
+                || s.endsWith(".cbz") || s.endsWith(".cbr") || s.endsWith(".djvu");
     }
 
     public static String extractExt(String name) {
@@ -213,7 +232,7 @@ public final class BookStorage {
 
     public static String cleanBookTitle(String fileName) {
         if (fileName == null) return "كتاب";
-        String t = fileName.replaceFirst("(?i)\\.(pdf|epub|mobi|prc|azw3|djvu|fb2|cbz|txt|md|html?|xhtml)$", "");
+        String t = fileName.replaceFirst("(?i)\\.(pdf|epub|mobi|prc|azw3|djvu|fb2|docx|rtf|cbz|cbr|txt|md|html?|xhtml)$", "");
         t = t.replaceAll("[_•|]+", " ")
                 .replaceAll("\\s*[\\(\\[\\{][^\\)\\]\\}]*(?:pdf|epub|azw3|mobi|foulabook|noor|hindawi|telegram|scribd|archive|pdfdrive|z-lib|v?\\d{2,}|نسخة|كامل|مترجم|طبعة)[^\\)\\]\\}]*[\\)\\]\\}]", " ")
                 .replaceAll("\\s*[\\(\\[\\{]\\s*\\d{1,5}\\s*[\\)\\]\\}]", " ")
@@ -239,6 +258,33 @@ public final class BookStorage {
                 String p = c.getString(0);
                 if (p != null && !p.isEmpty()) return p;
             }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    public static String queryDisplayName(Context ctx, Uri uri) {
+        if (ctx == null || uri == null) return null;
+        try (Cursor c = ctx.getContentResolver().query(uri, new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                String n = c.getString(0);
+                if (n != null && !n.trim().isEmpty()) return n.trim();
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+
+    public static String resolveCanonicalPath(Context ctx, String uriStr) {
+        if (uriStr == null || uriStr.isEmpty()) return null;
+        try {
+            Uri uri = Uri.parse(uriStr);
+            if ("file".equalsIgnoreCase(uri.getScheme()) && uri.getPath() != null) {
+                return new File(uri.getPath()).getAbsolutePath();
+            }
+            if ("com.kotob.pro.files".equalsIgnoreCase(uri.getAuthority())) {
+                File f = BookFileProvider.resolveFile(ctx, uri);
+                if (f != null) return f.getAbsolutePath();
+            }
+            return queryMediaPath(ctx, uri);
         } catch (Throwable ignored) { }
         return null;
     }

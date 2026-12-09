@@ -57,6 +57,8 @@ public class WebSolver {
     private volatile long uiShownSinceMs = 0L;
     private volatile long timerZeroSinceMs = 0L;
     private volatile boolean wasOnAuth = false;
+    private volatile int streamFallbackCount = 0;
+    private final java.util.Set<String> failedStreamUrls = new java.util.HashSet<>();
     private Runnable pendingProbe;
     private Callback cb;
 
@@ -75,6 +77,65 @@ public class WebSolver {
 
     private boolean isSniffMode() {
         return "sniff_dl".equals(mode) || "sniff_dl_ui".equals(mode);
+    }
+
+    private boolean isNoorLoginMode() {
+        return "noor_login".equals(mode);
+    }
+
+    private boolean isNoorCheckMode() {
+        return "noor_check".equals(mode);
+    }
+
+    private static String buildNoorLoginCheckJs() {
+        return "(function(){var u=(location.href||'').toLowerCase(),t=(document.title||'').toLowerCase(),txt=(document.body?document.body.innerText:''),h=(document.body?document.body.innerHTML:'').toLowerCase();" +
+                "if(u.indexOf('accounts.google.com')>=0||u.indexOf('myaccount.google.com')>=0||u.indexOf('facebook.com/login')>=0) return 'OAUTH_FLOW';" +
+                "var cf=(t.indexOf('just a moment')>=0||t.indexOf('attention required')>=0||t.indexOf('لحظة')>=0||!!document.querySelector('#challenge-form,#challenge-running,#challenge-stage,#cf-please-wait,.cf-browser-verification,iframe[src*=\"challenges.cloudflare.com\"]')||(h.indexOf('cf-turnstile')>=0&&txt.length<1800));" +
+                "if(cf) return 'CF';" +
+                "if(document.readyState==='loading'&&txt.length<120) return 'LOADING';" +
+                "if(u.indexOf('noor-book.com')>=0){" +
+                "  var authOpen=!!document.querySelector('#sign_up.in,#sign_up.show,#sign_up[style*=\"block\"],.modal.in .login_panel,.modal.show .login_panel')||u.indexOf('/user/login')>=0||u.indexOf('/user/signup')>=0||/\\/(?:login|register)(?:[\\/?#]|$)/.test(u);" +
+                "  var hasProf=!!(" +
+                "    document.querySelector('a[href*=\"/user/logout\"],a[href*=\"/logout\"],a[href*=\"/my_lib\"],a[href*=\"/user/profile\"],img[src*=\"/publice/profile_images/\"],img[src*=\"/profile_images/\"],.user_profile,.dropdown-user')" +
+                "    ||(typeof window.is_logged!=='undefined'&&(window.is_logged===true||window.is_logged===1||window.is_logged==='1'))" +
+                "    ||(typeof window.user_id!=='undefined'&&Number(window.user_id)>0)" +
+                "  );" +
+                "  var hasLoginLink=!!document.querySelector('a[href*=\"/user/login\"],a[href*=\"/user/signup\"],a[data-target=\"#sign_up\"]');" +
+                "  if(!authOpen && hasProf){" +
+                "    var nmEl=document.querySelector('.user_profile,.dropdown-user,.profile_name,a[href*=\"/user/profile\"],img[src*=\"profile_images\"]');" +
+                "    var nm=nmEl?(nmEl.getAttribute('alt')||nmEl.innerText||'').trim().split('\\n')[0]:'';" +
+                "    if(/^(?:مكتبتي|تسجيل|حسابي|الملف الشخصي|my library)$/i.test(nm)) nm='';" +
+                "    return 'NOOR_LOGGED_IN:'+nm;" +
+                "  }" +
+                "  if(!authOpen && hasLoginLink && document.readyState==='complete') return 'NOOR_NEED_LOGIN_IDLE';" +
+                "  return 'NOOR_NEED_LOGIN';" +
+                "}" +
+                "return 'LOADING';})()";
+    }
+
+    public void verifyNoorLoginNow() {
+        h.post(() -> {
+            if (!active || !isNoorLoginMode() || wv == null) return;
+            final int g = gen;
+            emitStatus("جاري التحقق من حالة تسجيل الدخول في مكتبة نور...");
+            wv.evaluateJavascript(buildNoorLoginCheckJs(), val -> {
+                if (!active || g != gen || !isNoorLoginMode()) return;
+                String st = unquoteJson(val).trim();
+                if (st.startsWith("NOOR_LOGGED_IN:")) {
+                    try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
+                    String userName = st.substring("NOOR_LOGGED_IN:".length()).trim();
+                    JSONObject o = new JSONObject();
+                    try {
+                        o.put("ok", true);
+                        o.put("loggedIn", true);
+                        o.put("userName", userName);
+                    } catch (Exception ignored) { }
+                    finishSuccess(o);
+                } else {
+                    emitStatus("لم يكتمل تسجيل الدخول بعد — أكمل الدخول بالبريد أو Google في الصفحة ثم اضغط «تم الدخول ✓»");
+                }
+            });
+        });
     }
 
     public boolean canGoBack() {
@@ -134,7 +195,10 @@ public class WebSolver {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setUserAgentString(Http.userAgent);
+        String cleanUa = (Http.userAgent != null ? Http.userAgent : "")
+                .replaceAll(";\\s*wv\\b", "")
+                .replaceAll("Version/\\d+\\.\\d+\\s+", "");
+        s.setUserAgentString(cleanUa.isEmpty() ? Http.userAgent : cleanUa);
         s.setSupportMultipleWindows(true);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
@@ -179,22 +243,32 @@ public class WebSolver {
                             String head = new String(data, 0, Math.min(data.length, 320), StandardCharsets.UTF_8).trim().toLowerCase(Locale.ROOT);
                             if ((head.startsWith("<!doctype") || head.startsWith("<html") || head.contains("<title>just a moment"))
                                     && !head.startsWith("%pdf")) {
+                                final String failedU = streamUrl;
                                 cleanupStream();
                                 h.post(() -> {
-                                    if (active && sid == gen) emitDirectHit(streamUrl, streamDisp, streamMime, streamRef);
+                                    if (!active || sid != gen) return;
+                                    if (failedU != null && failedU.toLowerCase(Locale.ROOT).contains("noor-book.com")) {
+                                        handleStreamFallbackOnUi(sid, "");
+                                    } else {
+                                        emitDirectHit(failedU, streamDisp, streamMime, streamRef);
+                                    }
                                 });
                                 return;
                             }
                             String ext = detectStreamExt(data, streamMime, streamDisp, streamUrl);
-                            String baseName = extractDispName(streamDisp);
-                            if (baseName.isEmpty()) baseName = streamTitle;
+                            String cleanDisp = extractDispName(streamDisp);
+                            String cleanSt = streamTitle == null ? "" : streamTitle
+                                    .replaceAll("(?i)^(?:تحميل\\s+وقراءة\\s+|تحميل\\s+|قراءة\\s+)?(?:كتاب\\s+)?", "")
+                                    .replaceAll("(?i)\\s*[-–|].*$", "")
+                                    .trim();
+                            String baseName = cleanSt.length() >= 2 ? cleanSt : cleanDisp;
                             if (baseName.isEmpty()) {
                                 String seg = Uri.parse(streamUrl).getLastPathSegment();
                                 if (seg != null && !seg.isEmpty() && !"downloading".equalsIgnoreCase(seg)) baseName = seg;
                             }
                             String clean = BookStorage.sanitizeFilename(baseName.isEmpty() ? ("Midad_" + System.currentTimeMillis()) : baseName, ext);
                             streamTarget = BookStorage.createTarget(act, clean);
-                            streamOut = new BufferedOutputStream(streamTarget.out, 65536);
+                            streamOut = new BufferedOutputStream(streamTarget.out, 262144);
                         }
                         streamOut.write(data);
                         streamBytes += data.length;
@@ -264,16 +338,29 @@ public class WebSolver {
                 cleanupStream();
                 h.post(() -> {
                     if (!active || sid != gen) return;
-                    String useUrl = !candidateUrl.isEmpty() ? candidateUrl : streamUrl;
-                    String lowUse = useUrl.toLowerCase(Locale.ROOT);
-                    if ("sniff_dl_ui".equals(mode) && lowUse.contains("noor-book.com")) {
-                        emitStatus("مكتبة نور: التحقق من رابط التحميل عبر المتصفح...");
-                        if (!uiShown) revealUi(true);
-                        wv.loadUrl(useUrl);
-                        scheduleProbe(gen, 700);
-                        return;
+                    handleStreamFallbackOnUi(sid, candidateUrl);
+                });
+            }
+
+            @JavascriptInterface
+            public void streamHandoffNative(int sid, String finalUrl, String disp, String mime) {
+                cleanupStream();
+                h.post(() -> {
+                    if (!active || sid != gen) return;
+                    if (finalUrl != null && !finalUrl.trim().isEmpty()) {
+                        emitDirectHit(finalUrl.trim(), disp != null ? disp : streamDisp, mime != null ? mime : streamMime, streamRef);
+                    } else {
+                        handleStreamFallbackOnUi(sid, "");
                     }
-                    emitDirectHit(useUrl, streamDisp, streamMime, streamRef);
+                });
+            }
+
+            @JavascriptInterface
+            public void startNoorStream(final String dlUrl) {
+                final int g = gen;
+                h.post(() -> {
+                    if (!active || g != gen || streaming || dlUrl == null || dlUrl.trim().isEmpty()) return;
+                    finishSniffHit(dlUrl.trim(), "", "application/pdf", wv.getUrl());
                 });
             }
         }, "KWS");
@@ -305,7 +392,7 @@ public class WebSolver {
                             String u = r != null && r.getUrl() != null ? r.getUrl().toString() : "";
                             if (isSniffMode() && isBlockedNoorNav(u)) {
                                 emitStatus("تم منع التحويل لصفحة الترقية المدفوعة — انتظر العدّاد أو اختر النسخة المجانية");
-                            } else if (isSniffMode() && looksLikeBookFile(u) && !isNoorInternalDownload(u)) {
+                            } else if (isSniffMode() && looksLikeBookFile(u) && !isNoorInternalDownload(u) && !isProtectedOrGatewayDownload(u)) {
                                 finishSniffHit(u, "", "", wv.getUrl());
                             } else if (u.startsWith("http://") || u.startsWith("https://")) {
                                 wv.loadUrl(u);
@@ -347,7 +434,7 @@ public class WebSolver {
                     emitStatus("تم منع التحويل لصفحة الترقية المدفوعة — انتظر العدّاد أو اختر النسخة المجانية");
                     return true;
                 }
-                if (isSniffMode() && looksLikeBookFile(u) && !isNoorInternalDownload(u)) {
+                if (isSniffMode() && looksLikeBookFile(u) && !isNoorInternalDownload(u) && !isProtectedOrGatewayDownload(u)) {
                     finishSniffHit(u, "", "", view.getUrl());
                     return true;
                 }
@@ -362,7 +449,10 @@ public class WebSolver {
                 lastScriptUrl = "";
                 trackBookPageUrl(url);
                 if (active && isSniffMode() && url != null && url.toLowerCase(Locale.ROOT).contains("noor-book.com")) {
-                    scheduleProbe(gen, 280);
+                    injectNoorTimerBoost(view);
+                    scheduleProbe(gen, 240);
+                } else if (active && (isNoorLoginMode() || isNoorCheckMode())) {
+                    scheduleProbe(gen, 350);
                 }
             }
 
@@ -370,9 +460,28 @@ public class WebSolver {
             public void onPageFinished(WebView view, String url) {
                 trackBookPageUrl(url);
                 boolean isNoor = url != null && url.toLowerCase(Locale.ROOT).contains("noor-book.com");
+                if (active && isSniffMode() && isNoor) {
+                    injectNoorTimerBoost(view);
+                }
                 scheduleProbe(gen, isNoor ? 70 : 150);
             }
         });
+    }
+
+    private void injectNoorTimerBoost(WebView view) {
+        if (view == null) return;
+        String boostJs = "(function(){try{"
+                + "if(window.__ktbEarlyNoorBoost)return;window.__ktbEarlyNoorBoost=1;"
+                + "var re=/the_time|go_gownload|download_timer|timer_count|download_time|wait_time/i;"
+                + "var isVis=function(el){if(!el)return false;var st=getComputedStyle(el);if(st.display==='none'||st.visibility==='hidden'||parseFloat(st.opacity)===0)return false;var r=el.getBoundingClientRect();return r.width>16&&r.height>16;};"
+                + "var hasCap=function(){var els=document.querySelectorAll('.cf-turnstile,.g-recaptcha,iframe[src*=\"challenges.cloudflare.com\"],iframe[src*=\"recaptcha\"],iframe[src*=\"turnstile\"],iframe[src*=\"hcaptcha\"],[id*=\"captcha\"]');for(var i=0;i<els.length;i++){if(isVis(els[i]))return true;}return false;};"
+                + "['setInterval','setTimeout'].forEach(function(k){"
+                + "var orig=window[k];if(typeof orig!=='function')return;"
+                + "window[k]=function(fn,ms){var args=Array.prototype.slice.call(arguments);"
+                + "try{if(typeof fn==='function'&&Number(ms)>=200&&!hasCap()&&re.test(Function.prototype.toString.call(fn))){args[1]=20;}}catch(_){}"
+                + "return orig.apply(this,args);};});"
+                + "}catch(_){}})();";
+        try { view.evaluateJavascript(boostJs, null); } catch (Throwable ignored) { }
     }
 
     private void trackBookPageUrl(String u) {
@@ -396,19 +505,83 @@ public class WebSolver {
             String curPage = wv.getUrl();
             String effectiveRef = !lastBookPageUrl.isEmpty() ? lastBookPageUrl : ((ref != null && !ref.isEmpty()) ? ref : curPage);
             String curTitle = wv.getTitle() != null ? wv.getTitle() : "";
-            curTitle = curTitle.replaceAll("(?i)\\s*[-–|]\\s*(مكتبة نور|Noor Book|Scribd|OceanofPDF|Anna's Archive).*$", "").trim();
-            // Stream same-origin URLs inside WebView fetch (including CF-protected Noor internal downloads)
+            curTitle = curTitle.replaceAll("(?i)\\s*[-–|]\\s*(مكتبة نور|Noor Book|مكتبة كتبي|كتبي|Kotobati|Scribd|OceanofPDF|Anna's Archive).*$", "").trim();
+            // Stream via WebView fetch on Cloudflare-bound origins; hand off independent CDN/mirror URLs directly to fast native DownloadService.
             String dlLow = dlUrl.toLowerCase(Locale.ROOT);
             boolean isRedirectTokenHost = dlLow.contains("scribd.com") || dlLow.contains("scribdassets.com");
-            boolean tryStream = (!isRedirectTokenHost && sameOrigin(dlUrl, curPage))
-                    || dlLow.contains("noor-book.com")
-                    || dlLow.contains("oceanofpdf.com");
+            boolean alreadyFailed = failedStreamUrls.contains(dlLow);
+            boolean sameOrg = sameOrigin(dlUrl, curPage);
+            boolean cfBound = isCloudflareBoundHost(dlLow);
+            if (!cfBound && !sameOrg) {
+                emitDirectHit(dlUrl, disp, mime, effectiveRef);
+                return;
+            }
+            boolean tryStream = !alreadyFailed && !isRedirectTokenHost && (sameOrg
+                    || (dlLow.contains("www.noor-book.com") && (curPage == null || curPage.toLowerCase(Locale.ROOT).contains("www.noor-book.com"))));
             if (tryStream) {
                 startWebViewStream(g, dlUrl, disp, mime, (effectiveRef != null && !effectiveRef.isEmpty()) ? effectiveRef : targetUrl, curTitle);
                 return;
             }
+            if (cfBound && !alreadyFailed && !sameOrg && (dlLow.startsWith("http://") || dlLow.startsWith("https://"))) {
+                failedStreamUrls.add(dlLow);
+                lastBookPageUrl = (effectiveRef != null && !effectiveRef.isEmpty()) ? effectiveRef : lastBookPageUrl;
+                wv.loadUrl(dlUrl);
+                scheduleProbe(g, 350);
+                return;
+            }
             emitDirectHit(dlUrl, disp, mime, effectiveRef);
         });
+    }
+
+    private void handleStreamFallbackOnUi(final int sid, final String candidateUrl) {
+        if (!active || sid != gen) return;
+        streamFallbackCount++;
+        String useUrl = !candidateUrl.isEmpty() ? candidateUrl : streamUrl;
+        if (useUrl == null || useUrl.isEmpty()) useUrl = targetUrl;
+        String lowUse = useUrl.toLowerCase(Locale.ROOT);
+        failedStreamUrls.add(lowUse);
+        if (streamUrl != null && !streamUrl.isEmpty()) failedStreamUrls.add(streamUrl.toLowerCase(Locale.ROOT));
+
+        String curWvu = wv.getUrl() != null ? wv.getUrl() : "";
+        // If extracted/redirected URL is a different direct CDN or binary file, try DownloadService or stream once
+        if (!useUrl.equalsIgnoreCase(streamUrl) && streamFallbackCount <= 2) {
+            if (!sameOrigin(useUrl, curWvu) || looksLikeBinaryExt(useUrl)) {
+                if (!sameOrigin(useUrl, curWvu)) {
+                    emitDirectHit(useUrl, streamDisp, streamMime, streamRef);
+                    return;
+                }
+                startWebViewStream(sid, useUrl, streamDisp, streamMime, streamRef, streamTitle);
+                return;
+            }
+        }
+
+        if ("sniff_dl_ui".equals(mode) && isCloudflareBoundHost(lowUse)) {
+            if (streamFallbackCount <= 2 && !useUrl.equalsIgnoreCase(curWvu)) {
+                emitStatus("جاري التحقق من رابط التحميل عبر المتصفح...");
+                if (!uiShown) revealUi(true);
+                wv.loadUrl(useUrl);
+                scheduleProbe(gen, 500);
+                return;
+            }
+            // Prevent infinite reload loops: return cleanly to book page & let user complete any verification
+            String recoverUrl = !lastBookPageUrl.isEmpty() ? lastBookPageUrl : targetUrl;
+            if (!uiShown) revealUi(true);
+            emitStatus("اضغط زر التحميل أو أكمل التحقق داخل الصفحة وسيبدأ الحفظ مباشرة");
+            if (recoverUrl != null && !recoverUrl.isEmpty() && !recoverUrl.equalsIgnoreCase(curWvu)
+                    && (lowUse.contains("internal_download") || lowUse.contains("/downloading") || lowUse.contains("/book/download/"))) {
+                wv.loadUrl(recoverUrl);
+            }
+            scheduleProbe(gen, 700);
+            return;
+        }
+        emitDirectHit(useUrl, streamDisp, streamMime, streamRef);
+    }
+
+    private static boolean looksLikeBinaryExt(String u) {
+        if (u == null) return false;
+        String p = u.toLowerCase(Locale.ROOT).split("[?#]")[0];
+        return p.endsWith(".pdf") || p.endsWith(".epub") || p.endsWith(".azw3")
+                || p.endsWith(".mobi") || p.endsWith(".cbz") || p.endsWith(".djvu");
     }
 
     private void emitDirectHit(final String dlUrl, final String disp, final String mime, final String ref) {
@@ -443,27 +616,40 @@ public class WebSolver {
             lastStreamUiAt = 0L;
         }
         emitStatus("جاري بدء التحميل المباشر داخل مداد...||45||0");
-        String js = "(async function(sid, u){"
+        String js = "(async function(sid, u, refUrl){"
                 + "try{"
                 + "var ac=new AbortController(), tm=setTimeout(function(){ac.abort();},45000);"
-                + "var r=await fetch(u,{credentials:'include',signal:ac.signal});"
+                + "var opts={credentials:'include',signal:ac.signal};"
+                + "try{var ro=new URL(refUrl||location.href,location.href);if(ro.origin===location.origin)opts.referrer=ro.href;}catch(_){}"
+                + "var r=await fetch(u,opts);"
                 + "clearTimeout(tm);"
                 + "var fu=(r&&r.url)?r.url:'';"
-                + "if(!r.ok){window.KWS&&(KWS.streamFallbackUrl?KWS.streamFallbackUrl(sid,fu):KWS.streamFallback(sid));return;}"
                 + "var ct=(r.headers.get('content-type')||'').toLowerCase();"
-                + "if(ct.indexOf('text/html')>=0){window.KWS&&(KWS.streamFallbackUrl?KWS.streamFallbackUrl(sid,fu):KWS.streamFallback(sid));return;}"
+                + "if(!r.ok || ct.indexOf('text/html')>=0){"
+                + "  var nextU=fu;"
+                + "  try{var ht=await r.text();"
+                + "    var mMeta=ht.match(/http-equiv=[\"']refresh[\"'][^>]*content=[\"'][^\"']*url=([^\"'\\s>]+)/i);"
+                + "    var mJs=ht.match(/(?:window\\.location(?:\\.href)?|location\\.replace)\\s*[=(]\\s*[\"']([^\"']+)[\"']/i);"
+                + "    var mPdf=ht.match(/href=[\"']([^\"']*(?:\\/downloading\\/|\\/download_file|\\/pubup\\/|\\.pdf|\\.epub)[^\"']*)[\"']/i);"
+                + "    var mForm=ht.match(/<form[^>]+action=[\"']([^\"']*(?:downloading|internal_download)[^\"']*)[\"']/i);"
+                + "    var cand=(mMeta&&mMeta[1])||(mPdf&&mPdf[1])||(mJs&&mJs[1])||(mForm&&mForm[1])||'';"
+                + "    if(cand){cand=cand.replace(/&amp;/g,'&');nextU=new URL(cand,fu||u||location.href).href;}"
+                + "  }catch(_){}"
+                + "  window.KWS&&(KWS.streamFallbackUrl?KWS.streamFallbackUrl(sid,nextU||''):KWS.streamFallback(sid));return;"
+                + "}"
                 + "var cd=r.headers.get('content-disposition')||'';"
                 + "var cl=parseInt(r.headers.get('content-length')||'0',10)||0;"
+                + "try{if(fu && /^https?:/i.test(fu)){var fOrg=new URL(fu,location.href).origin;if(fOrg!==location.origin && !/noor-book\\.com|kotobati\\.com|hindawi\\.org|annas-archive|oceanofpdf\\.com|welib\\./i.test(fu)){try{ac.abort();}catch(_){}window.KWS&&KWS.streamHandoffNative&&KWS.streamHandoffNative(sid,fu,cd,ct);return;}}}catch(_){}"
                 + "var rd=r.body&&r.body.getReader?r.body.getReader():null;"
                 + "if(!rd){window.KWS&&(KWS.streamFallbackUrl?KWS.streamFallbackUrl(sid,fu):KWS.streamFallback(sid));return;}"
                 + "window.KWS&&KWS.streamMeta(sid,ct,cd,cl);"
-                + "var acc=[],accLen=0,CHUNK=49152;"
+                + "var acc=[],accLen=0,CHUNK=196608;"
                 + "function flush(){if(!accLen)return;var u8=new Uint8Array(accLen),p=0;for(var i=0;i<acc.length;i++){u8.set(acc[i],p);p+=acc[i].length;}acc=[];accLen=0;var s='';for(var j=0;j<u8.length;j+=8192){s+=String.fromCharCode.apply(null,u8.subarray(j,j+8192));}window.KWS&&KWS.streamChunk(sid,btoa(s));}"
                 + "while(true){var st=await rd.read();if(st.done)break;if(st.value&&st.value.length){acc.push(st.value);accLen+=st.value.length;if(accLen>=CHUNK)flush();}}"
                 + "flush();"
                 + "window.KWS&&KWS.streamDone(sid);"
                 + "}catch(e){window.KWS&&KWS.streamFallback(sid);}"
-                + "})(" + g + "," + JSONObject.quote(dlUrl) + ");";
+                + "})(" + g + "," + JSONObject.quote(dlUrl) + "," + JSONObject.quote(streamRef) + ");";
         wv.evaluateJavascript(js, null);
     }
 
@@ -523,12 +709,22 @@ public class WebSolver {
         this.uiShownSinceMs = 0L;
         this.timerZeroSinceMs = 0L;
         this.wasOnAuth = false;
+        this.streamFallbackCount = 0;
+        this.failedStreamUrls.clear();
         this.lastScriptUrl = "";
         this.lastBookPageUrl = "";
         this.uiShown = false;
         this.evalRetries = 0;
+        try {
+            wv.evaluateJavascript("try{if(window.__ktbNoorIv){clearInterval(window.__ktbNoorIv);window.__ktbNoorIv=0;}window.__ktbNoorIvRunning=false;if(window.__ktbNoorObs){window.__ktbNoorObs.disconnect();window.__ktbNoorObs=null;}window.__ktbNoorNoMatch=0;}catch(_){}", null);
+        } catch (Throwable ignored) { }
         wv.stopLoading();
-        revealUi(false);
+        if (isNoorLoginMode()) {
+            revealUi(true);
+            emitStatus("جاري فتح صفحة تسجيل الدخول في مكتبة نور...");
+        } else {
+            revealUi(false);
+        }
         wv.loadUrl(url);
 
         final int g = gen;
@@ -536,20 +732,48 @@ public class WebSolver {
     }
 
     private void scheduleDeadlineGuard(final int g) {
-        long stepMs = isSniffMode() ? 3000L : 16000L;
+        long stepMs = (isNoorLoginMode() || isNoorCheckMode()) ? 2500L : (isSniffMode() ? ("sniff_dl_ui".equals(mode) ? 2500L : 1000L) : 16000L);
         h.postDelayed(() -> {
             if (!active || g != gen || streaming) return;
             long now = System.currentTimeMillis();
             long elapsed = now - startedAt;
-            long limitMs = !isSniffMode() ? 16000L
-                    : ("sniff_dl_ui".equals(mode)
-                        ? (uiShown ? 210000L : (initialTimerSec > 0 ? 120000L : 65000L))
-                        : 58000L);
-            if (elapsed >= limitMs) {
-                finishError("انتهت مهلة تحميل الصفحة أو انتظار بدء التنزيل");
+            if (isNoorLoginMode()) {
+                if (elapsed >= 180000L) {
+                    finishError("NOOR_LOGIN_TIMEOUT");
+                    return;
+                }
+                scheduleDeadlineGuard(g);
                 return;
             }
-            if (isSniffMode()) scheduleDeadlineGuard(g);
+            if (isNoorCheckMode()) {
+                if (elapsed >= 10000L) {
+                    finishError("NOOR_CHECK_TIMEOUT");
+                    return;
+                }
+                scheduleDeadlineGuard(g);
+                return;
+            }
+            if (!isSniffMode()) {
+                if (elapsed >= 16000L) {
+                    finishError("SOLVER_TIMEOUT");
+                }
+                return;
+            }
+            boolean isNoorDeadline = (targetUrl != null && targetUrl.toLowerCase(Locale.ROOT).contains("noor-book.com"))
+                    || (wv != null && wv.getUrl() != null && wv.getUrl().toLowerCase(Locale.ROOT).contains("noor-book.com"));
+            if ("sniff_dl_ui".equals(mode)) {
+                boolean timedOut = uiShown
+                        ? (wasOnAuth ? (elapsed >= 150000L) : ((uiShownSinceMs > 0L ? (now - uiShownSinceMs) >= 38000L : false) || elapsed >= 45000L))
+                        : (elapsed >= (initialTimerSec > 0 ? 32000L : 22000L));
+                if (timedOut) {
+                    finishError("SOLVER_TIMEOUT");
+                    return;
+                }
+            } else if (elapsed >= (isNoorDeadline ? 15000L : 10500L)) {
+                finishError("SOLVER_TIMEOUT");
+                return;
+            }
+            scheduleDeadlineGuard(g);
         }, stepMs);
     }
 
@@ -561,10 +785,70 @@ public class WebSolver {
 
     private void probe(final int g) {
         if (!active || g != gen || streaming) return;
+        if (isNoorLoginMode() || isNoorCheckMode()) {
+            wv.evaluateJavascript(buildNoorLoginCheckJs(), val -> {
+                if (!active || g != gen) return;
+                String st = unquoteJson(val).trim();
+                if ("LOADING".equals(st)) {
+                    scheduleProbe(g, 250);
+                    return;
+                }
+                if (st.startsWith("NOOR_LOGGED_IN:")) {
+                    try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
+                    String userName = st.substring("NOOR_LOGGED_IN:".length()).trim();
+                    JSONObject o = new JSONObject();
+                    try {
+                        o.put("ok", true);
+                        o.put("loggedIn", true);
+                        o.put("userName", userName);
+                    } catch (Exception ignored) { }
+                    finishSuccess(o);
+                    return;
+                }
+                if (isNoorCheckMode()) {
+                    if ("CF".equals(st)) {
+                        long elapsed = System.currentTimeMillis() - startedAt;
+                        if (elapsed > 5500L) {
+                            finishError("CF_BLOCKED");
+                            return;
+                        }
+                        scheduleProbe(g, 450);
+                        return;
+                    }
+                    JSONObject o = new JSONObject();
+                    try {
+                        o.put("ok", true);
+                        o.put("loggedIn", false);
+                    } catch (Exception ignored) { }
+                    finishSuccess(o);
+                    return;
+                }
+                if ("OAUTH_FLOW".equals(st)) {
+                    wasOnAuth = true;
+                    if (!uiShown) revealUi(true);
+                    emitStatus("أكمل تسجيل الدخول بحساب Google، أو ارجع للدخول بالبريد وكلمة المرور ثم اضغط «تم الدخول ✓»");
+                    scheduleProbe(g, 700);
+                    return;
+                }
+                if ("CF".equals(st)) {
+                    if (!uiShown) revealUi(true);
+                    emitStatus("أكمل التحقق الأمني للوصول إلى صفحة تسجيل الدخول في مكتبة نور");
+                    scheduleProbe(g, 650);
+                    return;
+                }
+                wasOnAuth = true;
+                if (!uiShown) revealUi(true);
+                emitStatus("سجّل دخولك في مكتبة نور (بالبريد وكلمة المرور أو Google) ثم اضغط «تم الدخول ✓»");
+                scheduleProbe(g, 700);
+            });
+            return;
+        }
         String checkJs =
                 "(function(){var u=(location.href||'').toLowerCase(), du=''; try{du=decodeURIComponent(u);}catch(_){du=u;}" +
                 "var t=(document.title||'').toLowerCase(), txt=(document.body?document.body.innerText:''), h=(document.body?document.body.innerHTML:'').toLowerCase();" +
-                "if(u.indexOf('accounts.google.com')>=0 || u.indexOf('facebook.com/login')>=0 || u.indexOf('facebook.com/v')>=0) return 'OAUTH_FLOW';" +
+                "var isVis=function(el){if(!el)return false;var st=getComputedStyle(el);if(st.display==='none'||st.visibility==='hidden'||parseFloat(st.opacity)===0)return false;var r=el.getBoundingClientRect();return r.width>16&&r.height>16;};" +
+                "var hasVisCapIn=function(root){if(!root)return false;var els=root.querySelectorAll('.g-recaptcha,.cf-turnstile,iframe[src*=\"recaptcha\"],iframe[src*=\"hcaptcha\"],iframe[src*=\"turnstile\"],iframe[src*=\"challenges.cloudflare.com\"],[id*=\"captcha\"]');for(var i=0;i<els.length;i++){if(isVis(els[i]))return true;}return false;};" +
+                "if(u.indexOf('accounts.google.com')>=0 || u.indexOf('myaccount.google.com')>=0 || u.indexOf('facebook.com/login')>=0 || u.indexOf('facebook.com/v')>=0) return 'OAUTH_FLOW';" +
                 "var cf = (t.indexOf('just a moment')>=0 || t.indexOf('attention required')>=0 || t.indexOf('لحظة')>=0 || t.indexOf('انتظر لحظة')>=0 || !!document.querySelector('#challenge-form, #challenge-running, #challenge-stage, #challenge-error-text, #cf-please-wait, .cf-browser-verification, iframe[src*=\"challenges.cloudflare.com\"]') || (h.indexOf('cf-turnstile')>=0 && txt.length<1800));" +
                 "if(cf) return 'CF';" +
                 "if(u.indexOf('web.telegram.org')>=0){" +
@@ -575,25 +859,29 @@ public class WebSolver {
                 "}" +
                 "if(u.indexOf('scribd.com')>=0 && (u.indexOf('/oauth/')>=0 || u.indexOf('/signup')>=0 || u.indexOf('/subscribe')>=0 || u.indexOf('/login')>=0)) return 'SCRIBD_AUTH';" +
                 "if(u.indexOf('noor-book.com')>=0){" +
-                "  if(document.readyState==='loading' && !document.querySelector('#download_btn, a[onclick*=\"set_download_timer\"], .book-restult, #downloadModal.in, #downloadModal.show')) return 'LOADING';" +
-                "  if(u.indexOf('/subscriptions')>=0 || u.indexOf('/premium')>=0 || u.indexOf('/upgrade')>=0 || u.indexOf('/pubup')>=0) return 'NOOR_SUB';" +
+                "  if(window.__ktbNoorNoMatch===1) return 'NOOR_NOT_FOUND';" +
+                "  if(document.readyState==='loading'&&!document.querySelector('#download_btn, a[onclick*=\"set_download_timer\"], .book-restult, #downloadModal.in, #downloadModal.show')) return 'LOADING';" +
+                "  if(u.indexOf('/subscriptions')>=0 || u.indexOf('/premium')>=0 || u.indexOf('/upgrade')>=0 || u.indexOf('/vip')>=0) return 'NOOR_SUB';" +
+                "  if(u.indexOf('/verification/user_validation')>=0) return 'NOOR_VERIFY';" +
                 "  if(document.querySelector('#sign_up.in, #sign_up.show, #sign_up[style*=\"block\"], .modal.in .login_panel, .modal.show .login_panel') || u.indexOf('/user/login')>=0 || u.indexOf('/user/signup')>=0 || /\\/(?:login|register)(?:[\\/?#]|$)/.test(u)) return 'NOOR_AUTH';" +
                 "  var mEl=document.querySelector('#downloadModal.in, #downloadModal.show, #downloadModal[style*=\"block\"]');" +
                 "  if(mEl){" +
                 "    var mTxt=mEl.innerText||'';" +
                 "    if(mTxt.indexOf('ليس هناك طريقة لفتح هذه الكتب')>=0 || mTxt.indexOf('لا يمكن تحميل الكتب التي حقوق نشرها محفوظة')>=0 || mTxt.indexOf('غير متاح للتحميل')>=0 || mTxt.indexOf('تم حذفه بناء')>=0) return 'NOOR_LOCKED';" +
-                "    if(mEl.querySelector('.g-recaptcha, iframe[src*=\"recaptcha\"], iframe[src*=\"hcaptcha\"], iframe[src*=\"turnstile\"], iframe[src*=\"challenges.cloudflare.com\"]')) return 'NOOR_VERIFY';" +
-                "    if(typeof window.the_time==='number' && window.the_time>0) window.the_time=0;" +
-                "    if(typeof window.go_gownload==='function'){ var nowGo=Date.now(); if(nowGo-(window.__ktbJavaGoAt||0)>850){ window.__ktbJavaGoAt=nowGo; try{window.go_gownload();}catch(_){} } }" +
-                "    if(mEl.querySelector('a[href*=\"internal_download\"], a[href*=\"book_download\"], a[href*=\"/downloading/\"], a[href$=\".pdf\"], a[href$=\".epub\"]')) return 'READY';" +
+                "    if(mEl.querySelector('a[href*=\"internal_download\"], a[href*=\"/downloading/\"], a[href*=\"/download_file\"], a[href*=\"/pubup/\"], a[href$=\".pdf\"], a[href$=\".epub\"]')) return 'READY';" +
+                "    if(hasVisCapIn(mEl) || /التحقق الأمني|أنا لست روبوت|verification_required/i.test(mTxt)) return 'NOOR_VERIFY';" +
                 "    var tmEl=mEl.querySelector('#the_time, .timer_count, #download_timer, .download-timer')||document.querySelector('#the_time, .timer_count, #download_timer');" +
                 "    var sec=tmEl?(tmEl.innerText||'').replace(/[^0-9]/g,''):'';" +
                 "    if(!sec && typeof window.the_time==='number' && window.the_time>0) sec=String(Math.ceil(window.the_time/8));" +
                 "    return sec?('NOOR_TIMER:'+sec):'NOOR_TIMER:0';" +
                 "  }" +
-                "  if(document.querySelector('#download_btn, .download-body') && document.querySelector('iframe[src*=\"recaptcha\"], .g-recaptcha, iframe[src*=\"turnstile\"]')) return 'NOOR_VERIFY';" +
+                "  var dlBody=document.querySelector('.download-body');" +
+                "  if(dlBody && (hasVisCapIn(dlBody) || /التحقق الأمني|أنا لست روبوت|verification_required/i.test(dlBody.innerText||''))){" +
+                "    try{window.$&&window.$('#downloadModal').modal('show');}catch(_){}" +
+                "    return 'NOOR_VERIFY';" +
+                "  }" +
                 "  var hasBookRes = Array.from(document.querySelectorAll('a[href]')).some(function(a){var x='';try{x=decodeURIComponent(a.href||'');}catch(_){x=a.href||'';}return (x.indexOf('/كتاب-')>=0||x.indexOf('/ebook-')>=0||(x.indexOf('/book/')>=0&&x.indexOf('/book/review/')<0&&x.indexOf('/book/internal_download')<0));});" +
-                "  var hasDlCtrl = !!document.querySelector('a[href*=\"internal_download\"], a[href*=\"book_download\"], a[onclick*=\"set_download_timer\"], a.download-btn, #download_btn, #the_time, .timer_count');" +
+                "  var hasDlCtrl = !!document.querySelector('a[href*=\"internal_download\"], a[href*=\"book_download\"], a[href*=\"/pubup/\"], a[onclick*=\"set_download_timer\"], a.download-btn, #download_btn, #the_time, .timer_count');" +
                 "  var isLockedTxt = (txt.indexOf('ليس هناك طريقة لفتح هذه الكتب')>=0 || txt.indexOf('لا يمكن تحميل الكتب التي حقوق نشرها محفوظة')>=0 || txt.indexOf('غير متاح للتحميل')>=0 || txt.indexOf('تم حذفه بناء')>=0);" +
                 "  if(u.indexOf('/book/review/')>=0 || (isLockedTxt && !hasDlCtrl && !hasBookRes)) return 'NOOR_LOCKED';" +
                 "  if(du.indexOf('search_for=')>=0){" +
@@ -602,6 +890,22 @@ public class WebSolver {
                 "    if(!hasBookRes) return 'NOOR_SEARCH_WAIT';" +
                 "  }" +
                 "  if((location.pathname==='/' || location.pathname==='') && !location.search && !hasBookRes) return 'NOOR_HOME';" +
+                "}" +
+                "if(u.indexOf('kotobati.com')>=0){" +
+                "  if(window.__ktbKotobatiNoMatch===1) return 'KOTOBATI_NOT_FOUND';" +
+                "  if(window.__ktbKotobatiLocked===1) return 'KOTOBATI_LOCKED';" +
+                "  if(u.indexOf('/search')>=0 && document.readyState==='complete' && !document.querySelector('a[href*=\"/book/\"]')) return 'KOTOBATI_NOT_FOUND';" +
+                "  if(u.indexOf('/book/')>=0 && u.indexOf('/book/download/')<0 && u.indexOf('/book/reading/')<0 && document.readyState==='complete' && !document.querySelector('a[href*=\"/book/download/\"], a[href*=\"/download/\"], a.download, [data-read-id]')) return 'KOTOBATI_LOCKED';" +
+                "}" +
+                "if(u.indexOf('hindawi.org')>=0){" +
+                "  if(window.__ktbHindawiNoMatch===1) return 'HINDAWI_NOT_FOUND';" +
+                "  if(u.indexOf('/search/')>=0 && document.readyState==='complete'){" +
+                "    var hasHindawiBook=Array.from(document.querySelectorAll('a[href*=\"/books/\"]')).some(function(a){try{var p=new URL(a.href,location.href).pathname;return /\\/books\\/[^\\/?#]+/i.test(p);}catch(_){return false;}});" +
+                "    if(!hasHindawiBook) return 'HINDAWI_NOT_FOUND';" +
+                "  }" +
+                "}" +
+                "if(u.indexOf('annas-archive')>=0){" +
+                "  if(u.indexOf('/search')>=0 && document.readyState==='complete' && !document.querySelector('a[href*=\"/md5/\"]') && (txt.indexOf('No files found')>=0 || txt.indexOf('0 files')>=0 || txt.length>200)) return 'ANNAS_NOT_FOUND';" +
                 "}" +
                 "return 'READY';})()";
 
@@ -612,8 +916,12 @@ public class WebSolver {
                 scheduleProbe(g, 200);
                 return;
             }
-            if ("NOOR_NOT_FOUND".equals(stateTag)) {
-                finishError("NOOR_NOT_FOUND");
+            if ("NOOR_NOT_FOUND".equals(stateTag)
+                    || "KOTOBATI_NOT_FOUND".equals(stateTag)
+                    || "KOTOBATI_LOCKED".equals(stateTag)
+                    || "HINDAWI_NOT_FOUND".equals(stateTag)
+                    || "ANNAS_NOT_FOUND".equals(stateTag)) {
+                finishError(stateTag);
                 return;
             }
             if ("OAUTH_FLOW".equals(stateTag)) {
@@ -630,9 +938,19 @@ public class WebSolver {
             if ("CF".equals(stateTag) || "NOOR_VERIFY".equals(stateTag)) {
                 long elapsed = System.currentTimeMillis() - startedAt;
                 if ("sniff_dl_ui".equals(mode)) {
-                    if (elapsed > 2800L || "NOOR_VERIFY".equals(stateTag)) {
+                    if (elapsed > 900L || "NOOR_VERIFY".equals(stateTag)) {
                         if (!uiShown) revealUi(true);
-                        emitStatus("مكتبة نور: أكمل التحقق الأمني داخل الصفحة وسيبدأ التحميل تلقائياً");
+                        String curU = wv.getUrl() != null ? wv.getUrl().toLowerCase(Locale.ROOT) : "";
+                        String cfPrompt = curU.contains("hindawi.org")
+                                ? "مؤسسة هنداوي: أكمل التحقق الأمني داخل الصفحة وسيبدأ التحميل تلقائياً"
+                                : (curU.contains("kotobati.com")
+                                    ? "مكتبة كتبي: أكمل التحقق الأمني داخل الصفحة وسيبدأ التحميل تلقائياً"
+                                    : (curU.contains("noor-book.com")
+                                        ? "مكتبة نور: أكمل التحقق الأمني داخل الصفحة وسيبدأ التحميل تلقائياً"
+                                        : (curU.contains("annas-archive")
+                                            ? "أرشيف آنا: أكمل التحقق الأمني داخل الصفحة وسيبدأ التحميل تلقائياً"
+                                            : "أكمل التحقق الأمني داخل الصفحة وسيبدأ التحميل تلقائياً")));
+                        emitStatus(cfPrompt);
                         scheduleProbe(g, 600);
                     } else {
                         emitStatus("جاري فحص الصفحة في الخلفية...");
@@ -640,7 +958,11 @@ public class WebSolver {
                     }
                     return;
                 }
-                if (elapsed > 4000L) {
+                if ("NOOR_VERIFY".equals(stateTag)) {
+                    finishError("NOOR_VERIFY");
+                    return;
+                }
+                if (elapsed > 5500L) {
                     finishError("CF_BLOCKED");
                     return;
                 }
@@ -787,14 +1109,14 @@ public class WebSolver {
                     wv.evaluateJavascript(script, null);
                 }
                 long elapsed = System.currentTimeMillis() - startedAt;
-                long maxSniff = "sniff_dl_ui".equals(mode)
-                        ? (uiShown ? 205000L : ((initialTimerSec > 0 || stateTag.startsWith("NOOR_TIMER")) ? 115000L : 60000L))
-                        : ((initialTimerSec > 0 || stateTag.startsWith("NOOR_TIMER")) ? 54000L : 20000L);
                 boolean isNoor = curUrl != null && curUrl.toLowerCase(Locale.ROOT).contains("noor-book.com");
+                long maxSniff = "sniff_dl_ui".equals(mode)
+                        ? (uiShown ? (wasOnAuth ? 150000L : 42000L) : ((initialTimerSec > 0 || stateTag.startsWith("NOOR_TIMER")) ? 30000L : 20000L))
+                        : (isNoor ? 15000L : 10500L);
                 if (elapsed < maxSniff) {
                     h.postDelayed(() -> checkSniffDom(g), isNoor ? 180L : 450L);
                 } else {
-                    finishError("لم يبدأ تنزيل الكتاب خلال المهلة المحددة");
+                    finishError("SOLVER_TIMEOUT");
                 }
                 return;
             }
@@ -819,10 +1141,14 @@ public class WebSolver {
         if (!active || g != gen || streaming) return;
         String findJs =
                 "(function(){var links=document.querySelectorAll('a[href]');" +
-                "for(var i=0;i<links.length;i++){var u=links[i].href||'';" +
+                "for(var i=0;i<links.length;i++){var el=links[i], u=el.href||'';" +
                 "if(/noor-book\\.com\\/book\\/internal_download/i.test(u)) continue;" +
+                "if(/kotobati\\.com\\/(?:book\\/download\\/|download\\/|dl\\/)|noor-book\\.com\\/(?:downloading\\/|download_file|pubup\\/)|downloads\\.hindawi\\.org\\//i.test(u)){" +
+                "  if(!el.dataset.kwsClicked && el.offsetParent!==null){el.dataset.kwsClicked='1';try{el.removeAttribute('target');}catch(_){}el.click();return '';}" +
+                "  continue;" +
+                "}" +
                 "var p=u.split('#')[0].split('?')[0].toLowerCase();" +
-                "if(/\\.(pdf|epub|azw3|mobi|djvu|fb2|cbz)$/.test(p) || /noor-book\\.com\\/(?:downloading\\/|download_file)/i.test(u) || /foulabook\\.com\\/book\\/downloading\\//i.test(u) || /book-shadow\\.com\\/files\\//i.test(u) || /alarabimag\\.com\\/books\\//i.test(u) || /get\\.php\\?md5=/i.test(u) || /drive\\.usercontent\\.google\\.com/i.test(u) || /drive\\.google\\.com\\/uc\\?/i.test(u)) return u;}" +
+                "if(/\\.(pdf|epub|azw3|mobi|djvu|fb2|cbz)$/.test(p) || /foulabook\\.com\\/book\\/downloading\\//i.test(u) || /alukah\\.net\\/books\\/files\\//i.test(u) || /alarabimag\\.com\\/download\\/book\\//i.test(u) || /book-shadow\\.com\\/files\\//i.test(u) || /alarabimag\\.com\\/books\\//i.test(u) || /get\\.php\\?md5=/i.test(u) || /drive\\.usercontent\\.google\\.com/i.test(u) || /drive\\.google\\.com\\/uc\\?/i.test(u)) return u;}" +
                 "return '';})()";
         wv.evaluateJavascript(findJs, out -> {
             if (!active || g != gen) return;
@@ -846,6 +1172,11 @@ public class WebSolver {
                 String cur = wv != null ? wv.getUrl() : "";
                 result.put("referer", !lastBookPageUrl.isEmpty() ? lastBookPageUrl
                         : (cur != null && !cur.isEmpty() ? cur : targetUrl));
+            } catch (Exception ignored) { }
+        }
+        if (result != null && !lastBookPageUrl.isEmpty() && result.optString("bookPageUrl", "").isEmpty()) {
+            try {
+                result.put("bookPageUrl", lastBookPageUrl);
             } catch (Exception ignored) { }
         }
         h.post(() -> {
@@ -901,10 +1232,22 @@ public class WebSolver {
     private static String extractDispName(String disp) {
         if (disp == null || disp.isEmpty()) return "";
         try {
+            String raw = "";
             Matcher mStar = Pattern.compile("filename\\*=[^']*'[^']*'(.*)", Pattern.CASE_INSENSITIVE).matcher(disp);
-            if (mStar.find()) return java.net.URLDecoder.decode(mStar.group(1).replace("\"", "").trim(), "UTF-8");
-            Matcher m = Pattern.compile("filename\\s*=\\s*\"?([^\";]+)\"?", Pattern.CASE_INSENSITIVE).matcher(disp);
-            if (m.find()) return java.net.URLDecoder.decode(m.group(1).trim(), "UTF-8");
+            if (mStar.find()) {
+                raw = java.net.URLDecoder.decode(mStar.group(1).replace("\"", "").trim(), "UTF-8");
+            } else {
+                Matcher m = Pattern.compile("filename\\s*=\\s*\"?([^\";]+)\"?", Pattern.CASE_INSENSITIVE).matcher(disp);
+                if (m.find()) raw = java.net.URLDecoder.decode(m.group(1).trim(), "UTF-8");
+            }
+            if (!raw.isEmpty()) {
+                if ((raw.indexOf('Ø') >= 0 || raw.indexOf('Ù') >= 0)) {
+                    String fixed = new String(raw.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
+                    if (fixed.matches(".*[\\u0600-\\u06FF].*")) raw = fixed;
+                }
+                raw = raw.replaceFirst("(?i)^noor-book\\.com\\s*[-–_ ]*", "").trim();
+            }
+            return raw;
         } catch (Exception ignored) { }
         return "";
     }
@@ -912,6 +1255,25 @@ public class WebSolver {
     private static String fmtStreamSize(long bytes) {
         if (bytes < 1024 * 1024) return (bytes / 1024) + " KB";
         return String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+    }
+
+    private static boolean isCloudflareBoundHost(String u) {
+        if (u == null || u.isEmpty()) return false;
+        String s = u.toLowerCase(Locale.ROOT);
+        return s.contains("noor-book.com")
+                || s.contains("kotobati.com")
+                || s.contains("hindawi.org")
+                || s.contains("annas-archive")
+                || s.contains("oceanofpdf.com")
+                || s.contains("welib.");
+    }
+
+    private static boolean isProtectedOrGatewayDownload(String u) {
+        if (u == null || u.isEmpty()) return false;
+        String s = u.toLowerCase(Locale.ROOT);
+        return isCloudflareBoundHost(s)
+                || s.contains("foulabook.com/book/downloading/")
+                || s.contains("alarabimag.com/download/");
     }
 
     private static boolean isNoorInternalDownload(String u) {
@@ -925,7 +1287,7 @@ public class WebSolver {
         String s = u.toLowerCase(Locale.ROOT);
         if (!s.contains("noor-book.com")) return false;
         return s.contains("/subscriptions") || s.contains("/premium") || s.contains("/upgrade")
-                || s.contains("/vip") || s.contains("/pubup") || s.contains("/quote/download_quote_img") || s.contains("/book/review/");
+                || s.contains("/vip") || s.contains("/quote/download_quote_img") || s.contains("/book/review/");
     }
 
     private static boolean looksLikeBookFile(String u) {
@@ -943,7 +1305,13 @@ public class WebSolver {
                 || s.contains("noor-book.com/book/internal_download")
                 || s.contains("noor-book.com/downloading/")
                 || s.contains("noor-book.com/download_file")
+                || s.contains("noor-book.com/pubup/")
+                || s.contains("kotobati.com/book/download/")
+                || s.contains("kotobati.com/download/")
+                || s.contains("kotobati.com/dl/")
                 || s.contains("foulabook.com/book/downloading/")
+                || s.contains("alukah.net/books/files/")
+                || s.contains("alarabimag.com/download/book/")
                 || s.contains("book-shadow.com/files/")
                 || s.contains("alarabimag.com/books/")
                 || s.contains("get.php?md5=")

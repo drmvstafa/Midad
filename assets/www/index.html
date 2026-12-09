@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مداد">
@@ -15,44 +17,55 @@
     var a = localStorage.getItem('wq_accent') || 'emerald';
     var m = localStorage.getItem('wq_motion') || 'premium';
     var dn = localStorage.getItem('wq_density') || 'normal';
+    var bl = localStorage.getItem('wq_glass_blur') === '0' ? 'off' : 'on';
     d.setAttribute('data-theme', t);
     d.setAttribute('data-accent', a);
     d.setAttribute('data-motion', m);
     d.setAttribute('data-density', dn);
-    var bg = t === 'light' ? '#f4f7f6' : (t === 'sepia' ? '#f7f1e3' : '#141517');
+    d.setAttribute('data-blur', bl);
+    var bg = t === 'light' ? '#f5f7fa' : (t === 'sepia' ? '#f7f3ea' : '#0d1016');
     d.style.backgroundColor = bg;
+    if (typeof window.Native !== 'undefined') d.classList.add('is-android');
   } catch (_) {}
+  window.__midadBootAt = Date.now();
 })();
 </script>
-<link rel="icon" type="image/png" href="icon.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css">
+<link rel="icon" type="image/png" href="icon.png?v=41">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=41">
+<link rel="manifest" href="manifest.webmanifest?v=41">
+<link rel="stylesheet" href="app.css?v=50">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-hidden="true">
   <div class="splash-card">
-    <div class="splash-crest-wrap">
-      <img src="icon.png?v=3" alt="">
-      <span class="splash-ring"></span>
+    <div class="midad-gpu-stage" aria-hidden="true">
+      <div class="ml-slot ml-slot-arch">
+        <svg class="ml-p ml-p-arch" viewBox="0 0 291 73" preserveAspectRatio="none"><path fill="currentColor" d="M1 0 H290 V72 H255 V37 H34 V72 H1 Z"/></svg>
+      </div>
+      <div class="ml-slot ml-slot-alif">
+        <svg class="ml-p ml-p-alif" viewBox="85 45 26 139" preserveAspectRatio="none"><path fill="currentColor" d="M85 45 H111 V184 H85 Z"/></svg>
+      </div>
+      <div class="ml-slot ml-slot-dal1">
+        <svg class="ml-p ml-p-dal1" viewBox="0 80 70 104" preserveAspectRatio="none"><path fill="currentColor" d="M0 80 H70 V184 H0 V130 H34 A16 16 0 1 0 18 114 H0 Z"/></svg>
+      </div>
+      <div class="ml-slot ml-slot-md">
+        <svg class="ml-p ml-p-md" viewBox="127 80 163 104" preserveAspectRatio="none"><path fill="currentColor" fill-rule="evenodd" d="M127 80 H196 V130 H223 V80 H290 V184 H127 V130 H161 A16 16 0 1 0 145 114 H127 Z M273 129 A16 16 0 1 0 241 129 A16 16 0 1 0 273 129 Z"/></svg>
+      </div>
     </div>
-    <div class="splash-name midad-calligraphy">مداد</div>
-    <div id="splashStatusTxt" class="splash-status">جاري تجهيز مكتبتك...</div>
-    <div class="splash-bar"><span id="splashBarFill" class="splash-bar-fill"></span></div>
   </div>
 </div>
+<div id="midadNavSweep" class="midad-nav-sweep" aria-hidden="true"><span></span></div>
 <div id="themeTransitionWave" class="theme-wave" aria-hidden="true"></div>
 <div id="appShell" class="app-shell">
   <!-- Main Workspace -->
   <div class="workspace">
     <header class="top-bar">
       <div class="top-brand" id="btnBrandAbout" role="button" tabindex="0" title="حول مداد والمطور" aria-label="مداد">
-        <svg class="midad-logo-wordmark" viewBox="-1 0 144 46" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
-          <g transform="skewX(-28.6)">
-            <path d="M58.7 0H71V44.5H58.7Z"/>
-            <path d="M24.6 15.5H50.7V34C50.7 41.2 46.8 44.5 39.8 44.5H23.8V34H37.8C39.2 34 39.8 33.4 39.8 31.8V25.5H24.6Z"/>
-            <path d="M77.5 15.5H103.7V34H114.4V23.5C114.4 18.4 117 15.5 122 15.5H149.2V35C149.2 41 145.8 44.5 140.5 44.5H104L102.2 37.5L94 44.5H76.8V34H90C91.6 34 92.4 33.4 92.4 32V25.5H77.5ZM126.8 25.5V34H137V25.5Z"/>
-          </g>
+        <svg class="midad-logo-wordmark" viewBox="0 0 291 184" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+          <path class="ml-arch" d="M1 0 H290 V72 H255 V37 H34 V72 H1 Z"/>
+          <path class="ml-alif" d="M85 45 H111 V184 H85 Z"/>
+          <path class="ml-dal1" d="M0 80 H70 V184 H0 V130 H34 A16 16 0 1 0 18 114 H0 Z"/>
+          <path class="ml-md" d="M127 80 H196 V130 H223 V80 H290 V184 H127 V130 H161 A16 16 0 1 0 145 114 H127 Z M273 129 A16 16 0 1 0 241 129 A16 16 0 1 0 273 129 Z"/>
         </svg>
       </div>
 
@@ -60,7 +73,7 @@
         <button type="submit" class="omni-go" title="بحث">
           <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
         </button>
-        <input id="q" type="search" placeholder="ابحث عن كتاب أو مؤلف أو موضوع... (أجاثا كريستي، العادات الذرية، Netter)" enterkeyhint="search">
+        <input id="q" type="search" placeholder="ابحث عن كتاب أو مؤلف..." enterkeyhint="search">
         <span id="qSpin" class="spin hidden"></span>
         <button type="button" id="qClear" class="icon-btn sm hidden" title="مسح">
           <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -68,98 +81,123 @@
       </form>
 
       <div class="top-actions">
-        <button id="btnTopStreak" class="top-streak-pill mood-eager" title="مهمة القراءة اليومية" aria-label="سلسلة القراءة ومهمة اليوم">
+        <button id="btnTopStreak" class="top-streak-pill mood-eager" title="نادي الأصدقاء وسلسلة القراءة" aria-label="نادي الأصدقاء وسلسلة القراءة">
           <svg class="ic sm" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
           <span id="topStreakCount">0</span>
+          <span id="topClubBadge" class="top-club-badge hidden">0</span>
         </button>
-        <button id="btnTheme" class="icon-btn top-util-btn" title="تغيير المظهر" aria-label="تغيير المظهر">
-          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        </button>
-        <button id="btnSettings" class="icon-btn top-util-btn" title="الإعدادات والمكتبات" aria-label="الإعدادات">
+        <button id="btnSettings" class="icon-btn top-util-btn" title="الإعدادات والمظهر" aria-label="الإعدادات والمظهر">
           <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
 
     <div id="recentSearches" class="recent-bar hidden"></div>
+    <div id="searchSuggestBox" class="search-suggest-box hidden" role="listbox" aria-label="اقتراحات البحث"></div>
 
     <main id="mainScroll">
       <!-- TAB 1: HOME -->
       <section id="tab-home" class="tab active">
         <div id="homeTopShowcase" class="home-lead-grid">
           <div id="heroCarousel" class="hero-card hero-continue-card"></div>
-          <div id="homeLeadSubrow" class="home-lead-subrow no-next hidden">
-            <aside id="heroNextHost" class="hero-next-host hidden"></aside>
+          <div id="homeLeadSubrow" class="home-lead-subrow">
+            <aside id="heroNextHost" class="hero-next-host"></aside>
           </div>
         </div>
 
         <div id="dailyQuoteStrip" class="daily-quote-strip" aria-live="polite"></div>
 
-        <div id="homeCatPills" class="chips-row"></div>
+        <div id="homeCatPills" class="chips-row home-cat-chips"></div>
+
+        <div id="myLibraryShelfWrap" class="shelf-wrap my-lib-shelf-wrap hidden">
+          <div class="sec-head" style="margin-bottom:8px">
+            <div class="sec-title editorial-sec-title">
+              <span>مكتبتك ومتابعتك</span>
+            </div>
+            <button type="button" class="link-btn editorial-more-link" data-jump="downloads">عرض الكل ‹</button>
+          </div>
+          <div id="myLibraryShelf" class="shelf my-lib-shelf"></div>
+        </div>
 
         <div id="likedSimilarWrap" class="shelf-wrap hidden">
           <div class="sec-head">
-            <div class="sec-title">
+            <div class="sec-title editorial-sec-title">
               <span class="sec-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
               <span id="likedSimilarTitle">كتب شبيهة لما أعجبك</span>
             </div>
-            <button class="link-btn" data-jump="saved">عرض أعجبني ←</button>
+            <button class="link-btn editorial-more-link" data-jump="saved">عرض أعجبني ‹</button>
           </div>
           <div id="likedSimilarShelf" class="shelf"></div>
         </div>
 
         <div id="homeGridWrap" class="shelf-wrap">
-          <div class="sec-head" style="margin-bottom:6px">
-            <div class="sec-title">
+          <div class="sec-head" style="margin-bottom:8px">
+            <div class="sec-title editorial-sec-title">
               <span class="sec-icon" id="homeCatIcon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
               <span id="homeGridTitle">مختارات مداد الذكية</span>
             </div>
             <button id="btnResetHomeCat" class="link-btn hidden" style="margin-inline-start:auto;margin-inline-end:8px">
-              <span>عرض كل الرئيسية</span>
+              <span>عرض الكل</span>
             </button>
-            <button id="btnRefreshHome" class="link-btn">
-              <svg class="ic sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              <span>تحديث</span>
-            </button>
-          </div>
-          <div id="homeSmartToolbar" class="smart-mix-toolbar">
-            <div id="smartMixTabs" class="chips-row sm" role="tablist" aria-label="تصنيف مكتبة مداد الذكية">
-              <button type="button" class="chip on" data-hmix="all">المكتبة الشاملة</button>
-              <button type="button" class="chip" data-hmix="personal">على ذوقك الخاص</button>
-              <button type="button" class="chip" data-hmix="horizon">توسيع الآفاق</button>
-              <button type="button" class="chip" data-hmix="trending">الأكثر رواجاً</button>
+            <div class="home-head-acts">
+              <button type="button" id="btnQuickTasteTune" class="icon-btn sm home-tune-btn" title="تخصيص ذوقك" aria-label="تخصيص ذوقك">
+                <svg class="ic sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              </button>
+              <button id="btnRefreshHome" class="link-btn editorial-more-link">
+                <svg class="ic sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span>تحديث</span>
+              </button>
             </div>
           </div>
-          <div id="trendingCatPills" class="chips-row sm hidden" style="margin-bottom:8px"></div>
-          <div id="homeGrid" class="book-grid"></div>
+          <div id="homeGrid" class="book-grid editorial-two-col"></div>
+          <div id="homeMoreWrap" class="hidden" style="text-align:center;margin:14px 0 6px">
+            <button type="button" id="btnLoadMoreHome" class="btn glass sm">تحميل المزيد</button>
+          </div>
         </div>
       </section>
 
       <!-- TAB 2: SEARCH -->
       <section id="tab-search" class="tab">
         <div class="search-controls">
-          <div id="sourceScope" class="seg-row">
-            <button data-scope="all" class="on">كل المكتبات</button>
-            <button data-scope="arabic">المكتبات العربية</button>
-            <button data-scope="global">المكتبات العالمية</button>
-            <button data-scope="comics">كوميكس ومصورة (عربي وعالمي)</button>
-            <button data-scope="telegram">تيليجرام (قنوات وبوتات)</button>
-            <button data-scope="academic">أكاديمي وطبي (arXiv / PDF)</button>
-            <button data-scope="cf">نور وكتبي وScribd (WebView)</button>
-          </div>
-          <div class="filter-bars">
-            <div id="langFilter" class="chips-row sm">
-              <button data-lang="" class="chip on">كل اللغات</button>
-              <button data-lang="ar" class="chip">عربي</button>
-              <button data-lang="en" class="chip">English</button>
+          <div class="search-single-filter-bar">
+            <div id="searchQuickCats" class="chips-row sm search-quick-cats">
+              <button type="button" class="chip on" data-sqcat="all" data-sqtype="scope">الكل</button>
+              <button type="button" class="chip" data-sqcat="arabic_lit" data-sqtype="genre">روايات</button>
+              <button type="button" class="chip" data-sqcat="self_help" data-sqtype="genre">تنمية بشرية</button>
+              <button type="button" class="chip" data-sqcat="history" data-sqtype="genre">تاريخ</button>
+              <button type="button" class="chip" data-sqcat="psychology" data-sqtype="genre">علم نفس</button>
+              <button type="button" class="chip" data-sqcat="telegram" data-sqtype="scope">تيليجرام</button>
+              <button type="button" class="chip" data-sqcat="global" data-sqtype="scope">عالمي</button>
+              <button type="button" class="chip" data-sqcat="academic" data-sqtype="scope">أكاديمي</button>
             </div>
-            <div id="fmtFilter" class="chips-row sm">
-              <button data-fmt="" class="chip on">كل الصيغ</button>
-              <button data-fmt="pdf" class="chip">PDF</button>
-              <button data-fmt="epub" class="chip">EPUB</button>
-              <button data-fmt="cbz" class="chip">CBZ</button>
-              <button data-fmt="azw3" class="chip">AZW3</button>
-              <button data-fmt="mobi" class="chip">MOBI</button>
+            <button type="button" id="btnSearchAdvToggle" class="icon-btn sm search-adv-toggle" title="خيارات التصفية المتقدمة" aria-label="تصفية متقدمة" aria-expanded="false">
+              <svg class="ic sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <span id="searchAdvDot" class="search-adv-dot hidden"></span>
+            </button>
+          </div>
+          <div id="searchAdvPanel" class="search-adv-panel hidden">
+            <div id="sourceScope" class="seg-row">
+              <button data-scope="all" class="on">الكل</button>
+              <button data-scope="arabic">عربي</button>
+              <button data-scope="global">عالمي</button>
+              <button data-scope="telegram">تيليجرام</button>
+              <button data-scope="academic">أكاديمي</button>
+              <button data-scope="cf">مكتبات ويب</button>
+            </div>
+            <div class="search-filter-strip">
+              <div id="langFilter" class="chips-row sm">
+                <button data-lang="" class="chip on">كل اللغات</button>
+                <button data-lang="ar" class="chip">عربي</button>
+                <button data-lang="en" class="chip">EN</button>
+              </div>
+              <span class="search-filter-sep" aria-hidden="true"></span>
+              <div id="fmtFilter" class="chips-row sm">
+                <button data-fmt="" class="chip on">كل الصيغ</button>
+                <button data-fmt="pdf" class="chip">PDF</button>
+                <button data-fmt="epub" class="chip">EPUB</button>
+                <button data-fmt="azw3" class="chip">AZW3</button>
+                <button data-fmt="mobi" class="chip">MOBI</button>
+              </div>
             </div>
           </div>
         </div>
@@ -168,116 +206,214 @@
         <div id="cfQuickBar" class="cf-banner hidden">
           <div>
             <strong>نتائج إضافية من مكتبة نور وكتبي وهنداوي وScribd وAnna's</strong>
-            <small>مواقع محمية بـ Cloudflare أو تسجيل الدخول — تفتح داخل متصفح التطبيق</small>
+            <small>مواقع محمية — تفتح وتُحل مباشرة داخل التطبيق</small>
           </div>
-          <button id="btnSearchCf" class="btn emerald">
+          <button id="btnSearchCf" class="btn emerald sm">
             <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-            <span>بحث في نور وكتبي والمحمية</span>
+            <span>بحث إضافي</span>
           </button>
         </div>
 
-        <div id="searchGrid" class="book-grid"></div>
-        <div id="searchEmpty" class="empty-state">
-          <div class="empty-ic">
-            <svg class="ic lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        <div id="searchGrid" class="book-grid editorial-two-col"></div>
+        <div id="searchEmpty" class="empty-state search-empty-hub">
+          <div id="searchEmptyRecent" class="search-hub-sec hidden"></div>
+          <div class="search-hub-sec">
+            <div class="search-hub-head"><span>اقتراحات سريعة</span></div>
+            <div id="quickPrompts" class="search-prompts-grouped"></div>
           </div>
-          <h3>ابحث في ١٥+ مكتبة عربية وعالمية</h3>
-          <p>اكتب اسم الكتاب أو المؤلف أو التخصص في الشريط العلوي:</p>
-          <div id="quickPrompts" class="chips-row center"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: DISCOVER / CATEGORIES -->
-      <section id="tab-discover" class="tab">
-        <div class="sec-head" style="margin-bottom:10px">
-          <div class="sec-title">
-            <span class="sec-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
-            <span>دليل التصنيفات</span>
-          </div>
-          <button type="button" id="btnTasteProfileModal" class="btn glass sm taste-icon-btn" title="تخصيص ذوقك ومعالج الاهتمامات" aria-label="تخصيص ذوقك">
-            <svg class="ic sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-            <span>معالج الذوق</span>
-          </button>
-        </div>
-
-        <div id="catCards" class="cat-grid"></div>
-
-        <div class="sec-head" style="margin-bottom:6px">
-          <div class="sec-title" id="discTitle">كتب مختارة</div>
-          <button id="btnLoadMoreCat" class="link-btn">جلب المزيد من المكتبات</button>
-        </div>
-        <div id="discSubCats" class="chips-row sm" style="margin-bottom:10px"></div>
-        <div id="discGrid" class="book-grid"></div>
-
-        <section id="telegramHubSection" class="tg-hub-panel">
-          <button type="button" id="tgHubToggleBtn" class="tg-hub-toggle" aria-expanded="false">
-            <span class="tg-hub-toggle-main">
-              <svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
-              <span>بوتات وقنوات تيليجرام</span>
-              <span id="tgHubCountBadge" class="lib-stat-chip"></span>
-            </span>
-            <svg class="ic sm tg-hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div id="tgHubBody" class="tg-hub-body hidden">
-            <div class="tg-add-row">
-              <input id="tgCustomInput" type="text" placeholder="أضف معرّف قناة أو بوت (@ketab_n...)" dir="ltr">
-              <button id="tgAddBtn" class="btn emerald sm" type="button">إضافة</button>
+          <div class="search-hub-sec">
+            <div class="search-hub-head">
+              <span>تصفح حسب التصنيف</span>
+              <span class="search-hub-count">٨ تصنيفات</span>
             </div>
-            <div id="tgHubGrid" class="tg-hub-grid"></div>
+            <div id="searchQuickGenres" class="search-genres-grid"></div>
           </div>
-        </section>
+        </div>
       </section>
 
-      <!-- TAB 4: SAVED / LIKED -->
-      <section id="tab-saved" class="tab">
-        <div class="seg-row" id="savedSeg">
-          <button data-saved="liked" class="on">أعجبتني</button>
-          <button data-saved="bookmarks">المحفوظة للقراءة</button>
-          <button data-saved="history">شاهدتها مؤخراً</button>
+      <!-- TAB 3: DISCOVER / CATEGORIES & FANNED GENRES HUB -->
+      <section id="tab-discover" class="tab">
+        <div id="discHubView">
+          <div class="genres-clean-head">
+            <h2 class="genres-main-title">التصنيفات</h2>
+            <div class="genres-head-acts">
+              <button type="button" id="btnGenreToggleSearch" class="icon-btn sm" title="بحث في التصنيفات" aria-label="بحث في التصنيفات">
+                <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              </button>
+              <button type="button" id="btnTasteProfileModal" class="btn glass sm taste-icon-btn" title="تخصيص ذوقك ومعالج الاهتمامات" aria-label="تخصيص ذوقك">
+                <svg class="ic sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span>ذوقك</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="discMobileModeSeg" class="seg-row genre-mobile-seg">
+            <button type="button" data-gview="shelves" class="on">الرفوف المميزة</button>
+            <button type="button" data-gview="list">دليل التصنيفات</button>
+          </div>
+
+          <div id="genresHubLayout" class="genres-hub-layout mob-shelves">
+            <div class="genres-spotlights-col">
+              <div id="genreFannedRows" class="genre-fanned-rows"></div>
+              <div id="genreSpotlightsHost" class="genre-spotlights-host"></div>
+            </div>
+            <aside class="genres-directory-col">
+              <label class="genre-search-pill">
+                <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                <input id="genreSearchInput" type="search" placeholder="ابحث في التصنيفات..." autocomplete="off">
+              </label>
+              <div class="genre-dir-sec">
+                <div class="genre-dir-head">
+                  <h3>اهتماماتك المختارة</h3>
+                  <button type="button" id="btnGenreEditPrefs" class="genre-edit-btn">تعديل</button>
+                </div>
+                <div id="genreFavChips" class="genre-fav-chips"></div>
+              </div>
+              <div class="genre-dir-sec">
+                <div class="genre-dir-head">
+                  <h3>تصفح حسب التصنيف</h3>
+                </div>
+                <div id="genreListRows" class="genre-list-rows"></div>
+              </div>
+            </aside>
+          </div>
         </div>
-        <div id="savedGrid" class="book-grid"></div>
+
+        <div id="discGenreView" class="hidden">
+          <div class="genre-drill-editorial-head">
+            <button type="button" id="btnBackToGenresHub" class="icon-btn sm genre-back-pill" title="رجوع إلى دليل التصنيفات" aria-label="رجوع">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+            <div class="genre-drill-center">
+              <h2 class="genres-main-title" id="discTitle">كتب مختارة</h2>
+              <small id="discCountSub" class="genre-drill-count"></small>
+            </div>
+            <div class="genre-drill-acts">
+              <button type="button" id="btnDiscToggleFilters" class="icon-btn sm disc-filter-toggle" title="تصفية التصنيف والأطوال" aria-label="تصفية" aria-expanded="false">
+                <svg class="ic sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span id="discFilterDot" class="search-adv-dot hidden"></span>
+              </button>
+              <button id="btnLoadMoreCat" class="btn glass sm">تحديث</button>
+            </div>
+          </div>
+
+          <div id="catCards" class="hidden" aria-hidden="true"></div>
+
+          <div id="discRankSeg" class="seg-row genre-rank-seg">
+            <button type="button" data-grank="all_time" class="on">الأشهر</button>
+            <button type="button" data-grank="trending">الأكثر قراءة الآن</button>
+            <button type="button" data-grank="updated">جديد</button>
+          </div>
+
+          <div id="discFiltersDrawer" class="disc-filters-drawer hidden">
+            <div class="disc-select-bar">
+              <div class="disc-select-field">
+                <label for="discCatSelect">التصنيف الرئيسي</label>
+                <select id="discCatSelect" class="disc-select" aria-label="التصنيف الرئيسي"></select>
+              </div>
+              <div class="disc-select-field" id="discSubCatField">
+                <label for="discSubCatSelect">التصنيف الفرعي</label>
+                <select id="discSubCatSelect" class="disc-select" aria-label="التصنيف الفرعي"></select>
+              </div>
+            </div>
+            <div id="discLenPills" class="chips-row sm genre-len-pills">
+              <button type="button" data-glen="all" class="chip on">كل الأطوال</button>
+              <button type="button" data-glen="short" class="chip">&lt; ١٥٠ صفحة</button>
+              <button type="button" data-glen="medium" class="chip">١٥٠–٣٠٠ صفحة</button>
+              <button type="button" data-glen="long" class="chip">٣٠٠+ صفحة</button>
+            </div>
+          </div>
+
+          <div id="discGrid" class="book-grid editorial-two-col"></div>
+          <div id="discMoreWrap" class="hidden" style="text-align:center;margin:14px 0 6px">
+            <button type="button" id="btnLoadMoreDiscLocal" class="btn glass sm">تحميل المزيد</button>
+          </div>
+        </div>
+
+        <div id="discNoorView" class="hidden">
+          <div class="genre-drill-editorial-head">
+            <button type="button" id="btnBackFromNoor" class="icon-btn sm genre-back-pill" title="رجوع إلى دليل التصنيفات" aria-label="رجوع">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+            <div class="genre-drill-center">
+              <span class="genres-kicker">مكتبة نور الشاملة • +1,000,000 كتاب</span>
+              <h2 class="genres-main-title" id="noorLiveTitle">الأكثر تحميلاً</h2>
+              <small id="noorLiveSub" class="genre-drill-count"></small>
+            </div>
+            <button type="button" id="btnNoorLiveRefresh" class="btn glass sm">تحديث</button>
+          </div>
+
+          <form id="noorLiveSearchForm" class="noor-live-search" autocomplete="off">
+            <input id="noorLiveSearchInput" type="search" placeholder="ابحث داخل مكتبة نور (+1 مليون كتاب)...">
+            <button type="submit" class="btn emerald sm">بحث</button>
+          </form>
+
+          <div id="noorCatStrip" class="chips-row sm noor-cat-strip"></div>
+          <div id="noorLiveGrid" class="book-grid editorial-two-col"></div>
+          <div id="noorMoreWrap" class="hidden" style="text-align:center;margin:14px 0 6px">
+            <button type="button" id="btnLoadMoreNoor" class="btn emerald sm">تحميل الصفحة التالية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SAVED / LIKED & MY SHELVES -->
+      <section id="tab-saved" class="tab">
+        <div class="saved-clean-head">
+          <h3>المفضلة ورفوفي</h3>
+          <span id="savedCountPill" class="lib-stat-chip hidden"></span>
+        </div>
+        <div class="chips-row sm saved-shelf-tabs" id="savedSeg" role="tablist" aria-label="رفوف المفضلة والقراءة">
+          <button type="button" data-saved="liked" class="chip on"><span>أعجبتني</span><span class="saved-tab-cnt hidden"></span></button>
+          <button type="button" data-saved="reading" class="chip"><span>قيد القراءة</span><span class="saved-tab-cnt hidden"></span></button>
+          <button type="button" data-saved="want" class="chip"><span>أرغب في قراءته</span><span class="saved-tab-cnt hidden"></span></button>
+          <button type="button" data-saved="read" class="chip"><span>أتممت قراءته</span><span class="saved-tab-cnt hidden"></span></button>
+          <button type="button" data-saved="bookmarks" class="chip"><span>المحفوظة</span><span class="saved-tab-cnt hidden"></span></button>
+          <button type="button" data-saved="history" class="chip"><span>شاهدتها مؤخراً</span><span class="saved-tab-cnt hidden"></span></button>
+        </div>
+        <div id="savedGrid" class="book-grid editorial-two-col"></div>
         <div id="savedEmpty" class="empty-state hidden">
           <div class="empty-ic">
             <svg class="ic lg" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           </div>
-          <h3>لا توجد كتب هنا بعد</h3>
-          <p>اضغط على القلب في أي كتاب بالرئيسية أو من كتبك المحمّلة في صفحة الملفات ليظهر هنا مع ترشيحات مشابهة.</p>
+          <h3 id="savedEmptyTitle">لا توجد كتب هنا بعد</h3>
+          <p id="savedEmptyDesc">اضغط على القلب في أي كتاب أو أضفه إلى رفوفك من صفحة التفاصيل ليظهر هنا تلقائياً.</p>
         </div>
       </section>
 
       <!-- TAB 5: DOWNLOADS & BUILT-IN READER -->
       <section id="tab-downloads" class="tab">
-        <div class="lib-hero">
-          <div class="lib-hero-main">
-            <div class="lib-hero-icon">
-              <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </div>
-            <div class="lib-hero-copy">
-              <div class="lib-hero-titleline">
-                <h3>مكتبتي والقراءة الداخلية</h3>
-                <small id="dlFolderHint">كتبك فقط (يُستبعد أقل من ١٠ صفحات)</small>
-              </div>
-              <div id="libStatsRow" class="lib-stats-row"></div>
-            </div>
+        <div class="lib-clean-head">
+          <div class="lib-head-title">
+            <h3>مكتبتي</h3>
+            <div id="libStatsRow" class="lib-stats-row"></div>
           </div>
-
           <div class="lib-hero-acts">
-            <button id="btnScanDevice" class="btn glass sm">
-              <svg class="ic sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-              <span>فحص كتب الجهاز</span>
+            <button type="button" id="btnLibToggleSearch" class="icon-btn sm hidden" title="بحث وترتيب داخل كتبك" aria-label="بحث داخل كتبك">
+              <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
-            <button id="btnPickLocal" class="btn emerald sm">
+            <button type="button" id="btnPickLocal" class="icon-btn sm hidden" title="فتح كتاب من الجهاز" aria-label="فتح كتاب">
               <svg class="ic sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-              <span>فتح كتاب</span>
             </button>
             <div class="lib-more-wrap">
-              <button id="btnLibMore" class="icon-btn sm" title="خيارات المكتبة">
+              <button id="btnLibMore" class="icon-btn sm" title="خيارات المكتبة" aria-label="خيارات المكتبة">
                 <svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>
               </button>
               <div id="libMoreMenu" class="lib-pop-menu hidden">
                 <button type="button" id="btnAddFolderMenu" class="lib-pop-item">
                   <svg class="ic sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-                  <span>ربط مجلد كتب (Download / Telegram...)</span>
+                  <span>ربط مجلد كتب (Download / Telegram)</span>
+                </button>
+                <button type="button" id="btnNewLibFolder" class="lib-pop-item">
+                  <svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+                  <span>تجميع كتب في مجلد مخصص</span>
+                </button>
+                <button type="button" id="btnScanDevice" class="lib-pop-item">
+                  <svg class="ic sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  <span>فحص مجلدات الجهاز</span>
+                </button>
+                <button type="button" id="btnGrantStorage" class="lib-pop-item hidden">
+                  <svg class="ic sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span>تفعيل الفحص التلقائي للكتب</span>
                 </button>
                 <button type="button" id="btnUnhideBooks" class="lib-pop-item">
                   <svg class="ic sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -296,14 +432,24 @@
           </div>
         </div>
 
-        <div id="libAccessBanner" class="lib-access-banner hidden">
-          <div>
-            <strong>إتاحة فحص جميع الكتب على التابلت</strong>
-            <small>لجمع ملفات PDF وEPUB وAZW3 من التنزيلات وتيليجرام والكتب تلقائياً، امنح صلاحية الملفات أو حدّد مجلد الكتب.</small>
+        <div id="libEmptyImportWrap" class="lib-empty-import hidden">
+          <button type="button" id="btnLibImportHero" class="btn emerald lib-import-hero-btn">
+            <svg class="ic sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>استيراد كتب من الجهاز</span>
+          </button>
+          <button type="button" id="btnLibPickFileSub" class="lib-import-sub-btn">أو افتح ملفاً من تطبيق آخر</button>
+        </div>
+
+        <div id="libAccessBanner" class="lib-access-banner slim hidden">
+          <div class="lib-access-copy">
+            <strong>عايز تضيف كتب من جهازك؟</strong>
+            <small>بنقرا المجلد اللي تختاره بس، ومش بنطلب الوصول لكل الملفات.</small>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" id="btnGrantStorage" class="btn emerald sm">السماح بفحص الجهاز</button>
-            <button type="button" id="btnPickFolderBanner" class="btn glass sm">تحديد مجلد</button>
+          <div class="lib-access-acts">
+            <button type="button" id="btnPickFolderBanner" class="btn emerald sm">اختيار مجلد</button>
+            <button type="button" id="btnDismissAccessBanner" class="icon-btn sm" title="إخفاء" aria-label="إخفاء">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
 
@@ -318,30 +464,34 @@
         </div>
 
         <div id="libToolbar" class="lib-toolbar hidden">
-          <div class="lib-toolbar-row">
+          <div id="libSearchWrap" class="lib-toolbar-row hidden">
             <div class="lib-search-box">
               <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input id="libSearchInput" type="search" placeholder="ابحث داخل كتبك..." autocomplete="off">
             </div>
             <div class="lib-toolbar-ctrls">
               <select id="libSortSelect" class="lib-sort-select" aria-label="ترتيب الكتب">
-                <option value="smart">ترتيب: الأهم وقيد القراءة</option>
-                <option value="newest">ترتيب: الأحدث إضافةً</option>
-                <option value="title_asc">ترتيب: الاسم (أ - ي)</option>
-                <option value="size_desc">ترتيب: الأكبر حجماً</option>
-                <option value="copies_desc">ترتيب: النسخ المتعددة أولاً</option>
+                <option value="smart">الأهم وقيد القراءة</option>
+                <option value="newest">الأحدث إضافةً</option>
+                <option value="title_asc">الاسم (أ - ي)</option>
+                <option value="size_desc">الأكبر حجماً</option>
+                <option value="copies_desc">النسخ المتعددة</option>
               </select>
-              <div class="seg-row lib-view-seg" id="libViewSeg" role="group" aria-label="طريقة عرض المكتبة">
-                <button type="button" data-lview="detailed" class="on">تفصيلي</button>
-                <button type="button" data-lview="compact">شبكة أغلفة</button>
-              </div>
-              <button type="button" id="btnNewLibFolder" class="btn glass sm" title="تجميع كتب في مجلد مخصص">
-                <svg class="ic sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-                <span>مجلد جديد</span>
+            </div>
+          </div>
+          <div class="lib-filter-view-row">
+            <div id="libFilterPills" class="chips-row sm lib-filter-pills"></div>
+            <div class="seg-row lib-view-seg" id="libViewSeg" role="group" aria-label="طريقة عرض المكتبة">
+              <button type="button" data-lview="compact" class="on" title="عرض الأغلفة" aria-label="عرض الأغلفة">
+                <svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>أغلفة</span>
+              </button>
+              <button type="button" data-lview="detailed" title="عرض الصفوف" aria-label="عرض الصفوف">
+                <svg class="ic sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>صفوف</span>
               </button>
             </div>
           </div>
-          <div id="libFilterPills" class="chips-row sm lib-filter-pills"></div>
         </div>
 
         <div id="libFolderBar" class="lib-folder-bar hidden">
@@ -360,140 +510,177 @@
         </div>
 
         <div id="libGroupedGrid" class="lib-grid"></div>
-          <div id="dlEmpty" class="empty-state hidden">
+        <div id="dlEmpty" class="empty-state hidden">
           <div class="empty-ic">
             <svg class="ic lg" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           </div>
-          <h3>لا توجد ملفات أو تحميلات ظاهرة بعد</h3>
-          <p>اضغط «فحص كتب الجهاز» أو «فتح كتاب» لإضافة كتبك وقراءتها فوراً داخل قارئ مداد.</p>
+          <h3>مكتبتك فاضية</h3>
+          <p>اختر مجلد التنزيلات أو أي مجلد فيه كتب PDF و EPUB وسنضيفها هنا تلقائياً.</p>
         </div>
       </section>
 
-      <!-- TAB 6: AUDIOBOOKS (ONLINE STREAM + OFFLINE DEVICE DOWNLOAD) -->
+      <!-- TAB 6: AUDIOBOOKS (EDITORIAL SHELF + VINYL STUDIO PLAYER + DISC CATALOG) -->
       <section id="tab-audiobooks" class="tab">
-        <div class="ab-hero">
-          <div class="ab-hero-main">
-            <div class="ab-hero-ic" aria-hidden="true">
-              <svg class="ic sm" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-            </div>
-            <div class="ab-hero-copy">
-              <div class="ab-hero-titleline">
-                <h3>الكتب المسموعة</h3>
-                <span class="ab-widget-hint">ويدجت</span>
-              </div>
-              <small>استمع أونلاين أو حمّل للاستماع بدون نت</small>
-            </div>
-          </div>
-          <div class="ab-hero-acts">
-            <button type="button" id="btnPickLocalAudio" class="btn emerald sm">
+        <div class="ab-clean-head">
+          <h3>الصوتيات</h3>
+          <div class="ab-head-acts">
+            <button type="button" id="btnAbToggleSearch" class="icon-btn sm" title="بحث في الصوتيات" aria-label="بحث في الصوتيات">
+              <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+            <button type="button" id="btnPickLocalAudio" class="icon-btn sm" title="فتح ملف صوتي من الجهاز" aria-label="فتح ملف صوتي من الجهاز">
               <svg class="ic sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <span>ملف صوتي</span>
+            </button>
+            <button type="button" id="btnAbToggleFilter" class="icon-btn sm" title="تصفية مصدر الصوتيات" aria-label="تصفية مصدر الصوتيات">
+              <svg class="ic sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             </button>
           </div>
         </div>
 
-        <div id="abPlayerCard" class="ab-player-card hidden">
-          <div class="ab-pl-top">
-            <div class="ab-pl-cov" id="abPlayerCov">
-              <svg class="ic" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-            </div>
-            <div class="ab-pl-info">
-              <div class="ab-pl-badges">
-                <span id="abPlayerModeBadge" class="ab-mode-badge">بث عبر الإنترنت</span>
-                <span id="abPlayerChapterLbl" class="ab-pl-chap"></span>
-              </div>
-              <strong id="abPlayerTitle" class="ab-pl-title">كتاب مسموع</strong>
-              <span id="abPlayerAuthor" class="ab-pl-author"></span>
-            </div>
-            <div class="ab-pl-top-acts">
-              <button type="button" id="abSleepBtn" class="btn glass sm ab-sleep-btn" title="مؤقت النوم">نوم</button>
-              <button type="button" id="abSpeedBtn" class="btn glass sm ab-spd-btn" title="تغيير سرعة القراءة">1.0x</button>
-            </div>
-          </div>
-          <div class="ab-pl-seek-row">
-            <span id="abCurTime" class="ab-time-txt">00:00</span>
-            <input type="range" id="abSeekRange" class="ab-seek-slider" min="0" max="1000" value="0" aria-label="تقديم وتأخير الصوت">
-            <span id="abDurTime" class="ab-time-txt">00:00</span>
-          </div>
-          <div class="ab-pl-ctrls" dir="ltr">
-            <button type="button" id="abPrevCh" class="icon-btn sm" title="الفصل السابق" aria-label="الفصل السابق">
-              <svg class="ic sm" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
-            </button>
-            <button type="button" id="abRew15" class="btn glass sm ab-delta-btn" title="ترجيع 15 ثانية">-15s</button>
-            <button type="button" id="abPlayToggle" class="ab-play-main-btn" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف">
-              <svg class="ic" id="abPlayMainIc" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg>
-            </button>
-            <button type="button" id="abFwd15" class="btn glass sm ab-delta-btn" title="تقديم 15 ثانية">+15s</button>
-            <button type="button" id="abNextCh" class="icon-btn sm" title="الفصل التالي" aria-label="الفصل التالي">
-              <svg class="ic sm" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="ab-toolbar">
-          <form id="abSearchForm" class="ab-search-box" autocomplete="off">
-            <svg class="ic sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="abSearchInput" type="search" placeholder="ابحث عن كتاب مسموع بالعربية أو الإنجليزية..." autocomplete="off">
+        <div id="abSearchWrap" class="ab-search-wrap hidden">
+          <form id="abSearchForm" class="ab-pill-search" autocomplete="off">
+            <svg class="ic sm ab-search-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="abSearchInput" type="search" placeholder="ابحث عن كتاب صوتي أو كاتب..." autocomplete="off">
             <button type="button" id="abSearchClear" class="icon-btn sm hidden" title="مسح">
               <svg class="ic sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
-            <button type="submit" id="abSearchGo" class="btn emerald sm">بحث</button>
+            <button type="submit" id="abSearchGo" class="ab-search-submit" title="بحث" aria-label="بحث">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
           </form>
+        </div>
+
+        <div id="abModeWrap" class="ab-mode-wrap hidden">
           <div class="seg-row ab-mode-seg" id="abModeSeg" role="tablist" aria-label="وضع الاستماع">
             <button type="button" data-abmode="all" class="on">الكل</button>
-            <button type="button" data-abmode="online">عبر الإنترنت (بث)</button>
-            <button type="button" data-abmode="offline">محمل على جهازي (أوفلاين)</button>
+            <button type="button" data-abmode="online">أونلاين</button>
+            <button type="button" data-abmode="offline">أوفلاين</button>
           </div>
-          <div id="abCatPills" class="chips-row sm ab-cat-pills" style="padding:0">
-            <button type="button" class="chip on" data-abcat="all">الكل</button>
-            <button type="button" class="chip" data-abcat="free">كتب مجانية</button>
-            <button type="button" class="chip" data-abcat="latest">أحدث الكتب</button>
-            <button type="button" class="chip" data-abcat="popular">الأكثر استماعاً</button>
-            <button type="button" class="chip" data-abcat="ar">كتب عربية</button>
-            <button type="button" class="chip" data-abcat="en">كتب إنجليزية</button>
-            <button type="button" class="chip" data-abcat="fiction">روايات وقصص</button>
-            <button type="button" class="chip" data-abcat="self_dev">تطوير الذات والإدارة</button>
-            <button type="button" class="chip" data-abcat="science_med">كتب طبية وعلمية</button>
-            <button type="button" class="chip" data-abcat="summaries">ملخصات وبودكاست</button>
+        </div>
+
+        <div id="abCatPills" class="chips-row sm ab-cat-pills ab-single-pills">
+          <button type="button" class="chip" data-abcat="all">الكل</button>
+          <button type="button" class="chip on" data-abcat="ar">عربي</button>
+          <button type="button" class="chip" data-abcat="latest">جديد</button>
+          <button type="button" class="chip" data-abcat="summaries">قصير وملخصات</button>
+          <button type="button" class="chip" data-abcat="fiction">روايات</button>
+          <button type="button" class="chip" data-abcat="self_dev">تطوير ذات</button>
+          <button type="button" class="chip" data-abcat="offline_quick">أوفلاين</button>
+          <button type="button" class="chip" data-abcat="en">مترجم</button>
+        </div>
+
+        <div id="abPlayerCard" class="ab-player-card hidden">
+          <div class="ab-studio-main">
+            <div class="ab-studio-head">
+              <button type="button" id="abPlayerCollapseBtn" class="icon-btn sm ab-studio-icon" title="تصغير أو توسيع المشغل" aria-label="تصغير أو توسيع المشغل">
+                <svg class="ic sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <span id="abPlayerModeBadge" class="ab-mode-badge">بث عبر الإنترنت</span>
+              <button type="button" id="abPlayerStopBtn" class="icon-btn sm ab-studio-icon" title="إيقاف وإخفاء المشغل" aria-label="إيقاف">
+                <svg class="ic sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="ab-vinyl-stage">
+              <div class="ab-vinyl-disc" id="abPlayerCov">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              </div>
+            </div>
+            <div class="ab-studio-titles">
+              <strong id="abPlayerTitle" class="ab-pl-title">كتاب صوتي</strong>
+              <span id="abPlayerChapterLbl" class="ab-pl-chap"></span>
+              <span id="abPlayerAuthor" class="ab-pl-author"></span>
+            </div>
+            <div class="ab-pl-seek-row" dir="ltr">
+              <span id="abCurTime" class="ab-time-txt">00:00</span>
+              <input type="range" id="abSeekRange" class="ab-seek-slider" min="0" max="1000" value="0" aria-label="تقديم وتأخير الصوت">
+              <span id="abDurTime" class="ab-time-txt">00:00</span>
+            </div>
+            <div class="ab-pl-ctrls" dir="ltr">
+              <button type="button" id="abPrevCh" class="icon-btn sm ab-ch-skip-btn" title="الفصل السابق" aria-label="الفصل السابق">
+                <svg class="ic sm" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+              </button>
+              <button type="button" id="abRew15" class="ab-round-skip" title="ترجيع 15 ثانية" aria-label="ترجيع 15 ثانية">
+                <svg class="ab-skip15-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">15</text></svg>
+              </button>
+              <button type="button" id="abPlayToggle" class="ab-play-main-btn" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف">
+                <svg class="ic" id="abPlayMainIc" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg>
+              </button>
+              <button type="button" id="abFwd15" class="ab-round-skip" title="تقديم 15 ثانية" aria-label="تقديم 15 ثانية">
+                <svg class="ab-skip15-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">15</text></svg>
+              </button>
+              <button type="button" id="abNextCh" class="icon-btn sm ab-ch-skip-btn" title="الفصل التالي" aria-label="الفصل التالي">
+                <svg class="ic sm" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="ab-studio-dock">
+            <button type="button" id="abSleepBtn" class="ab-dock-btn ab-sleep-btn" title="مؤقت النوم">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span id="abSleepLbl">نوم</span>
+            </button>
+            <button type="button" id="abOpenChaptersBtn" class="ab-dock-btn" title="قائمة الفصول">
+              <svg class="ic sm" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>الفصول</span>
+            </button>
+            <button type="button" id="abSaveCurrentBtn" class="ab-dock-btn" title="تحميل وحفظ للاستماع بدون نت">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span>حفظ</span>
+            </button>
+            <button type="button" id="abSpeedBtn" class="ab-dock-btn ab-spd-btn" title="تغيير سرعة القراءة">1.0x</button>
+          </div>
+        </div>
+
+        <div id="abFeaturedWrap" class="ab-featured-wrap">
+          <div class="sec-head ab-sec-head">
+            <div class="sec-title editorial-sec-title"><span>الجديد والرائج</span></div>
+            <button type="button" id="abFeaturedMoreBtn" class="link-btn editorial-more-link">الأكثر استماعاً ‹</button>
+          </div>
+          <div class="ab-shelf-stage">
+            <div id="abFeaturedShelf" class="ab-bookshelf-row"></div>
+            <div class="ab-shelf-plank" aria-hidden="true"></div>
           </div>
         </div>
 
         <div id="abOfflineWrap" class="ab-offline-wrap hidden">
           <div class="sec-head" style="margin-bottom:8px">
-            <div class="sec-title">
-              <span class="sec-icon"><svg class="ic sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-              <span>محمل للاستماع بدون إنترنت</span>
-            </div>
+            <div class="sec-title editorial-sec-title"><span>محمل للاستماع بدون إنترنت</span></div>
             <span id="abOfflineCountBadge" class="lib-stat-chip"></span>
           </div>
           <div id="abOfflineList" class="ab-offline-list"></div>
         </div>
 
-        <div class="sec-head" style="margin-bottom:8px">
-          <div class="sec-title" id="abCatalogTitle">مكتبة الكتب المسموعة</div>
+        <div class="sec-head ab-sec-head" style="margin-bottom:10px">
+          <div class="sec-title editorial-sec-title" id="abCatalogTitle">مكتبة الكتب الصوتية</div>
           <span id="abStatusHint" class="sec-sub"></span>
         </div>
-        <div id="abGrid" class="ab-grid"></div>
+        <div id="abGrid" class="ab-disc-list"></div>
+        <div id="abMoreWrap" class="load-more-wrap hidden">
+          <button type="button" id="btnLoadMoreAb" class="btn glass sm">تحميل المزيد</button>
+        </div>
       </section>
     </main>
   </div>
 
-  <div id="abMiniBar" class="ab-mini-bar hidden" role="region" aria-label="شريط تشغيل الكتاب المسموع">
+  <div id="abMiniBar" class="ab-mini-bar hidden" role="region" aria-label="شريط تشغيل الكتاب الصوتي">
     <div class="ab-mini-top">
-      <button type="button" id="abMiniPlayBtn" class="ab-mini-play" aria-label="تشغيل أو إيقاف">
-        <svg class="ic sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg>
-      </button>
+      <div id="abMiniCov" class="ab-mini-disc" aria-hidden="true"></div>
       <div id="abMiniOpen" class="ab-mini-info">
-        <strong id="abMiniTitle">كتاب مسموع</strong>
-        <span id="abMiniSub">جاري الاستماع</span>
+        <strong id="abMiniTitle">كتاب صوتي</strong>
+        <span id="abMiniSub">بث صوتي مباشر</span>
       </div>
-      <div class="ab-mini-jumps" dir="ltr">
-        <button type="button" id="abMiniRew15" class="btn glass sm ab-mini-delta" title="ترجيع 15 ثانية">-15s</button>
-        <button type="button" id="abMiniFwd15" class="btn glass sm ab-mini-delta" title="تقديم 15 ثانية">+15s</button>
+      <div class="ab-mini-acts" dir="ltr">
+        <button type="button" id="abMiniRew15" class="ab-mini-icon-btn" title="ترجيع 15 ثانية" aria-label="ترجيع 15 ثانية">
+          <svg class="ab-skip15-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">15</text></svg>
+        </button>
+        <button type="button" id="abMiniPlayBtn" class="ab-mini-play" aria-label="تشغيل أو إيقاف">
+          <svg class="ic sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg>
+        </button>
+        <button type="button" id="abMiniFwd15" class="ab-mini-icon-btn" title="تقديم 15 ثانية" aria-label="تقديم 15 ثانية">
+          <svg class="ab-skip15-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor" stroke="none">15</text></svg>
+        </button>
+        <button type="button" id="abMiniClose" class="ab-mini-icon-btn ab-mini-close-btn" title="إيقاف" aria-label="إيقاف">
+          <svg class="ic sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <button type="button" id="abMiniClose" class="icon-btn sm" aria-label="إيقاف">
-        <svg class="ic sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
     </div>
     <div class="ab-mini-seek-row" dir="ltr">
       <span id="abMiniCurTime" class="ab-time-txt">00:00</span>
@@ -519,7 +706,7 @@
       </button>
       <button data-tab="audiobooks" class="nav-btn">
         <svg class="ic" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-        <span>المسموعة</span>
+        <span>الصوتية</span>
       </button>
       <button data-tab="saved" class="nav-btn">
         <svg class="ic" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -594,7 +781,7 @@
   <div class="modal-sheet settings-sheet">
     <div class="modal-top">
       <button id="setClose" class="icon-btn"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      <span class="modal-top-title">إعدادات مداد والمكتبات</span>
+      <span class="modal-top-title">إعدادات مداد</span>
       <span></span>
     </div>
     <div id="setBody" class="modal-body"></div>
@@ -612,10 +799,18 @@
     </div>
     <div class="modal-body" style="padding:18px">
       <div class="about-card">
-        <img class="about-crest" src="icon.png?v=3" alt="Midad">
+        <img class="about-crest" src="icon.png?v=41" alt="Midad">
         <div class="about-app-name">Midad — مداد</div>
+        <div class="about-ver-pill" id="aboutVerPill">الإصدار الحالي: v3.8</div>
         <p class="about-dev-line" dir="ltr">Developed by <strong>Mostafa Mostafa</strong></p>
         <div class="about-links" dir="ltr">
+          <button type="button" id="aboutCheckUpdateBtn" class="about-link-btn">
+            <span class="about-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>Check Updates</span>
+            </span>
+            <span class="about-link-val" dir="rtl">فحص التحديثات</span>
+          </button>
           <button type="button" id="aboutWhatsappBtn" class="about-link-btn">
             <span class="about-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
@@ -715,16 +910,16 @@
   <div class="modal-backdrop" id="tasteProfileBackdrop"></div>
   <div class="modal-sheet small" style="width:min(540px,100%)">
     <div class="modal-top">
-      <span class="modal-top-title">خريطة اهتماماتك ومعالج الذوق</span>
+      <span class="modal-top-title">خريطة اهتماماتك</span>
       <button id="tasteProfileClose" class="icon-btn" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="modal-body" style="padding:16px">
-      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted)">يتم تحديث ترشيحات مداد تلقائياً بناءً على تقييماتك وقراءاتك الحالية:</p>
-      <div id="tastePills" class="chips-row" style="margin-bottom:10px"></div>
-      <div id="tasteCohortsRow" class="cohort-strip" style="margin-bottom:14px"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)">
-        <button type="button" id="btnOpenColdStart" class="btn emerald sm">معالج الذوق السريع</button>
-        <button type="button" id="btnClearTaste" class="btn glass sm">إعادة ضبط الاهتمامات</button>
+      <p style="margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--muted)">يرشّح على أساس اللي بتقراه وتقيّمه. شيل أي حاجة مش بتهمك، وهتتحدّث الترشيحات على طول.</p>
+      <div id="tastePills" class="taste-bar-list" style="margin-bottom:12px"></div>
+      <div id="tasteCohortsRow" class="cohort-strip hidden" style="margin-bottom:14px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)">
+        <button type="button" id="btnOpenColdStart" class="btn emerald sm">تعديل الاهتمامات</button>
+        <button type="button" id="btnClearTaste" class="btn glass sm">إعادة ضبط</button>
       </div>
     </div>
   </div>
@@ -808,23 +1003,46 @@
   <div class="modal-backdrop" id="scribdReaderBackdrop"></div>
   <div class="modal-sheet sreader-sheet">
     <div class="sreader-topbar">
-      <button type="button" id="closeScribdReader" class="icon-btn" title="إغلاق وضع القراءة">
+      <button type="button" id="closeScribdReader" class="icon-btn sreader-close-btn" title="إغلاق وضع القراءة">
         <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
       <div class="sreader-title-wrap">
         <div id="scribdReaderTitle" class="sreader-title">وضع القراءة</div>
-        <div id="scribdReaderDlPill" class="sreader-dl-pill">تم الحفظ في المكتبة</div>
+        <div id="scribdReaderDlPill" class="sreader-dl-pill">قراءة فورية داخل مداد</div>
       </div>
       <div class="sreader-actions">
-        <button type="button" id="sreaderZoomOut" class="sreader-ctrl-btn" title="تصغير">A−</button>
-        <button type="button" id="sreaderZoomReset" class="sreader-ctrl-btn" title="الحجم الافتراضي">100%</button>
-        <button type="button" id="sreaderZoomIn" class="sreader-ctrl-btn" title="تكبير">A+</button>
-        <button type="button" id="sreaderBookmarkBtn" class="sreader-ctrl-btn" title="حفظ علامة">تعليم</button>
-        <button type="button" class="sreader-theme-btn" data-sreader-theme="dark">داكن</button>
-        <button type="button" class="sreader-theme-btn active" data-sreader-theme="sepia">دافئ</button>
-        <button type="button" class="sreader-theme-btn" data-sreader-theme="sage">مريح</button>
-        <button type="button" class="sreader-theme-btn" data-sreader-theme="light">نهاري</button>
-        <button type="button" id="scribdReaderNativeBtn" class="btn emerald sm">القارئ الكامل</button>
+        <select id="sreaderChapSelect" class="sreader-chap-select hidden" aria-label="اختر الحلقة أو الفصل"></select>
+        <button type="button" id="sreaderSaveCbzBtn" class="btn emerald sm sreader-cbz-btn hidden" title="تحميل الفصل أوفلاين">⬇ CBZ</button>
+        <button type="button" id="sreaderOptsBtn" class="icon-btn sreader-opts-btn" title="إعدادات القراءة" aria-expanded="false">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="sreaderOptsPopover" class="sreader-opts-popover hidden" role="menu">
+      <div class="sreader-pop-row">
+        <span class="sreader-pop-lbl">حجم العرض</span>
+        <div class="sreader-pop-btns">
+          <button type="button" id="sreaderZoomOut" class="sreader-ctrl-btn" title="تصغير">A−</button>
+          <button type="button" id="sreaderZoomReset" class="sreader-ctrl-btn" title="الحجم الافتراضي">100%</button>
+          <button type="button" id="sreaderZoomIn" class="sreader-ctrl-btn" title="تكبير">A+</button>
+        </div>
+      </div>
+      <div class="sreader-pop-row">
+        <span class="sreader-pop-lbl">مظهر القراءة</span>
+        <div class="sreader-pop-btns">
+          <button type="button" class="sreader-theme-btn" data-sreader-theme="dark">داكن</button>
+          <button type="button" class="sreader-theme-btn active" data-sreader-theme="sepia">دافئ</button>
+          <button type="button" class="sreader-theme-btn" data-sreader-theme="sage">مريح</button>
+          <button type="button" class="sreader-theme-btn" data-sreader-theme="light">نهاري</button>
+        </div>
+      </div>
+      <div class="sreader-pop-row">
+        <span class="sreader-pop-lbl">خيارات وأدوات</span>
+        <div class="sreader-pop-btns">
+          <button type="button" id="csSeamlessBtn" class="sreader-ctrl-btn active" title="دمج اللوحات عمودياً بدون فواصل">شريط متصل</button>
+          <button type="button" id="sreaderBookmarkBtn" class="sreader-ctrl-btn" title="حفظ علامة">تعليم</button>
+          <button type="button" id="scribdReaderNativeBtn" class="btn emerald sm">القارئ الكامل</button>
+        </div>
       </div>
     </div>
     <div id="scribdReaderBody" class="sreader-body theme-sepia">
@@ -834,6 +1052,16 @@
       </div>
       <div class="sreader-frame-clip">
         <iframe id="scribdReaderFrame" class="sreader-frame" referrerpolicy="no-referrer" allowfullscreen></iframe>
+      </div>
+      <div id="comicStreamStage" class="comic-stream-stage hidden"></div>
+      <button type="button" id="csMiniHudPill" class="cs-mini-hud-pill hidden" title="إظهار أشرطة التحكم">1 / 1</button>
+      <div id="sreaderComicFoot" class="sreader-comic-foot hidden">
+        <button type="button" id="csPrevChap" class="sreader-ctrl-btn cs-nav-btn">← السابق</button>
+        <div class="cs-scrubber-wrap">
+          <input type="range" id="csPageSlider" class="cs-page-slider" min="1" max="1" value="1" aria-label="التنقل بين الصفحات">
+          <span id="csPageStat" class="cs-page-stat">1 / 1</span>
+        </div>
+        <button type="button" id="csNextChap" class="sreader-ctrl-btn cs-nav-btn primary">التالي →</button>
       </div>
     </div>
   </div>
@@ -873,7 +1101,7 @@
 
       <div id="csCatSection" class="cs-cat-section">
         <div class="cs-step-head">
-          <strong>2. اختر 3 تصنيفات مفضلة</strong>
+          <strong>2. اختر تصنيفاتك المفضلة (3 على الأقل)</strong>
           <div style="display:inline-flex;align-items:center;gap:6px">
             <button type="button" id="csCatToggleBtn" class="link-btn cs-cat-toggle">إخفاء ↑</button>
             <span id="csCatCounter" class="cs-counter">0 / 3</span>
@@ -897,13 +1125,113 @@
   </div>
 </div>
 
+<!-- Auto-Update Release Dialog -->
+<div id="updateModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="تحديث مداد التلقائي">
+  <div class="modal-backdrop" id="updateBackdrop"></div>
+  <div class="modal-sheet small update-sheet">
+    <div class="modal-top">
+      <button id="updateClose" class="icon-btn" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <span class="modal-top-title" id="updateTopTitle">تحديث تطبيق مداد</span>
+      <span></span>
+    </div>
+    <div id="updateBody" class="modal-body" style="padding:18px"></div>
+  </div>
+</div>
+
+<!-- Private In-App Feedback & Rating Dialog -->
+<div id="feedbackModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="تقييم مداد والتواصل مع المطور">
+  <div class="modal-backdrop" id="feedbackBackdrop"></div>
+  <div class="modal-sheet small feedback-sheet">
+    <div class="modal-top">
+      <button id="feedbackClose" class="icon-btn" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <span class="modal-top-title" id="feedbackTopTitle">قيّم مداد وتواصل مع المطور</span>
+      <span></span>
+    </div>
+    <div id="feedbackBody" class="modal-body" style="padding:18px"></div>
+  </div>
+</div>
+
+<!-- Friends Reading Club & Competition Modal -->
+<div id="socialModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="نادي الأصدقاء والمنافسة">
+  <div class="modal-backdrop" id="socialBackdrop"></div>
+  <div class="modal-sheet social-sheet">
+    <div class="modal-top">
+      <button id="socialClose" class="icon-btn" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <span class="modal-top-title" id="socialTopTitle">نادي الأصدقاء وسلسلة القراءة</span>
+      <span></span>
+    </div>
+    <div id="socialBody" class="modal-body" style="padding:14px"></div>
+  </div>
+</div>
+
+<!-- Welcome / Optional Google Cloud Sign-In Modal -->
+<div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="حفظ مكتبتك بحساب Google">
+  <div class="modal-backdrop" id="authBackdrop"></div>
+  <div class="modal-sheet small auth-sheet">
+    <div class="auth-hero-box">
+      <div class="auth-crest-row">
+        <img src="icon.png?v=41" alt="" class="auth-logo-img">
+        <span class="auth-badge-pill">حفظ سحابي + منافسة الأصدقاء</span>
+      </div>
+      <h2 id="authModalTitle">احتفظ بمكتبتك ورفوفك في أمان</h2>
+      <p id="authModalDesc">سجّل الدخول بحساب Google لمزامنة الكتب التي قرأتها وتقدمك وسلسلتك بين أجهزتك ومنافسة أصدقائك — أو تخطّ هذه الخطوة وابدأ القراءة فوراً.</p>
+      <ul class="auth-perks">
+        <li>✓ استعادة كاملة للرفوف والتقدم والمفضلة عند تغيير الجهاز</li>
+        <li>✓ متابعة الورد اليومي للأصدقاء ومكتباتهم وتشجيعهم</li>
+        <li>✓ يمكنك التخطي الآن والربط لاحقاً في أي وقت من الإعدادات</li>
+      </ul>
+      <div id="authNoorBox" class="auth-noor-card hidden">
+        <div class="auth-noor-head">
+          <strong>حساب مكتبة نور</strong>
+          <span id="authNoorStatusBadge" class="auth-noor-badge">اختياري • تحميل فوري ⚡</span>
+        </div>
+        <div class="auth-noor-desc">سجّل مرة واحدة بحسابك في مكتبة نور (بالبريد أو Google) لحفظ الجلسة وتفعيل التحميل المباشر وتخطي المؤقت تلقائياً.</div>
+        <button type="button" id="btnAuthNoorGoogle" class="auth-noor-google-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.12 7.12 0 0 1 4.9 12c0-.79.14-1.55.37-2.28V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1C6.22 6.87 8.87 4.76 12 4.76z"/></svg>
+          <span id="btnAuthNoorGoogleTxt">تسجيل الدخول لمكتبة نور ⚡</span>
+        </button>
+      </div>
+      <div class="auth-btn-stack">
+        <button type="button" id="btnAuthGoogle" class="auth-google-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.12 7.12 0 0 1 4.9 12c0-.79.14-1.55.37-2.28V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1C6.22 6.87 8.87 4.76 12 4.76z"/></svg>
+          <span>المتابعة بحساب Google</span>
+        </button>
+        <button type="button" id="btnAuthSkip" class="btn glass auth-skip-btn">تخطي والاستخدام فوراً</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Post-Reading Celebration, Friend Encouragement & Next-Book Hub -->
+<div id="postReadModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="إنجاز القراءة وتشجيع الأصدقاء">
+  <div class="modal-backdrop" id="postReadBackdrop"></div>
+  <div class="modal-sheet small post-read-sheet">
+    <div class="modal-top">
+      <button id="postReadClose" class="icon-btn" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <span class="modal-top-title" id="postReadTopTitle">إنجاز القراءة اليوم</span>
+      <span></span>
+    </div>
+    <div id="postReadBody" class="modal-body" style="padding:16px"></div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
-<script src="bridge.js"></script>
-<script src="catalog.js"></script>
-<script src="sources.js"></script>
-<script src="recommender.js"></script>
-<script src="reading_habit.js"></script>
-<script src="app.js"></script>
+<script src="bridge.js?v=49"></script>
+<script src="catalog.js?v=44"></script>
+<script src="sources.js?v=56"></script>
+<script src="recommender.js?v=37"></script>
+<script src="reading_habit.js?v=38"></script>
+<script src="social_club.js?v=38"></script>
+<script src="app.js?v=66"></script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      if (reg && reg.update) reg.update();
+    }).catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

@@ -8,9 +8,40 @@
   const pending = {};
   const activeHttp = new Map();
   const webQueue = [];
-  const MAX_WEB_CONCURRENT = 16;
+  const MAX_WEB_CONCURRENT = 20;
   let webInFlight = 0;
+  const nativeQueue = [];
+  const MAX_NATIVE_CONCURRENT = 18;
+  let nativeInFlight = 0;
+  const cbQueue = [];
+  let cbDraining = false;
   let seq = 1;
+
+  function drainCbQueue() {
+    cbDraining = false;
+    const item = cbQueue.shift();
+    if (!item) return;
+    const fn = item.fn;
+    const raw = item.raw;
+    try { fn(JSON.parse(raw)); } catch (_) { fn({ code: 0, body: raw }); }
+    if (cbQueue.length) {
+      cbDraining = true;
+      setTimeout(drainCbQueue, 8);
+    }
+  }
+
+  function pumpNativeQueue() {
+    while (nativeInFlight < MAX_NATIVE_CONCURRENT && nativeQueue.length) {
+      let bestIdx = 0;
+      for (let i = 1; i < nativeQueue.length; i++) {
+        if (nativeQueue[i].prio < nativeQueue[bestIdx].prio) bestIdx = i;
+      }
+      const task = nativeQueue.splice(bestIdx, 1)[0];
+      if (task && !task.aborted) {
+        task.start();
+      }
+    }
+  }
 
   function abortHttp(tag) {
     for (let i = webQueue.length - 1; i >= 0; i--) {
@@ -20,11 +51,21 @@
         qEntry.cancel();
       }
     }
+    for (let i = nativeQueue.length - 1; i >= 0; i--) {
+      const qEntry = nativeQueue[i];
+      if (!tag || qEntry.tag === tag) {
+        nativeQueue.splice(i, 1);
+        qEntry.cancel();
+      }
+    }
     for (const [reqId, cancelFn] of Array.from(activeHttp.entries())) {
       if (!tag || cancelFn.tag === tag) {
         activeHttp.delete(reqId);
         try { cancelFn(); } catch (_) { }
       }
+    }
+    if (!tag && N && N.abortHttpNative) {
+      try { N.abortHttpNative(); } catch (_) { }
     }
   }
 
@@ -56,6 +97,11 @@
     delete pending[id];
     let raw = '{}';
     try { raw = N ? N.takeResp(id) : '{}'; } catch (_) { }
+    if (N) {
+      cbQueue.push({ fn, raw });
+      if (!cbDraining) drainCbQueue();
+      return;
+    }
     try { fn(JSON.parse(raw)); } catch (_) { fn({ code: 0, body: raw }); }
   }
 
@@ -68,9 +114,11 @@
     const tag = o.tag ? String(o.tag) : '';
 
     if (N) {
+      const prio = o.priority === 'urgent' ? -1 : ((o.priority === 'high' || tag === 'search' || tag === 'modal') ? 0 : ((o.priority === 'low' || tag === 'cover') ? 2 : 1));
       return new Promise((resolve) => {
         const id = nextId();
         let settled = false;
+        let started = false;
         let timer = null;
         const finish = (res) => {
           if (settled) return;
@@ -78,28 +126,51 @@
           if (timer) clearTimeout(timer);
           activeHttp.delete(id);
           delete pending[id];
+          if (o.signal) try { o.signal.removeEventListener('abort', onAbort); } catch (_) { }
+          if (started) {
+            nativeInFlight = Math.max(0, nativeInFlight - 1);
+            pumpNativeQueue();
+          }
           resolve(res);
         };
-        pending[id] = finish;
-        const cancelFn = () => finish({ code: 0, error: 'aborted', body: '' });
-        cancelFn.tag = tag;
-        activeHttp.set(id, cancelFn);
+        const onAbort = () => {
+          qEntry.aborted = true;
+          const qi = nativeQueue.indexOf(qEntry);
+          if (qi >= 0) nativeQueue.splice(qi, 1);
+          finish({ code: 0, error: 'aborted', body: '' });
+        };
+        onAbort.tag = tag;
+        const qEntry = {
+          prio,
+          tag,
+          aborted: false,
+          cancel: onAbort,
+          start: () => {
+            if (settled || qEntry.aborted) return;
+            started = true;
+            nativeInFlight++;
+            pending[id] = finish;
+            if (timeoutMs > 0) {
+              timer = setTimeout(() => finish({ code: 0, error: 'timeout', body: '' }), timeoutMs);
+            }
+            try {
+              N.http(id, method, url, payload, headersJson);
+            } catch (e) {
+              finish({ code: 0, error: String(e), body: '' });
+            }
+          },
+        };
+        activeHttp.set(id, onAbort);
         if (o.signal) {
-          if (o.signal.aborted) { cancelFn(); return; }
-          o.signal.addEventListener('abort', cancelFn, { once: true });
+          if (o.signal.aborted) { onAbort(); return; }
+          o.signal.addEventListener('abort', onAbort, { once: true });
         }
-        if (timeoutMs > 0) {
-          timer = setTimeout(() => finish({ code: 0, error: 'timeout', body: '' }), timeoutMs);
-        }
-        try {
-          N.http(id, method, url, payload, headersJson);
-        } catch (e) {
-          finish({ code: 0, error: String(e), body: '' });
-        }
+        nativeQueue.push(qEntry);
+        pumpNativeQueue();
       });
     }
 
-    const prio = (o.priority === 'high' || tag === 'search' || tag === 'modal') ? 0 : ((o.priority === 'low' || tag === 'cover') ? 2 : 1);
+    const prio = o.priority === 'urgent' ? -1 : ((o.priority === 'high' || tag === 'search' || tag === 'modal') ? 0 : ((o.priority === 'low' || tag === 'cover') ? 2 : 1));
     const reqId = nextId();
     return new Promise((resolve) => {
       let finished = false;
@@ -153,14 +224,46 @@
               });
               done(await r.json());
             } else if ((method === 'GET' || method === 'HEAD') && /^https?:\/\//i.test(String(url || ''))) {
-              const r = await fetch(url, {
-                method,
-                mode: 'cors',
-                credentials: 'omit',
-                signal: ctrl ? ctrl.signal : undefined,
-              });
-              const txt = await r.text();
-              done({ code: r.status || 200, url: r.url || url, body: txt });
+              try {
+                const r = await fetch(url, {
+                  method,
+                  mode: 'cors',
+                  credentials: 'omit',
+                  signal: ctrl ? ctrl.signal : undefined,
+                });
+                const txt = await r.text();
+                done({ code: r.status || 200, url: r.url || url, body: txt });
+              } catch (corsErr) {
+                if (method === 'GET' && (!ctrl || !ctrl.signal || !ctrl.signal.aborted)) {
+                  const proxyUrls = [
+                    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+                    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
+                  ];
+                  let proxied = null;
+                  for (const pu of proxyUrls) {
+                    if (ctrl && ctrl.signal && ctrl.signal.aborted) break;
+                    try {
+                      const pr = await fetch(pu, {
+                        method: 'GET',
+                        mode: 'cors',
+                        credentials: 'omit',
+                        signal: ctrl ? ctrl.signal : undefined,
+                      });
+                      if (pr && pr.ok) {
+                        const ptxt = await pr.text();
+                        if (ptxt) {
+                          proxied = { code: pr.status || 200, url, body: ptxt };
+                          break;
+                        }
+                      }
+                    } catch (_) {}
+                  }
+                  if (proxied) done(proxied);
+                  else throw corsErr;
+                } else {
+                  throw corsErr;
+                }
+              }
             } else {
               done({ code: 0, error: 'static_host_no_proxy', body: '' });
             }
@@ -200,6 +303,19 @@
   function cancelSolve() {
     if (N && N.cancelSolve) {
       try { N.cancelSolve(); } catch (_) {}
+    }
+  }
+
+  function hasNoorCookies() {
+    if (N && N.hasNoorCookies) {
+      try { return !!N.hasNoorCookies(); } catch (_) { return false; }
+    }
+    return false;
+  }
+
+  function clearNoorSession() {
+    if (N && N.clearNoorCookies) {
+      try { N.clearNoorCookies(); } catch (_) {}
     }
   }
 
@@ -442,10 +558,22 @@
     }
     return {};
   }
-  function testReadingNotification() {
-    if (N && N.testReadingNotification) {
-      try { return !!N.testReadingNotification(); } catch (_) { return false; }
+  function testReadingNotification(slot, previewData) {
+    if (N) {
+      try {
+        if (slot && N.testReadingNotificationSlot) return !!N.testReadingNotificationSlot(String(slot));
+        if (N.testReadingNotification) return !!N.testReadingNotification();
+      } catch (_) { return false; }
     }
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && previewData && previewData.title) {
+        const n = new Notification(previewData.title, { body: previewData.body || '' });
+        n.onclick = () => {
+          try { window.focus(); window.dispatchEvent(new CustomEvent('kotob:openContinueReading')); } catch (_) {}
+        };
+        return true;
+      }
+    } catch (_) {}
     return false;
   }
   function requestNotificationPermission() {
@@ -464,15 +592,24 @@
     try { return JSON.parse(localStorage.getItem('midad_web_audio_pos') || '{}') || {}; } catch (_) { return {}; }
   })();
 
-  function _saveWebAudioPos() {
+  let _lastWebAudioEmitAt = 0;
+  let _lastWebAudioSaveAt = 0;
+
+  function _saveWebAudioPos(force) {
+    const now = Date.now();
+    if (!force && (now - _lastWebAudioSaveAt) < 5000) return;
+    _lastWebAudioSaveAt = now;
     if (_webAudioState && _webAudioState.bookId) {
       _webAudioPosMap[_webAudioState.bookId + ':' + (_webAudioState.chapterIdx || 0)] = Math.max(0, Number(_webAudioState.positionMs || 0));
       try { localStorage.setItem('midad_web_audio_pos', JSON.stringify(_webAudioPosMap)); } catch (_) { }
     }
+    try { localStorage.setItem('midad_web_audio_state', JSON.stringify(_webAudioState)); } catch (_) { }
   }
 
-  function _emitWebAudio() {
-    try { localStorage.setItem('midad_web_audio_state', JSON.stringify(_webAudioState)); } catch (_) { }
+  function _emitWebAudio(persistState) {
+    if (persistState) {
+      try { localStorage.setItem('midad_web_audio_state', JSON.stringify(_webAudioState)); } catch (_) { }
+    }
     ev('audioState', Object.assign({}, _webAudioState));
   }
 
@@ -489,26 +626,33 @@
         try { _webAudioEl.currentTime = _webAudioState._pendingSeekSec; } catch (_) { }
       }
       _webAudioState._pendingSeekSec = 0;
-      _emitWebAudio();
+      _saveWebAudioPos(true);
+      _emitWebAudio(true);
     });
     _webAudioEl.addEventListener('timeupdate', () => {
       _webAudioState.positionMs = Math.round((_webAudioEl.currentTime || 0) * 1000);
       if (Number.isFinite(_webAudioEl.duration) && _webAudioEl.duration > 0) {
         _webAudioState.durationMs = Math.round(_webAudioEl.duration * 1000);
       }
-      _saveWebAudioPos();
-      _emitWebAudio();
+      const now = Date.now();
+      if ((now - _lastWebAudioSaveAt) >= 5000) {
+        _saveWebAudioPos(true);
+      }
+      if ((now - _lastWebAudioEmitAt) >= 900) {
+        _lastWebAudioEmitAt = now;
+        _emitWebAudio(false);
+      }
     });
-    _webAudioEl.addEventListener('play', () => { _webAudioState.isPlaying = true; _webAudioState.isPreparing = false; _emitWebAudio(); });
-    _webAudioEl.addEventListener('pause', () => { _webAudioState.isPlaying = false; _saveWebAudioPos(); _emitWebAudio(); });
+    _webAudioEl.addEventListener('play', () => { _webAudioState.isPlaying = true; _webAudioState.isPreparing = false; _emitWebAudio(true); });
+    _webAudioEl.addEventListener('pause', () => { _webAudioState.isPlaying = false; _saveWebAudioPos(true); _emitWebAudio(true); });
     _webAudioEl.addEventListener('ended', () => {
       _webAudioState.isPlaying = false;
       _webAudioState.positionMs = 0;
-      _saveWebAudioPos();
+      _saveWebAudioPos(true);
       if (_webAudioState.sleepMode === 'chapter') {
         _webAudioState.sleepMode = '';
         _webAudioState.sleepRemainingSec = 0;
-        _emitWebAudio();
+        _emitWebAudio(true);
         return;
       }
       audioCommand('next', '1');
@@ -517,7 +661,8 @@
       _webAudioState.isPlaying = false;
       _webAudioState.isPreparing = false;
       _webAudioState.error = 'تعذر تشغيل البث الصوتي مباشرة';
-      _emitWebAudio();
+      _saveWebAudioPos(true);
+      _emitWebAudio(true);
     });
     return _webAudioEl;
   }
@@ -678,6 +823,162 @@
     return true;
   }
 
+  function getAppVersionInfo() {
+    if (N && N.getAppVersionInfo) {
+      try {
+        const info = JSON.parse(N.getAppVersionInfo() || '{}');
+        if (info && info.versionName) return info;
+      } catch (_) { }
+    }
+    if (N && N.version) {
+      try { return { versionCode: 14, versionName: String(N.version() || '3.8'), packageName: 'com.kotob.pro', canInstall: true }; } catch (_) { }
+    }
+    return { versionCode: 14, versionName: '3.8', packageName: 'web', canInstall: false };
+  }
+
+  function syncSocialAuth(payload) {
+    if (N && N.syncSocialAuth) {
+      try { N.syncSocialAuth(JSON.stringify(payload || {})); return true; } catch (_) {}
+    }
+    return false;
+  }
+
+  function getNativeSocialTokens() {
+    if (N && N.getNativeSocialTokens) {
+      try {
+        const raw = N.getNativeSocialTokens();
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function markCheerIdsSeenNative(ids) {
+    if (N && N.markCheerIdsSeenNative && Array.isArray(ids)) {
+      try { N.markCheerIdsSeenNative(JSON.stringify(ids)); return true; } catch (_) {}
+    }
+    return false;
+  }
+
+  function postSocialNotification(idKey, title, body, actionKind, bookTitle) {
+    if (N && N.postSocialNotification) {
+      try {
+        return !!N.postSocialNotification(
+          String(idKey || ''),
+          String(title || ''),
+          String(body || ''),
+          String(actionKind || 'club'),
+          String(bookTitle || '')
+        );
+      } catch (_) {}
+    }
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && title) {
+        const n = new Notification(title, { body: body || '' });
+        n.onclick = () => {
+          try {
+            window.focus();
+            if (bookTitle && actionKind === 'book') {
+              window.dispatchEvent(new CustomEvent('kotob:openRecommendedBook', { detail: { title: bookTitle } }));
+            } else {
+              window.dispatchEvent(new CustomEvent('kotob:openSocialClub'));
+            }
+          } catch (_) {}
+        };
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function playNotificationChime() {
+    if (N && N.playNotificationChime) {
+      try { N.playNotificationChime(); return true; } catch (_) {}
+    }
+    return false;
+  }
+
+  function getNotificationTone() {
+    if (N && N.getNotificationTone) {
+      try { return String(N.getNotificationTone() || 'chime'); } catch (_) {}
+    }
+    return 'chime';
+  }
+
+  function setNotificationTone(toneId) {
+    if (N && N.setNotificationTone) {
+      try { N.setNotificationTone(String(toneId || 'chime')); return true; } catch (_) {}
+    }
+    return false;
+  }
+
+  function playNotificationTone(toneId) {
+    if (N && N.playNotificationTone) {
+      try { N.playNotificationTone(String(toneId || 'chime')); return true; } catch (_) {}
+    }
+    return playNotificationChime();
+  }
+
+  function sendFeedback(payload) {
+    if (!(N && N.sendFeedback)) {
+      return Promise.resolve({ ok: false, error: 'ميزة الإرسال المباشر تعمل من داخل تطبيق الأندرويد' });
+    }
+    return new Promise((resolve) => {
+      const reqId = nextId();
+      let settled = false;
+      const done = (res) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        window.removeEventListener('kotob:feedbackResult', onRes);
+        resolve(res || { ok: false, error: 'تعذر الإرسال، حاول مرة أخرى' });
+      };
+      const onRes = (e) => {
+        let d = e && e.detail;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) { d = null; } }
+        if (!d || d.reqId !== reqId) return;
+        done({ ok: Boolean(d.ok), error: d.error || '' });
+      };
+      const timer = setTimeout(() => {
+        done({ ok: false, error: 'انتهت مهلة الاتصال، تأكد من الإنترنت وحاول مرة أخرى' });
+      }, 20000);
+      window.addEventListener('kotob:feedbackResult', onRes);
+      try {
+        N.sendFeedback(reqId, JSON.stringify(payload || {}));
+      } catch (_) {
+        done({ ok: false, error: 'تعذر استدعاء خدمة الإرسال، حاول مرة أخرى' });
+      }
+    });
+  }
+
+  function downloadAndInstallUpdate(apkUrl, verName) {
+    if (N && N.downloadAndInstallUpdate) {
+      N.downloadAndInstallUpdate(String(apkUrl || ''), String(verName || ''));
+      return true;
+    }
+    if (apkUrl) {
+      openUrl(apkUrl);
+      return true;
+    }
+    return false;
+  }
+
+  function cancelUpdateDownload() {
+    if (N && N.cancelUpdateDownload) N.cancelUpdateDownload();
+  }
+
+  function installPendingUpdate() {
+    return !!(N && N.installPendingUpdate && N.installPendingUpdate());
+  }
+
+  function openAuthBrowser(url) {
+    if (!url) return;
+    if (N && N.openAuthBrowser) {
+      try { N.openAuthBrowser(String(url)); return; } catch (_) {}
+    }
+    try { window.location.href = String(url); } catch (_) { openUrl(url); }
+  }
+
   window.KTB = {
     isAndroid, isIOS, http, abortHttp, solveWeb, cancelSolve, cb, ev,
     has1DM, send1DM, downloadBook, registerSavedDownload, cancelDownload, removeDownload, getDownloads,
@@ -686,8 +987,10 @@
     audioPlay, audioCommand, audioGetState, pickAudioFile,
     recDbSyncBooks, recDbRecordInteraction, recDbRemoveInteraction, recDbUpsertStatus, recDbRecordImpressions, recDbMarkClicked, recDbQueryRecommendations, recDbGetState, recDbResetUser,
     recDbSaveReview, recDbGetReviews, recDbDeleteReview, recDbToggleReviewHelpful,
-    syncHabitState, getNativeHabitToday, testReadingNotification, requestNotificationPermission,
-    openUrl, openInstaPay, copy, toast, haptic, setHapticsEnabled, setSystemBars, clearCache,
+    syncHabitState, getNativeHabitToday, testReadingNotification, requestNotificationPermission, playNotificationChime, getNotificationTone, setNotificationTone, playNotificationTone,
+    syncSocialAuth, getNativeSocialTokens, markCheerIdsSeenNative, postSocialNotification,
+    getAppVersionInfo, downloadAndInstallUpdate, cancelUpdateDownload, installPendingUpdate, sendFeedback,
+    openUrl, openAuthBrowser, openInstaPay, hasNoorCookies, clearNoorSession, copy, toast, haptic, setHapticsEnabled, setSystemBars, clearCache,
     openTab: () => {},
     back: () => false,
   };

@@ -98,6 +98,7 @@ public class BookFileProvider extends ContentProvider {
     @Override
     public String getType(Uri uri) {
         String n = uri != null ? String.valueOf(uri.getLastPathSegment()).toLowerCase() : "";
+        if (n.endsWith(".apk")) return "application/vnd.android.package-archive";
         if (n.endsWith(".png")) return "image/png";
         if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
         if (n.endsWith(".webp")) return "image/webp";

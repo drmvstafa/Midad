@@ -60,6 +60,116 @@
     narrative: 'سردي',
   };
 
+  const VIEW_SEQ_KEY = 'wq_view_sequence_v2';
+  const SEARCH_INTENT_KEY = 'wq_search_intent_v2';
+
+  const AUTHOR_CLUSTERS = [
+    ['احمد خالد توفيق', 'حسن الجندي', 'تامر ابراهيم', 'نبيل فاروق', 'عمرو المنوفي', 'اسامة المسلم', 'احمد يونس'],
+    ['نجيب محفوظ', 'توفيق الحكيم', 'يوسف ادريس', 'احسان عبد القدوس', 'يوسف السباعي', 'غسان كنفاني', 'الطيب صالح', 'رضوى عاشور'],
+    ['عمرو عبد الحميد', 'اسامة المسلم', 'حنان لاشين', 'خولة حمدي', 'احمد خالد مصطفى', 'دينا عماد'],
+    ['محمد طه', 'يوسف الحسني', 'عماد رشاد عثمان', 'جيمس كلير', 'فيكتور فرانكل', 'تشارلز دويج'],
+    ['جيمس كلير', 'تشارلز دويج', 'كال نيوبورت', 'ستيفن كوفي', 'دانيال كانيمان', 'مالكوم جلادويل'],
+    ['روبرت غرين', 'نيكولو مكيافيلي', 'ماركوس اوريليوس', 'ريان هوليداي', 'تشارلز روبرتسن'],
+    ['فيودور دوستويفسكي', 'ليو تولستوي', 'فرانز كافكا', 'البير كامو', 'انطون تشيخوف', 'نيكولاي غوغول'],
+    ['اجاثا كريستي', 'ارثر كونان دويل', 'دان براون', 'اليكس ميكايليدس', 'غيليان فلين', 'احمد مراد'],
+    ['ستيفن كينج', 'ادغار الان بو', 'جو هيل', 'هوارد لافكرافت', 'حسن الجندي'],
+    ['جرجي زيدان', 'ايمن العتوم', 'رضوى عاشور', 'ابراهيم نصر الله', 'امين معلوف', 'علي الجارم'],
+    ['اليكس شافاق', 'اليف شافاق', 'خالد حسيني', 'غابرييل غارسيا ماركيز', 'باولو كويلو', 'ايزابيل الليندي'],
+    ['هاروكي موراكامي', 'كارلوس رويث ثافون', 'ميلان كونديرا', 'خوسيه ساراماغو'],
+    ['ابن خلدون', 'علي الوردي', 'مالك بن نبي', 'طه حسين', 'جوستاين غاردر'],
+    ['ابن قيم الجوزية', 'ابو حامد الغزالي', 'محمد الغزالي', 'ابن كثير', 'صفي الرحمن المباركفوري'],
+    ['كارل ساغان', 'ستيفن هوكينج', 'نيل ديغراس تايسون', 'ريتشارد فاينمان', 'مصطفى محمود'],
+    ['فرانك هربرت', 'ج ر ر تولكين', 'جورج مارتن', 'ج ك رولينغ', 'اسحاق عظيموف', 'اندي وير'],
+  ];
+  let _authorAffMap = null;
+  function getRelatedAuthorSet(rawAuthor) {
+    if (!_authorAffMap) {
+      _authorAffMap = new Map();
+      for (const grp of AUTHOR_CLUSTERS) {
+        const normed = grp.map(normKey).filter(Boolean);
+        for (const a of normed) {
+          let s = _authorAffMap.get(a);
+          if (!s) { s = new Set(); _authorAffMap.set(a, s); }
+          for (const b of normed) if (b !== a) s.add(b);
+        }
+      }
+    }
+    const na = normKey(rawAuthor);
+    return (na && _authorAffMap.get(na)) || null;
+  }
+
+  const SERIES_REGEXES = [
+    { key: 'mamlaka_albalagha', re: /مملكة البلاغة|ايكادولي|أوبال|أمانوس|امانوس|كويكول|سقطرى|أشقر/i },
+    { key: 'ard_zikola', re: /ارض زيكولا|أماريتا|اماريتا|وادي الذئاب المنسية/i },
+    { key: 'qawaed_jartin', re: /قواعد جارتين|دقات الشامو|أمواج أكما|امواج اكما/i },
+    { key: 'basatin_arabistan', re: /بساتين عربستان|عصبة الشياطين|رياح هجر|العرجاء|الساحرة الهجينة|عرين الأسد/i },
+    { key: 'bohor_saba', re: /البحور السبعة|ملكة الغرانيق|ثورة الحور|صراع الملكات|فجر الساحرات|^لج(?:\s|$)/i },
+    { key: 'khawf_series', re: /^خوف(?:\s|$|2|3)/i },
+    { key: 'ma_waraa', re: /ما وراء الطبيعة|أسطورة |اسطورة /i },
+    { key: 'sarkhat_roab', re: /صرخة الرعب/i },
+    { key: 'rajol_mostahil', re: /رجل المستحيل/i },
+    { key: 'malaf_mostaqbal', re: /ملف المستقبل/i },
+    { key: 'bn_ishaq', re: /مخطوطة بن إسحاق|مخطوطة بن اسحاق|مدينة الموتى|المرتد|العائد/i },
+    { key: 'antichristos', re: /أنتيخريستوس|انتيخريستوس/i },
+    { key: 'granada_trilogy', re: /ثلاثية غرناطة|مريمة|الرحيل/i },
+    { key: 'cairo_trilogy', re: /بين القصرين|قصر الشوق|السكرية/i },
+    { key: 'forgotten_books', re: /مقبرة الكتب المنسية|ظل الريح|لعبة الملاك|سجين السماء|متاهة الأرواح/i },
+    { key: 'robert_langdon', re: /شيفرة دافنشي|ملائكة وشياطين|الجحيم.*دان براون|الرمز المفقود/i },
+    { key: 'harry_potter', re: /هاري بوتر|harry potter/i },
+    { key: 'middle_earth', re: /سيد الخواتم|الهوبيت|lord of the rings|hobbit/i },
+    { key: 'ice_fire', re: /لعبة العروش|أغنية الجليد|song of ice and fire|game of thrones/i },
+    { key: 'dune_saga', re: /كثيب|\bdune\b/i },
+    { key: 'sherlock_holmes', re: /شيرلوك هولمز|sherlock holmes/i },
+  ];
+
+  function extractSeriesInfo(title) {
+    const t = String(title || '');
+    const tNorm = normKey(t);
+    let seriesKey = '';
+    for (let i = 0; i < SERIES_REGEXES.length; i++) {
+      if (SERIES_REGEXES[i].re.test(t) || SERIES_REGEXES[i].re.test(tNorm)) {
+        seriesKey = SERIES_REGEXES[i].key;
+        break;
+      }
+    }
+    const pm = t.match(/(?:الجزء|جزء|ج)\s*(\d+|الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس)|[-–(]\s*(\d{1,2})\s*[)-]?$|\s(\d{1,2})$/);
+    let part = 0;
+    if (pm) {
+      const tok = pm[1] || pm[2] || pm[3] || '';
+      const ord = { 'الأول': 1, 'الاول': 1, 'الثاني': 2, 'الثالث': 3, 'الرابع': 4, 'الخامس': 5, 'السادس': 6 };
+      part = ord[tok] || Number(tok) || 0;
+      if (part > 60) part = 0; // avoid matching years like 1984
+    }
+    if (!part && seriesKey && /(?:ايكادولي|أرض زيكولا|قواعد جارتين|بساتين عربستان|^خوف$|ظل الريح|بين القصرين|حجر الفيلسوف)/.test(t)) {
+      part = 1;
+    }
+    return { seriesKey, seriesPart: part };
+  }
+
+  function extractDnaCluster(book) {
+    const cat = book.cat || '';
+    const blob = ((book.title || '') + ' ' + (book.subCat || '') + ' ' + (book.desc || '')).toLowerCase();
+    if (cat === 'novels_horror_thriller' || /رعب|ما وراء الطبيعة|أشباح|مصاص|دراكولا|horror|gothic/.test(blob)) return 'horror_paranormal';
+    if (cat === 'scifi_fantasy' && (/[\u0600-\u06FF]/.test(book.title || '') || /عربستان|زيكولا|جارتين|بلاغة|ايكادولي|لج/.test(blob))) return 'arabic_fantasy_epics';
+    if (cat === 'scifi_fantasy') return 'scifi_space_epics';
+    if (cat === 'novels_historical' || /تاريخية|أندلس|غرناطة|فرعون|مميز|حروب|زيدان/.test(blob)) return 'historical_arab_epics';
+    if (cat === 'mystery_classics' && /أجاثا|شيرلوك|بوليس|تحقيق|جريمة|agatha|sherlock|detective|crime|دان براون/.test(blob)) return 'classic_detective_mystery';
+    if (cat === 'mystery_classics' && /دوستويفسكي|تولستوي|كافكا|كامو|كارامازوف|dostoevsky|kafka|tolstoy/.test(blob)) return 'russian_existential';
+    if (cat === 'mystery_classics' && /1984|أورويل|مزرعة الحيوان|ديستوبيا|dystopia/.test(blob)) return 'dystopian_classics';
+    if (cat === 'arabic_novels') return 'arabic_literary_masters';
+    if (cat === 'novels_social_drama') return 'romantic_social_drama';
+    if (cat === 'psychology_habits' && /عادات|وقت|إنتاجية|habit|atomic|focus|deep work|كوفي/.test(blob)) return 'habits_productivity';
+    if (cat === 'psychology_habits' && /علاقات|عقدك|نفس|مشاعر|الخروج عن النص|أبي|وعي/.test(blob)) return 'arabic_psych_relationships';
+    if (cat === 'psychology_habits') return 'arabic_psych_relationships';
+    if (cat === 'philosophy_wisdom' || /قوة|غرين|مكيافيلي|تأملات|فلسفة|نيتشه/.test(blob)) return 'power_strategy_philosophy';
+    if (cat === 'islamic_heritage') return 'islamic_spirituality';
+    if (cat === 'medicine_neuro') return 'neuroscience_medicine';
+    if (cat === 'tech_ai') return 'tech_programming_ai';
+    if (cat === 'history_thought') return 'arabic_civilization_history';
+    if (cat === 'marketing_strategy' || cat === 'law_economics') return 'economics_investing';
+    return cat || 'general';
+  }
+
   function getCats() {
     return window.KOTOB_CATALOG || {};
   }
@@ -81,8 +191,14 @@
     } catch (_) { }
   }
 
+  const _normMemo = new Map();
   function normKey(s) {
-    return String(s || '')
+    const raw = String(s || '');
+    if (raw.length <= 64) {
+      const hit = _normMemo.get(raw);
+      if (hit !== undefined) return hit;
+    }
+    const res = raw
       .toLowerCase()
       .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
       .replace(/[أإآ]/g, 'ا')
@@ -91,6 +207,36 @@
       .replace(/[^\u0600-\u06FFa-z0-9]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+    if (raw.length <= 64) {
+      if (_normMemo.size >= 3000) _normMemo.clear();
+      _normMemo.set(raw, res);
+    }
+    return res;
+  }
+
+  function topKDesc(arr, k) {
+    if (!arr || arr.length <= k) return (arr || []).sort((a, b) => b.score - a.score);
+    const heap = arr.slice(0, k);
+    const siftDown = (idx) => {
+      while (true) {
+        let sm = idx;
+        const l = (idx << 1) + 1;
+        const r = l + 1;
+        if (l < k && heap[l].score < heap[sm].score) sm = l;
+        if (r < k && heap[r].score < heap[sm].score) sm = r;
+        if (sm === idx) break;
+        const tmp = heap[idx]; heap[idx] = heap[sm]; heap[sm] = tmp;
+        idx = sm;
+      }
+    };
+    for (let i = (k >> 1) - 1; i >= 0; i--) siftDown(i);
+    for (let i = k; i < arr.length; i++) {
+      if (arr[i].score > heap[0].score) {
+        heap[0] = arr[i];
+        siftDown(0);
+      }
+    }
+    return heap.sort((a, b) => b.score - a.score);
   }
 
   function canonicalBookKey(bookOrTitle) {
@@ -99,9 +245,13 @@
       const clean = bookOrTitle.split('—')[0].replace(/^(كتاب|رواية|قصة|موسوعة|ملخص)\s+/, '');
       return normKey(clean) || normKey(bookOrTitle);
     }
+    if (bookOrTitle._canonKey && bookOrTitle._canonTitle === bookOrTitle.title) return bookOrTitle._canonKey;
     const raw = String(bookOrTitle.title || bookOrTitle.id || '').split('—')[0];
     const k = normKey(raw).replace(/^(كتاب|رواية|قصة|موسوعة|ملخص)\s+/, '').trim();
-    return k.length >= 2 ? k : String(bookOrTitle.id || '');
+    const res = k.length >= 2 ? k : String(bookOrTitle.id || '');
+    bookOrTitle._canonTitle = bookOrTitle.title;
+    bookOrTitle._canonKey = res;
+    return res;
   }
 
   function formatReadTime(minutes) {
@@ -114,7 +264,28 @@
   // Enriches both curated and live-fetched books with full taxonomy metadata
   function enrichBook(book) {
     if (!book || typeof book !== 'object') return book;
-    if (book._recEnriched && book.subCat && Array.isArray(book.microTags) && book.microTags.length && book.tone && book.pages) {
+    if (book._recEnriched && book.subCat && Array.isArray(book.microTags) && book.microTags.length && book.tone && book.pages && book._normMicro) {
+      return book;
+    }
+
+    if (book._fromVault && book.cat && book.subCat) {
+      const catTag = book.subCat.split('-').slice(-1)[0].trim() || book.subCat;
+      const pagesV = Number(book.pages) || 240;
+      const toneV = book.tone || (book.cat === 'medicine_neuro' || book.cat === 'tech_ai' || book.cat === 'law_economics' ? 'academic' : (pagesV >= 320 || book.cat === 'history_thought' || book.cat === 'philosophy_wisdom' ? 'deep' : (book.cat === 'novels_horror_thriller' || book.cat === 'novels_social_drama' || book.cat === 'novels_historical' || book.cat === 'arabic_novels' || book.cat === 'mystery_classics' || book.cat === 'scifi_fantasy' ? 'narrative' : 'light')));
+      book.microTags = Array.isArray(book.microTags) && book.microTags.length ? book.microTags : [catTag, book.lang === 'en' ? 'عالمي' : 'عربي'].filter(Boolean);
+      book.tone = toneV;
+      book.toneLabel = book.toneLabel || TONE_LABELS[toneV] || 'متوازن';
+      book.pages = pagesV;
+      book.avgMinutes = Number(book.avgMinutes) || Math.round(pagesV * (toneV === 'academic' ? 1.55 : (toneV === 'deep' ? 1.35 : 1.15)));
+      book.readTimeLabel = formatReadTime(book.avgMinutes);
+      book.reading_difficulty = book.reading_difficulty || ((toneV === 'light' && pagesV <= 240) ? 'light' : ((toneV === 'deep' || toneV === 'academic' || pagesV >= 420) ? 'deep' : 'medium'));
+      book._normAuth = book._normAuth || normKey(book.author || '');
+      book._normMicro = book.microTags.map(normKey);
+      const ser = extractSeriesInfo(book.title);
+      book.seriesKey = ser.seriesKey;
+      book.seriesPart = ser.seriesPart;
+      book.dnaCluster = extractDnaCluster(book);
+      book._recEnriched = true;
       return book;
     }
 
@@ -124,10 +295,15 @@
     const blob = (title + ' ' + desc + ' ' + rawTags.join(' ') + ' ' + String(book.cat || '')).toLowerCase();
 
     let cat = book.cat || '';
+    if (cat === 'comics_manga') cat = 'misc_books';
     if (!cat || cat === 'all') {
-      if (book.isComic || /كوميكس|كوميك|مانجا|باتمان|سبايدرمان|comic|manga|batman|spider/i.test(blob)) cat = 'comics_manga';
-      else if (/تفسير|سيرة نبوية|صحيح|قرآن|تزكية|ابن القيم|ابن كثير|نووي|islam|prophet|seerah/.test(blob)) cat = 'islamic_heritage';
+      if (/تفسير|سيرة نبوية|صحيح|قرآن|تزكية|ابن القيم|ابن كثير|نووي|islam|prophet|seerah/.test(blob)) cat = 'islamic_heritage';
       else if (/مخ|دماغ|neuro|anatomy|طب|سريري|فيزيولوجيا|pharma|ecg/.test(blob)) cat = 'medicine_neuro';
+      else if (/رعب|ما وراء الطبيعة|أشباح|كابوس|horror|stephen king|جريمة|تشويق/.test(blob)) cat = 'novels_horror_thriller';
+      else if (/قانون|دستور|اقتصاد|مالية|استثمار|law|economics|finance/.test(blob)) cat = 'law_economics';
+      else if (/تربية|تعليم|تدريس|أبناء|pedagogy|education|parenting/.test(blob)) cat = 'education_pedagogy';
+      else if (/اجتماع|أنثروبولوج|ابن خلدون|علي الوردي|sociology|anthropology/.test(blob)) cat = 'sociology_society';
+      else if (/سيرة ذاتية|مذكرات|تراجم|memoir|biography|autobiography/.test(blob)) cat = 'biography_memoirs';
       else if (/عادات|نفس|إنتاجية|habit|psychology|تطوير الذات|سلوك|إقناع|وقت/.test(blob)) cat = 'psychology_habits';
       else if (/تسويق|إدارة|مال|marketing|strategy|business|قيادة|غني/.test(blob)) cat = 'marketing_strategy';
       else if (/أجاثا|هولمز|جريمة|غموض|mystery|detective|شيرلوك|دوستويفسكي/.test(blob)) cat = 'mystery_classics';
@@ -137,9 +313,9 @@
       else if (/فيزياء|كون|فضاء|أحياء|تطور|فلك|cosmos|astrophysics|quantum|relativity|physics/.test(blob)) cat = 'science_cosmos';
       else if (/فلسفة|منطق|رواق|أفلاطون|أرسطو|نيتشه|كانط|philosophy|stoic|plato/.test(blob)) cat = 'philosophy_wisdom';
       else if (/شعر|ديوان|المتنبي|درويش|قباني|معلقات|poetry|poem|whitman/.test(blob)) cat = 'poetry_arts';
-      else if (/تاريخ|أندلس|حضارة|مؤرخ|سيرة|history|andalus/.test(blob)) cat = 'history_thought';
+      else if (/تاريخ|أندلس|حضارة|مؤرخ|history|andalus/.test(blob)) cat = 'history_thought';
       else if (/[\u0600-\u06FF]/.test(title)) cat = 'arabic_novels';
-      else cat = 'mystery_classics';
+      else cat = 'misc_books';
     }
     book.cat = cat;
 
@@ -198,12 +374,19 @@
       arabic_novels: 'الأدب العربي - رواية وأدب كلاسيكي',
       languages_skills: 'اللغات والمهارات - مهارات لغوية',
       tech_ai: 'البرمجة والذكاء - هندسة برمجيات',
-      comics_manga: 'كوميكس ومصورة - قصص مصورة',
       islamic_heritage: 'التراث والفكر الإسلامي',
       scifi_fantasy: 'الخيال العلمي والفانتازيا',
       science_cosmos: 'العلوم والفضاء والمعرفة',
       philosophy_wisdom: 'الفلسفة والمنطق والاجتماع',
       poetry_arts: 'الشعر والبلاغة والأدب',
+      novels_horror_thriller: 'روايات الرعب والتشويق',
+      novels_social_drama: 'الروايات الاجتماعية والدرامية',
+      novels_historical: 'الروايات التاريخية والملاحم',
+      sociology_society: 'علم الاجتماع والأنثروبولوجيا',
+      law_economics: 'القانون والاقتصاد والمالية',
+      education_pedagogy: 'التربية والتعليم وتنشئة الأبناء',
+      biography_memoirs: 'السير الذاتية والمذكرات',
+      misc_books: 'كتب متنوعة وثقافة عامة',
     };
     if (!subCat) subCat = SUBCAT_FALLBACK[cat] || 'ثقافة عامة - معرفة منوعة';
     if (!micro.length) micro.push(cat === 'arabic_novels' ? 'أدب عربي' : 'ثقافة عامة');
@@ -238,6 +421,12 @@
     book.readTimeLabel = formatReadTime(avgMinutes);
     book.reading_difficulty = readingDifficulty;
     book.weightedTags = computeBookTagWeights(book);
+    book._normAuth = book._normAuth || normKey(book.author || '');
+    book._normMicro = book.microTags.map(normKey);
+    const ser = extractSeriesInfo(book.title);
+    book.seriesKey = ser.seriesKey;
+    book.seriesPart = ser.seriesPart;
+    book.dnaCluster = extractDnaCluster(book);
     book._recEnriched = true;
     return book;
   }
@@ -444,9 +633,9 @@
     const ktb = nativeBridge();
     if (!Array.isArray(booksList) || !booksList.length) return 0;
     const rel = loadRelState();
+    const coreOnly = booksList.filter(b => b && b.title && !b._fromVault).slice(0, 350);
     const payload = [];
-    for (const raw of booksList) {
-      if (!raw || !raw.title) continue;
+    for (const raw of coreOnly) {
       const rec = upsertRelBook(rel, raw);
       if (rec) payload.push(rec);
     }
@@ -455,6 +644,28 @@
       return ktb.recDbSyncBooks(payload);
     }
     return payload.length;
+  }
+
+  const RECENT_SHOWN_KEY = 'wq_recent_shown_v1';
+  function getRecentShownMap() {
+    const m = loadStore(RECENT_SHOWN_KEY, {});
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function markRecentShown(books, nowMs) {
+    if (!Array.isArray(books) || !books.length) return;
+    const now = Number(nowMs) || Date.now();
+    const map = getRecentShownMap();
+    for (const raw of books) {
+      const bk = canonicalBookKey(raw);
+      if (bk) map[bk] = now;
+    }
+    const entries = Object.entries(map);
+    if (entries.length > 650) {
+      entries.sort((a, b) => Number(b[1] || 0) - Number(a[1] || 0));
+      saveStore(RECENT_SHOWN_KEY, Object.fromEntries(entries.slice(0, 520)));
+    } else {
+      saveStore(RECENT_SHOWN_KEY, map);
+    }
   }
 
   function exponentialDecayFactor(ageDays) {
@@ -509,6 +720,7 @@
     const bk = canonicalBookKey(nb);
     if (!bk) return null;
 
+    if (book && (book.isComic || book.cat === 'comics_manga')) return null;
     const nowMs = Number(o.ts) || Date.now();
     const canonicalType = LEGACY_SIGNAL_MAP[signalType] || signalType;
     const dbActionType = ACTION_TYPE_MAP[signalType] || canonicalType;
@@ -823,7 +1035,7 @@
     let recentDecayedPosSum = 0;
     let olderDecayedPosSum = 0;
     for (const [tKey, row] of Object.entries(rel.user_tag_affinity || {})) {
-      if (!row) continue;
+      if (!row || tKey === 'cat:comics_manga' || tKey === 'كوميكس' || tKey === 'مانجا') continue;
       const ageDays = Math.max(0, (now - (Number(row.last_interacted_at) || now)) / DAY_MS);
       const decay = exponentialDecayFactor(ageDays);
       const eff = (Number(row.affinity_score) || 0) * decay;
@@ -1029,16 +1241,28 @@
 
   // Deterministic book-to-book similarity (for "العادات الذرية -> قوة العادات" & modal related list)
   function scoreBookToBook(seedRaw, candRaw) {
-    const seed = enrichBook(Object.assign({}, seedRaw));
-    const cand = enrichBook(Object.assign({}, candRaw));
+    const seed = enrichBook(seedRaw);
+    const cand = enrichBook(candRaw);
     const sk = canonicalBookKey(seed);
     const ck = canonicalBookKey(cand);
     if (!ck || sk === ck || seed.id === cand.id) return { score: -1, sharedTags: [], reason: '' };
 
     let sc = 0;
     const sharedTags = [];
-    if (seed.author && cand.author && normKey(seed.author) === normKey(cand.author) && seed.author !== 'مؤلف غير محدد') {
-      sc += 11;
+    const sa = seed._normAuth || normKey(seed.author);
+    const ca = cand._normAuth || normKey(cand.author);
+    if (sa && ca && sa === ca && seed.author !== 'مؤلف غير محدد') {
+      sc += 14;
+    } else if (sa && ca) {
+      const relSet = getRelatedAuthorSet(sa);
+      if (relSet && relSet.has(ca)) sc += 16;
+    }
+    if (seed.seriesKey && cand.seriesKey && seed.seriesKey === cand.seriesKey) {
+      sc += 34;
+      if (seed.seriesPart > 0 && cand.seriesPart === seed.seriesPart + 1) sc += 18;
+    }
+    if (seed.dnaCluster && cand.dnaCluster && seed.dnaCluster === cand.dnaCluster) {
+      sc += 14;
     }
     if (seed.subCat && cand.subCat && seed.subCat === cand.subCat) {
       sc += 9.5;
@@ -1046,27 +1270,32 @@
     if (seed.cat && cand.cat && seed.cat === cand.cat) {
       sc += 5.5;
     }
-    const seedMicro = new Set((seed.microTags || []).map(normKey));
-    for (const mt of (cand.microTags || [])) {
-      const nm = normKey(mt);
-      if (seedMicro.has(nm)) {
+    const seedMicro = (seed._seedMicroSet instanceof Set) ? seed._seedMicroSet : (seed._seedMicroSet = new Set(seed._normMicro || (seed.microTags || []).map(normKey)));
+    const candMicro = cand.microTags || [];
+    const candNormMicro = cand._normMicro || (cand._normMicro = candMicro.map(normKey));
+    for (let i = 0; i < candNormMicro.length; i++) {
+      if (seedMicro.has(candNormMicro[i])) {
         sc += 4.8;
-        if (sharedTags.length < 3) sharedTags.push(mt);
+        if (sharedTags.length < 3) sharedTags.push(candMicro[i]);
       }
     }
-    const seedRawTags = new Set((seed.tags || []).map(t => String(t).toLowerCase()));
-    for (const tg of (cand.tags || [])) {
-      if (seedRawTags.has(String(tg).toLowerCase())) sc += 2.6;
+    if (seed.tags && seed.tags.length && cand.tags && cand.tags.length) {
+      const seedRawTags = (seed._seedRawSet instanceof Set) ? seed._seedRawSet : (seed._seedRawSet = new Set(seed.tags.map(t => String(t).toLowerCase())));
+      for (const tg of cand.tags) {
+        if (seedRawTags.has(String(tg).toLowerCase())) sc += 2.6;
+      }
     }
     if (seed.tone === cand.tone) sc += 2.0;
 
-    // Cross-keyword boost on titles/descriptions (e.g., "العادات" in title/query)
-    const sw = normKey((seed.title || '') + ' ' + (seed.desc || '')).split(' ').filter(w => w.length >= 4);
-    const ct = normKey((cand.title || '') + ' ' + (cand.desc || ''));
-    let hits = 0;
-    for (const w of sw) {
-      if (hits >= 4) break;
-      if (ct.includes(w)) { sc += 1.6; hits++; }
+    // Cross-keyword boost on titles/descriptions (pre-split seed words, skip irrelevant vault entries on huge pools)
+    if (sc >= 4.8) {
+      const sw = seed._seedKw || (seed._seedKw = normKey((seed.title || '') + ' ' + (seed.desc || '')).split(' ').filter(w => w.length >= 4));
+      const ct = cand._kwBlob || (cand._kwBlob = normKey((cand.title || '') + ' ' + (cand.desc || '')));
+      let hits = 0;
+      for (let i = 0; i < sw.length; i++) {
+        if (hits >= 4) break;
+        if (ct.includes(sw[i])) { sc += 1.6; hits++; }
+      }
     }
 
     const reason = sharedTags.length
@@ -1082,18 +1311,28 @@
     const ownedKeys = o.ownedKeys || new Set();
     const excludeKeys = o.excludeKeys || new Set();
     const profile = o.profile || null;
-    const seen = new Set([canonicalBookKey(seedBook)]);
+    const seed = enrichBook(seedBook);
+    const seedCat = seed.cat || '';
+    const seedSub = seed.subCat || '';
+    const seedAuth = seed._normAuth || normKey(seed.author);
+    const seedIsComic = !!seed.isComic;
+    const bigPool = (pool && pool.length > 400);
+    const seen = new Set([canonicalBookKey(seed)]);
 
     const ranked = [];
     for (const raw of (pool || [])) {
       if (!raw || !raw.title) continue;
+      if (raw.isComic || raw.cat === 'comics_manga') continue;
+      if (bigPool && raw.cat && seedCat && raw.cat !== seedCat && raw.subCat !== seedSub && raw.isComic !== seedIsComic && (!seedAuth || (raw._normAuth || '') !== seedAuth)) {
+        continue;
+      }
       const b = enrichBook(raw);
       const ck = canonicalBookKey(b);
       if (!ck || seen.has(ck) || excludeKeys.has(ck)) continue;
       if (o.excludeOwned && ownedKeys.has(ck)) continue;
       seen.add(ck);
 
-      const sim = scoreBookToBook(seedBook, b);
+      const sim = scoreBookToBook(seed, b);
       if (sim.score <= 0) continue;
       let total = sim.score;
       if (profile && profile.bookAffinity[ck] < 0) total -= 8;
@@ -1104,22 +1343,22 @@
         reason: sim.reason || 'ذات صلة بالموضوع',
       });
     }
-    ranked.sort((a, b) => b.score - a.score);
-    return ranked.slice(0, limit);
+    return topKDesc(ranked, limit);
   }
 
   function hashRotation(str, seed) {
     if (!seed) return 0;
-    let h = seed * 2654435761;
+    let h = (Number(seed) || 1) * 2654435761;
     const s = String(str || '');
     for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-    return (((h >>> 0) % 21) - 5) * 1.15;
+    return (((h >>> 0) % 49) - 20);
   }
 
   function recordImpressions(books, nowMs, opts) {
     if (!Array.isArray(books) || !books.length) return [];
     const o = opts || {};
     const now = Number(nowMs) || Date.now();
+    markRecentShown(books, now);
     const imp = getImpressionsMap();
     const newlyHidden = [];
     const nativeItems = [];
@@ -1220,7 +1459,7 @@
 
     const decayedTagMap = new Map();
     for (const [tKey, row] of Object.entries(rel.user_tag_affinity || {})) {
-      if (!row) continue;
+      if (!row || tKey === 'cat:comics_manga' || tKey === 'كوميكس' || tKey === 'مانجا') continue;
       const ageDays = Math.max(0, (nowMs - (Number(row.last_interacted_at) || nowMs)) / DAY_MS);
       const eff = (Number(row.affinity_score) || 0) * exponentialDecayFactor(ageDays);
       if (Math.abs(eff) > 0.0001) decayedTagMap.set(tKey, eff);
@@ -1278,6 +1517,240 @@
     };
   }
 
+  // Behavioral Sequence Momentum Tracker & Intelligent Search Intent Analyzer
+  function getSequentialViews() {
+    const arr = loadStore(VIEW_SEQ_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function recordSequentialView(book, nowMs) {
+    if (!book || !book.title) return null;
+    if (book.isComic || book.cat === 'comics_manga') return null;
+    const nb = enrichBook(Object.assign({}, book));
+    const bk = canonicalBookKey(nb);
+    if (!bk) return null;
+    const now = Number(nowMs) || Date.now();
+    const list = getSequentialViews();
+    const last = list[list.length - 1];
+    if (last && last.bookKey === bk && (now - (last.ts || 0)) < 45000) {
+      last.ts = now;
+      saveStore(VIEW_SEQ_KEY, list);
+      return analyzeActiveIntent(now);
+    }
+    list.push({
+      bookKey: bk,
+      title: nb.title || '',
+      author: nb.author || '',
+      normAuth: nb._normAuth || normKey(nb.author || ''),
+      cat: nb.cat || '',
+      subCat: nb.subCat || '',
+      seriesKey: nb.seriesKey || '',
+      seriesPart: Number(nb.seriesPart) || 0,
+      dnaCluster: nb.dnaCluster || '',
+      ts: now,
+    });
+    saveStore(VIEW_SEQ_KEY, list.slice(-18));
+    return analyzeActiveIntent(now);
+  }
+
+  function getSearchIntents() {
+    const arr = loadStore(SEARCH_INTENT_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  const SEMANTIC_QUERY_EXPANSIONS = [
+    { re: /رعب|اشباح|مصاص|جن|كابوس|horror|ghost/i, cats: ['novels_horror_thriller'], clusters: ['horror_paranormal'], extra: ['حسن الجندي', 'أحمد خالد توفيق', 'ستيفن كينج', 'ما وراء الطبيعة'] },
+    { re: /فانتازيا|خيال علمي|سحر|ممالك|تنين|ziko|fantasy|scifi/i, cats: ['scifi_fantasy'], clusters: ['arabic_fantasy_epics', 'scifi_space_epics'], extra: ['بساتين عربستان', 'أرض زيكولا', 'إيكادولي', 'كثيب', 'أسامة المسلم', 'عمرو عبد الحميد', 'حنان لاشين'] },
+    { re: /تاريخ|اندلس|حضارة|مماليك|عثمان|غرناطة/i, cats: ['novels_historical', 'history_thought'], clusters: ['historical_arab_epics', 'arabic_civilization_history'], extra: ['رضوى عاشور', 'أيمن العتوم', 'جرجي زيدان', 'أمين معلوف'] },
+    { re: /بوليس|تحقيق|جريمة|غموض|لغز|mystery|detective|crime/i, cats: ['mystery_classics'], clusters: ['classic_detective_mystery'], extra: ['أجاثا كريستي', 'شيرلوك هولمز', 'دان براون', 'أحمد مراد'] },
+    { re: /عادات|انتاجية|تركيز|تطوير الذات|نجاح|habit|atomic|productivity/i, cats: ['psychology_habits'], clusters: ['habits_productivity'], extra: ['العادات الذرية', 'قوة العادات', 'جيمس كلير', 'ستيفن كوفي'] },
+    { re: /نفس|علاقات|صحة نفسية|عقد|قلق|اكتئاب|psychology|trauma/i, cats: ['psychology_habits'], clusters: ['arabic_psych_relationships'], extra: ['محمد طه', 'يوسف الحسني', 'عماد رشاد عثمان', 'فيكتور فرانكل'] },
+    { re: /تزكية|دين|سيرة|تفسير|قران|فقه|اسلام/i, cats: ['islamic_heritage'], clusters: ['islamic_spirituality'], extra: ['ابن القيم', 'الغزالي', 'الرحيق المختوم'] },
+    { re: /روسي|دوستويفسكي|تولستوي|كافكا|فلسف|وجود/i, cats: ['mystery_classics', 'philosophy_wisdom'], clusters: ['russian_existential', 'power_strategy_philosophy'], extra: ['دوستويفسكي', 'تولستوي', 'نيتشه', 'ألبير كامو'] },
+    { re: /برمجة|ذكاء|بايثون|تقن|code|python|software|ai/i, cats: ['tech_ai'], clusters: ['tech_programming_ai'], extra: ['algorithms', 'python', 'software'] },
+    { re: /طب|تشريح|اعصاب|مخ|دماغ|neuro|medicine|anatomy/i, cats: ['medicine_neuro'], clusters: ['neuroscience_medicine'], extra: ['neuroscience', 'anatomy', 'physiology'] },
+  ];
+
+  function expandIntelligentSearchTerms(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    const qn = normKey(q);
+    if (!qn) return { terms: [], cats: [], clusters: [] };
+    const extraTerms = [];
+    const cats = new Set();
+    const clusters = new Set();
+    for (const r of SEMANTIC_QUERY_EXPANSIONS) {
+      if (r.re.test(q) || r.re.test(qn)) {
+        r.cats.forEach(c => cats.add(c));
+        r.clusters.forEach(c => clusters.add(c));
+        r.extra.forEach(e => extraTerms.push(e));
+      }
+    }
+    for (const grp of AUTHOR_CLUSTERS) {
+      const hit = grp.find(a => qn.includes(normKey(a)));
+      if (hit) {
+        grp.forEach(a => { if (!qn.includes(normKey(a))) extraTerms.push(a); });
+        break;
+      }
+    }
+    return {
+      terms: Array.from(new Set(extraTerms)).slice(0, 8),
+      cats: Array.from(cats),
+      clusters: Array.from(clusters),
+    };
+  }
+
+  function recordSearchIntent(rawQuery, matchedBooks, nowMs) {
+    const q = String(rawQuery || '').trim();
+    const qn = normKey(q);
+    if (!qn || qn.length < 2) return null;
+    const now = Number(nowMs) || Date.now();
+    const exp = expandIntelligentSearchTerms(q);
+    const catCount = {};
+    const subCount = {};
+    const clusterCount = {};
+    const authCount = {};
+    let seriesKey = '';
+    const sample = Array.isArray(matchedBooks) ? matchedBooks.slice(0, 8) : [];
+    for (let i = 0; i < sample.length; i++) {
+      const nb = enrichBook(Object.assign({}, sample[i]));
+      const w = Math.max(1, 5 - i * 0.5);
+      if (nb.cat) catCount[nb.cat] = (catCount[nb.cat] || 0) + w;
+      if (nb.subCat) subCount[nb.subCat] = (subCount[nb.subCat] || 0) + w;
+      if (nb.dnaCluster) clusterCount[nb.dnaCluster] = (clusterCount[nb.dnaCluster] || 0) + w;
+      if (nb._normAuth) authCount[nb._normAuth] = (authCount[nb._normAuth] || 0) + w;
+      if (!seriesKey && nb.seriesKey) seriesKey = nb.seriesKey;
+    }
+    exp.cats.forEach(c => { catCount[c] = (catCount[c] || 0) + 4; });
+    exp.clusters.forEach(c => { clusterCount[c] = (clusterCount[c] || 0) + 4; });
+
+    const topKey = (m) => (Object.entries(m).sort((a, b) => b[1] - a[1])[0] || [])[0] || '';
+    const ser = extractSeriesInfo(q);
+    const list = getSearchIntents().filter(x => x && x.norm !== qn);
+    list.push({
+      q,
+      norm: qn,
+      tokens: qn.split(' ').filter(w => w.length >= 2).slice(0, 6),
+      cat: topKey(catCount) || (exp.cats[0] || ''),
+      subCat: topKey(subCount),
+      dnaCluster: topKey(clusterCount) || (exp.clusters[0] || ''),
+      normAuth: topKey(authCount),
+      seriesKey: ser.seriesKey || seriesKey,
+      ts: now,
+    });
+    saveStore(SEARCH_INTENT_KEY, list.slice(-14));
+    return analyzeActiveIntent(now);
+  }
+
+  function analyzeActiveIntent(nowMs) {
+    const now = Number(nowMs) || Date.now();
+    const seq = getSequentialViews();
+    const searches = getSearchIntents();
+    const cats = {};
+    const subCats = {};
+    const series = {};
+    const nextSeriesPart = {};
+    const authors = {};
+    const relatedAuthors = {};
+    const clusters = {};
+    const keywords = new Map();
+
+    const bump = (map, k, v) => { if (k && v) map[k] = (map[k] || 0) + v; };
+
+    // 1. Consecutive viewing streak detection (reads tail backwards)
+    let streakCat = '';
+    let streakCluster = '';
+    let streakAuth = '';
+    let streakSeries = '';
+    let streakLen = 0;
+    if (seq.length) {
+      const latest = seq[seq.length - 1];
+      let catRun = 0, clusRun = 0, authRun = 0, serRun = 0;
+      for (let i = seq.length - 1; i >= Math.max(0, seq.length - 6); i--) {
+        const it = seq[i];
+        if (!it || (now - (it.ts || 0)) > 48 * 3600000) break;
+        const hrs = Math.max(0, (now - (it.ts || now)) / 3600000);
+        const recency = Math.exp(-0.07 * hrs);
+        if (latest.cat && it.cat === latest.cat) catRun++;
+        if (latest.dnaCluster && it.dnaCluster === latest.dnaCluster) clusRun++;
+        if (latest.normAuth && it.normAuth === latest.normAuth) authRun++;
+        if (latest.seriesKey && it.seriesKey === latest.seriesKey) serRun++;
+
+        bump(cats, it.cat, 7.5 * recency);
+        bump(subCats, it.subCat, 10 * recency);
+        bump(clusters, it.dnaCluster, 12 * recency);
+        if (it.normAuth) {
+          bump(authors, it.normAuth, 14 * recency);
+          const relSet = getRelatedAuthorSet(it.normAuth);
+          if (relSet) relSet.forEach(ra => bump(relatedAuthors, ra, 9 * recency));
+        }
+        if (it.seriesKey) {
+          bump(series, it.seriesKey, 20 * recency);
+          if (it.seriesPart > 0) nextSeriesPart[it.seriesKey] = Math.max(nextSeriesPart[it.seriesKey] || 0, it.seriesPart + 1);
+        }
+        for (const w of normKey(it.title || '').split(' ')) {
+          if (w.length >= 3) keywords.set(w, (keywords.get(w) || 0) + 4 * recency);
+        }
+      }
+      if (serRun >= 1) streakSeries = latest.seriesKey;
+      if (authRun >= 2) streakAuth = latest.normAuth;
+      if (clusRun >= 2) streakCluster = latest.dnaCluster;
+      if (catRun >= 2) streakCat = latest.cat;
+      streakLen = Math.max(catRun, clusRun, authRun, serRun);
+      // Supercharge active streak momentum (>= 2 consecutive similar opens)
+      if (streakLen >= 2) {
+        const mult = Math.min(3.2, 1 + (streakLen - 1) * 0.65);
+        if (streakSeries) bump(series, streakSeries, 28 * mult);
+        if (streakAuth) bump(authors, streakAuth, 22 * mult);
+        if (streakCluster) bump(clusters, streakCluster, 18 * mult);
+        if (streakCat) bump(cats, streakCat, 14 * mult);
+      }
+    }
+
+    // 2. Search intent momentum
+    for (let i = searches.length - 1; i >= Math.max(0, searches.length - 8); i--) {
+      const si = searches[i];
+      if (!si) continue;
+      const hrs = Math.max(0, (now - (si.ts || now)) / 3600000);
+      if (hrs > 72) continue;
+      const w = Math.exp(-0.10 * hrs) * (i === searches.length - 1 ? 1.5 : 1.0);
+      bump(cats, si.cat, 11 * w);
+      bump(subCats, si.subCat, 14 * w);
+      bump(clusters, si.dnaCluster, 16 * w);
+      if (si.normAuth) {
+        bump(authors, si.normAuth, 18 * w);
+        const relSet = getRelatedAuthorSet(si.normAuth);
+        if (relSet) relSet.forEach(ra => bump(relatedAuthors, ra, 11 * w));
+      }
+      if (si.seriesKey) bump(series, si.seriesKey, 24 * w);
+      for (const tk of (si.tokens || [])) {
+        if (tk && tk.length >= 2) keywords.set(tk, (keywords.get(tk) || 0) + 12 * w);
+      }
+    }
+
+    const topCats = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const topClusters = Object.entries(clusters).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const topSeries = Object.entries(series).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const topAuthors = Object.entries(authors).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+
+    return {
+      cats,
+      subCats,
+      series,
+      nextSeriesPart,
+      authors,
+      relatedAuthors,
+      clusters,
+      keywords,
+      topCats,
+      topClusters,
+      topSeries,
+      topAuthors,
+      recentSearches: searches.slice(-5).map(x => x.q),
+      streakLen,
+      hasActiveIntent: Boolean(seq.length || searches.length),
+    };
+  }
+
   function resetAll() {
     saveStore('wq_signal_log', []);
     saveStore('wq_ratings', {});
@@ -1319,12 +1792,71 @@
     const ratings = getRatingsMap();
     const dismissed = getDismissedSet();
     const impressions = getImpressionsMap();
+    const recentShown = getRecentShownMap();
     const rel = loadRelState();
     const ubsMap = rel.user_book_status || {};
+    const shelfMap = p.shelfMap && typeof p.shelfMap === 'object' ? p.shelfMap : {};
+    const readProgressMap = p.readProgressMap && typeof p.readProgressMap === 'object' ? p.readProgressMap : {};
+
+    const readShelfIds = new Set();
+    const shelfBookAnchors = [];
+    for (const [bid, sh] of Object.entries(shelfMap)) {
+      if (sh === 'read') readShelfIds.add(bid);
+    }
+    for (const raw of pool) {
+      if (!raw || !raw.id) continue;
+      if (shelfMap[raw.id] === 'reading' || shelfMap[raw.id] === 'read' || shelfMap[raw.id] === 'want') {
+        shelfBookAnchors.push(raw);
+      }
+      const ck = canonicalBookKey(raw);
+      if (readShelfIds.has(raw.id) && ck) completedKeys.add(ck);
+    }
+    for (const k of Object.keys(readProgressMap)) {
+      const rp = readProgressMap[k];
+      if (rp && Number(rp.pct || 0) >= 85 && rp.title) completedKeys.add(canonicalBookKey(rp.title));
+    }
 
     const profile = buildDecayedProfile(p.baseTasteSeed, p.prefCats, likedBooks, bookmarks, ownedKeys, nowMs);
-    const anchorPool = [...likedBooks, ...bookmarks];
+    const activeIntent = analyzeActiveIntent(nowMs);
+    const anchorPool = [...likedBooks, ...bookmarks, ...shelfBookAnchors];
     const cohorts = matchReaderCohorts(profile, anchorPool);
+
+    // Build rich personal anchor signals: next-in-series, favorite authors, related authors, and DNA clusters
+    const maxSeriesPartSeen = new Map();
+    const favAuthorNames = new Map();
+    const relatedFavAuthorSet = new Set();
+    const favDnaClusters = new Map();
+    const addPersonalAnchor = (b, weight) => {
+      if (!b) return;
+      const eb = enrichBook(b);
+      if (eb.seriesKey) {
+        const pt = Number(eb.seriesPart || 0);
+        const curMax = maxSeriesPartSeen.get(eb.seriesKey) || 0;
+        if (pt >= curMax) maxSeriesPartSeen.set(eb.seriesKey, pt);
+      }
+      if (eb.author) {
+        const na = normKey(eb.author);
+        if (na && na !== 'مؤلف غير محدد') {
+          favAuthorNames.set(na, (favAuthorNames.get(na) || 0) + weight);
+          const relSet = getRelatedAuthorSet(eb.author);
+          if (relSet) relSet.forEach(ra => relatedFavAuthorSet.add(ra));
+        }
+      }
+      if (eb.dnaCluster) {
+        favDnaClusters.set(eb.dnaCluster, (favDnaClusters.get(eb.dnaCluster) || 0) + weight);
+      }
+    };
+    likedBooks.forEach(b => addPersonalAnchor(b, 2));
+    bookmarks.forEach(b => addPersonalAnchor(b, 1.5));
+    shelfBookAnchors.forEach(b => addPersonalAnchor(b, shelfMap[b.id] === 'reading' ? 2 : 1.5));
+    for (const [k, raw] of Object.entries(telemetryMap)) {
+      if (!raw || (!raw.seriesKey && !raw.title)) continue;
+      const sInfo = extractSeriesInfo(raw.title || '');
+      if (sInfo.seriesKey) {
+        const curMax = maxSeriesPartSeen.get(sInfo.seriesKey) || 0;
+        if (sInfo.seriesPart >= curMax) maxSeriesPartSeen.set(sInfo.seriesKey, sInfo.seriesPart);
+      }
+    }
 
     // Build collaborative lookup map: bookId -> cohort info
     const collabBoostMap = new Map();
@@ -1386,40 +1918,74 @@
     const scoredExplore = [];
 
     const catNameMap = Object.fromEntries(((getCats().CATEGORIES || [])).map(c => [c.id, c.name]));
+    const hasProfileAuthors = Object.keys(profile.authors || {}).length > 0;
+    const hasProfileMicro = Object.keys(profile.microTags || {}).length > 0;
+    const hasDecayedTags = Object.keys(profile.decayedTagWeights || {}).length > 0;
+    const hasBookAffinity = Object.keys(profile.bookAffinity || {}).length > 0;
+    const preBridges = bridges.map(br => ({
+      targetCat: br.targetCat,
+      reason: br.reason,
+      normTags: (br.targetTags || []).map(normKey),
+    }));
 
-    for (const b of activeCandidates) {
-      const ck = canonicalBookKey(b);
+    for (let bi = 0; bi < activeCandidates.length; bi++) {
+      const b = activeCandidates[bi];
+      const ck = b._canonKey || canonicalBookKey(b);
       const fam = fameFn(b);
       const timeSc = scoreBookForTimeContext(b, timeCtx);
       const jitter = hashRotation(b.id || ck, rot);
+      const shownTs = Number(recentShown[ck] || 0);
+      const ageHours = shownTs > 0 ? Math.max(0, (nowMs - shownTs) / 3600000) : 9999;
+      const freshPenalty = ageHours < 24 ? -44 : (ageHours < 168 ? -24 : (ageHours < 504 ? -10 : 0));
 
       // Content score from decayed profile
       let contentSc = 0;
       if (b.cat && profile.cats[b.cat]) contentSc += profile.cats[b.cat] * 1.45;
       if (b.subCat && profile.subCats[b.subCat]) contentSc += profile.subCats[b.subCat] * 1.85;
-      const ca = normKey(b.author);
-      if (ca && profile.authors[ca]) contentSc += profile.authors[ca] * 1.9;
+      if (hasProfileAuthors && b.author) {
+        const ca = b._normAuth || (b._normAuth = normKey(b.author));
+        if (ca && profile.authors[ca]) contentSc += profile.authors[ca] * 1.9;
+      }
       let matchedTag = '';
       let bestTagW = 0;
-      for (const tg of [...(b.microTags || []), ...(b.tags || [])]) {
-        const w = profile.microTags[normKey(tg)] || 0;
-        if (w) {
-          contentSc += w * 0.95;
-          if (w > bestTagW && /[\u0600-\u06FF]/.test(tg)) { bestTagW = w; matchedTag = tg; }
+      if (hasProfileMicro) {
+        const mTags = b.microTags || [];
+        const nmTagsArr = b._normMicro || (b._normMicro = mTags.map(normKey));
+        for (let i = 0; i < nmTagsArr.length; i++) {
+          const w = profile.microTags[nmTagsArr[i]] || 0;
+          if (w) {
+            contentSc += w * 0.95;
+            const tg = mTags[i];
+            if (w > bestTagW && /[\u0600-\u06FF]/.test(tg)) { bestTagW = w; matchedTag = tg; }
+          }
+        }
+        const rTags = b.tags || [];
+        if (rTags.length) {
+          const nrTags = b._normRawTags || (b._normRawTags = rTags.map(normKey));
+          for (let i = 0; i < nrTags.length; i++) {
+            const w = profile.microTags[nrTags[i]] || 0;
+            if (w) {
+              contentSc += w * 0.95;
+              const tg = rTags[i];
+              if (w > bestTagW && /[\u0600-\u06FF]/.test(tg)) { bestTagW = w; matchedTag = tg; }
+            }
+          }
         }
       }
-      if (profile.bookAffinity[ck] < 0) contentSc += profile.bookAffinity[ck] * 3.0;
-      // Relational weighted-tag dot-product: SUM(affinity_score * relevance_weight * EXP(-0.05 * age_days))
-      let relTagScore = 0;
-      const wTags = Array.isArray(b.weightedTags) ? b.weightedTags : computeBookTagWeights(b);
-      for (const tg of wTags) {
-        const tw = (profile.decayedTagWeights && profile.decayedTagWeights[normKey(tg.name)]) || 0;
-        if (tw) relTagScore += tw * tg.relevance_weight;
+      if (hasBookAffinity && profile.bookAffinity[ck] < 0) contentSc += profile.bookAffinity[ck] * 3.0;
+      if (hasDecayedTags && (!b._fromVault || (b.cat && profile.cats[b.cat]) || (b.subCat && profile.subCats[b.subCat]))) {
+        let relTagScore = 0;
+        const wTags = Array.isArray(b.weightedTags) ? b.weightedTags : (b.weightedTags = computeBookTagWeights(b));
+        for (let i = 0; i < wTags.length; i++) {
+          const tg = wTags[i];
+          const tw = profile.decayedTagWeights[tg._nk || (tg._nk = normKey(tg.name))] || 0;
+          if (tw) relTagScore += tw * tg.relevance_weight;
+        }
+        contentSc += relTagScore * 0.65;
       }
-      contentSc += relTagScore * 0.65;
 
       // Collaborative cohort score
-      const col = collabBoostMap.get(b.id);
+      const col = collabBoostMap.size ? collabBoostMap.get(b.id) : null;
       const collabSc = col ? col.score : 0;
 
       const bPages = Number(b.pages) || 260;
@@ -1427,9 +1993,58 @@
         ? (bPages < 250 ? 22 : -15)
         : (prefLength === 'long' ? (bPages >= 250 ? 18 : -13) : 0);
 
-      const personalTotal = contentSc + collabSc + timeSc * 0.75 + lenSc + fam * 0.35 + jitter;
+      // Super-intelligent behavioral sequence + search intent boost
+      let intentSc = 0;
+      if (activeIntent && activeIntent.hasActiveIntent) {
+        if (b.seriesKey && activeIntent.series[b.seriesKey]) {
+          intentSc += activeIntent.series[b.seriesKey] * 1.4;
+          const wantedPart = activeIntent.nextSeriesPart[b.seriesKey] || 0;
+          if (wantedPart > 0 && Number(b.seriesPart) === wantedPart) intentSc += 26;
+        }
+        const naB = b._normAuth || (b._normAuth = normKey(b.author || ''));
+        if (naB && activeIntent.authors[naB]) intentSc += activeIntent.authors[naB] * 1.3;
+        else if (naB && activeIntent.relatedAuthors[naB]) intentSc += activeIntent.relatedAuthors[naB] * 1.05;
+        if (b.dnaCluster && activeIntent.clusters[b.dnaCluster]) intentSc += activeIntent.clusters[b.dnaCluster] * 1.15;
+        if (b.subCat && activeIntent.subCats[b.subCat]) intentSc += activeIntent.subCats[b.subCat] * 0.9;
+        if (b.cat && activeIntent.cats[b.cat]) intentSc += activeIntent.cats[b.cat] * 0.7;
+        if (activeIntent.keywords && activeIntent.keywords.size) {
+          const ntB = b._kwTitle || (b._kwTitle = normKey(b.title || ''));
+          activeIntent.keywords.forEach((kwWeight, kw) => {
+            if (kw.length >= 3 && ntB.includes(kw)) intentSc += Math.min(28, kwWeight * 1.1);
+          });
+        }
+      }
+
+      // Direct personal anchors boost: next-in-series, favorite author unread work, related author, DNA cluster
+      let anchorSc = 0;
+      let anchorReason = '';
+      if (b.seriesKey && maxSeriesPartSeen.has(b.seriesKey)) {
+        const seenPart = maxSeriesPartSeen.get(b.seriesKey) || 0;
+        const bPart = Number(b.seriesPart || 0);
+        if (seenPart > 0 && bPart === seenPart + 1) {
+          anchorSc += 34;
+          anchorReason = 'الجزء التالي من سلسلتك 📖';
+        } else if (bPart > seenPart) {
+          anchorSc += 20;
+          anchorReason = 'تتمة سلسلة تهتم بها';
+        }
+      }
+      const naPersonal = b._normAuth || (b._normAuth = normKey(b.author || ''));
+      if (naPersonal && favAuthorNames.has(naPersonal)) {
+        anchorSc += Math.min(28, 18 + favAuthorNames.get(naPersonal) * 2);
+        if (!anchorReason && b.author && b.author !== 'مؤلف غير محدد') anchorReason = 'عمل آخر لـ ' + b.author;
+      } else if (naPersonal && relatedFavAuthorSet.has(naPersonal)) {
+        anchorSc += 13;
+        if (!anchorReason) anchorReason = 'يناسب قراءاتك في هذا الأسلوب';
+      }
+      if (b.dnaCluster && favDnaClusters.has(b.dnaCluster)) {
+        anchorSc += Math.min(16, 8 + favDnaClusters.get(b.dnaCluster) * 2);
+      }
+
+      const personalTotal = contentSc + intentSc + anchorSc + collabSc + timeSc * 0.75 + lenSc + fam * 0.35 + jitter + freshPenalty;
       let pReason = '';
-      if (col) pReason = 'قرّاء يشبهونك • تشابه ' + col.simPct + '%';
+      if (anchorReason) pReason = anchorReason;
+      else if (col) pReason = 'قرّاء يشبهونك • تشابه ' + col.simPct + '%';
       else if (prefLength === 'short' && bPages < 250) pReason = 'كتاب قصير (' + bPages + ' صفحة)';
       else if (prefLength === 'long' && bPages >= 250) pReason = 'عمل معمّق (' + bPages + ' صفحة)';
       else if (timeCtx.mode === 'morning' && b.tone === 'light' && b.pages <= 240) pReason = 'مناسب للصباح والمواصلات';
@@ -1442,14 +2057,15 @@
       // Cross-Domain Horizon (20%): books matching bridges AND differing from primarySub
       let hScore = 0;
       let hReason = '';
-      for (const br of bridges) {
+      const nmTags = b._normMicro || (b._normMicro = (b.microTags || []).map(normKey));
+      for (let i = 0; i < preBridges.length; i++) {
+        const br = preBridges[i];
         if (b.cat === br.targetCat) {
           hScore += 16;
           hReason = br.reason;
         }
-        const bMicroSet = new Set((b.microTags || []).map(normKey));
-        for (const bt of (br.targetTags || [])) {
-          if (bMicroSet.has(normKey(bt))) {
+        for (let j = 0; j < br.normTags.length; j++) {
+          if (nmTags.includes(br.normTags[j])) {
             hScore += 8;
             if (!hReason) hReason = br.reason;
           }
@@ -1459,7 +2075,7 @@
         const accessibleBoost = (b.tone === 'academic' && primaryCat !== 'medicine_neuro' && primaryCat !== 'tech_ai') ? -9 : 5;
         scoredHorizon.push({
           book: b,
-          score: hScore + accessibleBoost + timeSc * 0.45 + lenSc * 0.65 + fam * 0.4 + jitter,
+          score: hScore + accessibleBoost + timeSc * 0.45 + lenSc * 0.65 + fam * 0.4 + jitter + freshPenalty,
           reason: hReason || 'توسيع آفاق معرفية جديدة',
           sector: 'horizon',
         });
@@ -1470,24 +2086,30 @@
       const eReason = 'الأكثر رواجاً' + (catNameMap[b.cat] ? ' • ' + catNameMap[b.cat] : '');
       scoredExplore.push({
         book: b,
-        score: fam * 1.15 + noveltyBonus + timeSc * 0.25 + lenSc * 0.6 + jitter,
+        score: fam * 1.15 + noveltyBonus + timeSc * 0.25 + lenSc * 0.6 + jitter + freshPenalty,
         reason: eReason,
         sector: 'explore',
       });
     }
 
-    scoredPersonal.sort((a, b) => b.score - a.score);
-    scoredHorizon.sort((a, b) => b.score - a.score);
-    scoredExplore.sort((a, b) => b.score - a.score);
+    const topPersonal = topKDesc(scoredPersonal, 420);
+    const topHorizon = topKDesc(scoredHorizon, 220);
+    const topExplore = topKDesc(scoredExplore, 220);
 
-    // Partition cleanly without duplicate cards across 70 / 20 / 10 shelves
+    // Partition cleanly without duplicate cards across 70 / 20 / 10 shelves + enforce author diversity
     const used = new Set();
-    const takeUnique = (arr, limit) => {
+    const GENERIC_AUTH_KEYS = new Set(['', 'مؤلف عربي', 'classic author', 'مؤلف غير محدد', 'أرشيف الكتب العربية', 'internet archive', 'مجلة الكتب العربية', 'ysk comics', 'ysk comics عربي']);
+    const takeUnique = (arr, limit, maxPerAuthor) => {
       const out = [];
+      const authCount = new Map();
+      const cap = maxPerAuthor || 3;
       for (const item of arr) {
         const ck = canonicalBookKey(item.book);
         if (used.has(ck)) continue;
+        const na = normKey(item.book.author);
+        if (na && !GENERIC_AUTH_KEYS.has(na) && (authCount.get(na) || 0) >= cap) continue;
         used.add(ck);
+        if (na && !GENERIC_AUTH_KEYS.has(na)) authCount.set(na, (authCount.get(na) || 0) + 1);
         out.push(Object.assign({}, item.book, { _recReason: item.reason, _recSector: item.sector }));
         if (out.length >= limit) break;
       }
@@ -1524,33 +2146,38 @@
     };
 
     // Total shelf budget = 40 -> exact 70% = 28 cards, 20% = 8 cards, 10% = 4 cards
-    const personal70 = interleaveLengthRatio(takeUnique(scoredPersonal, 28));
-    const horizon20 = interleaveLengthRatio(takeUnique(scoredHorizon, 8));
-    const explore10 = interleaveLengthRatio(takeUnique(scoredExplore, 4));
+    const personal70 = interleaveLengthRatio(takeUnique(topPersonal, 28, 2));
+    const horizon20 = interleaveLengthRatio(takeUnique(topHorizon, 8, 1));
+    const explore10 = interleaveLengthRatio(takeUnique(topExplore, 4, 1));
 
-    // Interleaved 70 / 20 / 10 full feed for the lower browsable grid (7 : 2 : 1 cadence)
-    const feed70Pool = scoredPersonal.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'personal' }));
-    const feed20Pool = scoredHorizon.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'horizon' }));
-    const feed10Pool = scoredExplore.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'explore' }));
-
+    // O(1)-pointer interleaved 70 / 20 / 10 feed (avoid slow O(N^2) Array.shift across 12,000+ books)
+    const feed70Slice = topPersonal.slice(0, 140);
+    const feed20Slice = topHorizon.slice(0, 80);
+    const feed10Slice = topExplore.slice(0, 80);
     const combinedFeedRaw = [];
     const seenFeed = new Set();
-    const pullNext = (arr) => {
-      while (arr.length) {
-        const cand = arr.shift();
+    const feedAuthCount = new Map();
+    const ptrs = { p: 0, h: 0, e: 0 };
+    const pullNext = (slice, keyName, sectorName, capAuth) => {
+      while (ptrs[keyName] < slice.length) {
+        const entry = slice[ptrs[keyName]++];
+        const cand = entry && entry.book;
+        if (!cand) continue;
         const ck = canonicalBookKey(cand);
-        if (!seenFeed.has(ck)) {
-          seenFeed.add(ck);
-          return cand;
-        }
+        if (!ck || seenFeed.has(ck)) continue;
+        const na = normKey(cand.author);
+        if (capAuth && na && !GENERIC_AUTH_KEYS.has(na) && (feedAuthCount.get(na) || 0) >= capAuth) continue;
+        seenFeed.add(ck);
+        if (na && !GENERIC_AUTH_KEYS.has(na)) feedAuthCount.set(na, (feedAuthCount.get(na) || 0) + 1);
+        return Object.assign({}, cand, { _recReason: entry.reason, _recSector: sectorName });
       }
       return null;
     };
-    while (feed70Pool.length || feed20Pool.length || feed10Pool.length) {
+    while (combinedFeedRaw.length < 180 && (ptrs.p < feed70Slice.length || ptrs.h < feed20Slice.length || ptrs.e < feed10Slice.length)) {
       let pushed = false;
-      for (let i = 0; i < 7; i++) { const x = pullNext(feed70Pool); if (x) { combinedFeedRaw.push(x); pushed = true; } }
-      for (let i = 0; i < 2; i++) { const x = pullNext(feed20Pool); if (x) { combinedFeedRaw.push(x); pushed = true; } }
-      for (let i = 0; i < 1; i++) { const x = pullNext(feed10Pool); if (x) { combinedFeedRaw.push(x); pushed = true; } }
+      for (let i = 0; i < 7 && combinedFeedRaw.length < 180; i++) { const x = pullNext(feed70Slice, 'p', 'personal', 3); if (x) { combinedFeedRaw.push(x); pushed = true; } }
+      for (let i = 0; i < 2 && combinedFeedRaw.length < 180; i++) { const x = pullNext(feed20Slice, 'h', 'horizon', 2); if (x) { combinedFeedRaw.push(x); pushed = true; } }
+      for (let i = 0; i < 1 && combinedFeedRaw.length < 180; i++) { const x = pullNext(feed10Slice, 'e', 'explore', 2); if (x) { combinedFeedRaw.push(x); pushed = true; } }
       if (!pushed) break;
     }
     const combinedFeed = interleaveLengthRatio(combinedFeedRaw);
@@ -1567,14 +2194,15 @@
 
     return {
       profile,
+      activeIntent,
       cohorts,
       timeCtx,
       personal70,
       horizon20,
       explore10,
-      personalFull: interleaveLengthRatio(scoredPersonal.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'personal' }))),
-      horizonFull: interleaveLengthRatio(scoredHorizon.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'horizon' }))),
-      exploreFull: interleaveLengthRatio(scoredExplore.map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'explore' }))),
+      personalFull: interleaveLengthRatio(feed70Slice.slice(0, 120).map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'personal' }))),
+      horizonFull: interleaveLengthRatio(feed20Slice.slice(0, 120).map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'horizon' }))),
+      exploreFull: interleaveLengthRatio(feed10Slice.slice(0, 120).map(x => Object.assign({}, x.book, { _recReason: x.reason, _recSector: 'explore' }))),
       combinedFeed,
       personalSubtitle,
       horizonSubtitle: bridgeReason,
@@ -1605,6 +2233,11 @@
     getRatingsMap,
     dismissRecommendation,
     ingestReaderTelemetry,
+    recordSequentialView,
+    recordSearchIntent,
+    analyzeActiveIntent,
+    expandIntelligentSearchTerms,
+    getRelatedAuthorSet,
     buildDecayedProfile,
     matchReaderCohorts,
     getReadingTimeContext,

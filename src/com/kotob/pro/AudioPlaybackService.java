@@ -9,10 +9,20 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Shader;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.MediaMetadata;
 import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -90,6 +100,11 @@ public class AudioPlaybackService extends Service {
     private boolean stoppedByUser = false;
     private long sleepEndAtMs = 0L;
     private boolean sleepEndOfChapter = false;
+    private long lastPersistMs = 0L;
+    private MediaSession mediaSession;
+    private volatile Bitmap currentCoverBitmap;
+    private volatile String currentCoverKey = "";
+    private String lastMetadataSig = "";
 
     private final ExecutorService proxyExec = Executors.newCachedThreadPool();
     private final ConcurrentHashMap<String, String> proxyUrlMap = new ConcurrentHashMap<>();
@@ -113,7 +128,6 @@ public class AudioPlaybackService extends Service {
                     positionMs = Math.max(0, mp.getCurrentPosition());
                     int d = mp.getDuration();
                     if (d > 0) durationMs = d;
-                    savePositionForTrack();
                     broadcastState(false);
                 } catch (Throwable ignored) { }
             }
@@ -203,12 +217,30 @@ public class AudioPlaybackService extends Service {
             }
         } catch (Throwable ignored) { }
         restoreLastSavedState();
+        initMediaSession();
         startForegroundCompat(buildNotification());
         if (!AppGuard.quickCheck(this)) {
             stopForeground(true);
             stopSelf();
             return;
         }
+    }
+
+    private void initMediaSession() {
+        try {
+            mediaSession = new MediaSession(this, "MidadAudiobookSession");
+            mediaSession.setCallback(new MediaSession.Callback() {
+                @Override public void onPlay() { handleToggle(); }
+                @Override public void onPause() { pausePlayback(true); }
+                @Override public void onSkipToNext() { stepChapter(1); }
+                @Override public void onSkipToPrevious() { stepChapter(-1); }
+                @Override public void onFastForward() { seekDeltaMs(15000); }
+                @Override public void onRewind() { seekDeltaMs(-15000); }
+                @Override public void onSeekTo(long pos) { seekToMs((int) pos); }
+                @Override public void onStop() { stopAndClear(); }
+            });
+            mediaSession.setActive(true);
+        } catch (Throwable ignored) { }
     }
 
     private void startForegroundCompat(Notification n) {
@@ -711,7 +743,15 @@ public class AudioPlaybackService extends Service {
         } catch (Throwable ignored) { }
     }
 
-    private void broadcastState(boolean updateWidgetAndPrefs) {
+    private void broadcastState(boolean fullState) {
+        long now = System.currentTimeMillis();
+        boolean shouldPersist = fullState || (now - lastPersistMs >= 5000L);
+        if (shouldPersist) {
+            lastPersistMs = now;
+            savePositionForTrack();
+        }
+        updateMediaSessionState();
+
         JSONObject st = new JSONObject();
         try {
             st.put("bookId", bookId);
@@ -719,7 +759,9 @@ public class AudioPlaybackService extends Service {
             st.put("author", author);
             st.put("chapterTitle", chapterTitle);
             st.put("chapterIdx", chapterIdx);
-            st.put("chaptersJson", chaptersJson);
+            if (fullState) {
+                st.put("chaptersJson", chaptersJson);
+            }
             st.put("srcUrl", srcUrl);
             st.put("localUri", localUri);
             st.put("coverUrl", coverUrl);
@@ -730,19 +772,167 @@ public class AudioPlaybackService extends Service {
             st.put("durationMs", durationMs);
             st.put("positionMs", positionMs);
             st.put("speed", speed);
-            int sleepRemSec = sleepEndAtMs > 0L ? (int) Math.max(0L, (sleepEndAtMs - System.currentTimeMillis()) / 1000L) : 0;
+            int sleepRemSec = sleepEndAtMs > 0L ? (int) Math.max(0L, (sleepEndAtMs - now) / 1000L) : 0;
             st.put("sleepMode", sleepEndOfChapter ? "chapter" : (sleepRemSec > 0 ? "timer" : ""));
             st.put("sleepRemainingSec", sleepRemSec);
             st.put("error", lastError);
         } catch (Throwable ignored) { }
         String json = st.toString();
-        if (updateWidgetAndPrefs || (System.currentTimeMillis() % 2 == 0)) {
-            getSharedPreferences(PREFS_AUDIO, MODE_PRIVATE).edit().putString("state_json", json).apply();
+        if (shouldPersist) {
+            if (fullState) {
+                getSharedPreferences(PREFS_AUDIO, MODE_PRIVATE).edit().putString("state_json", json).apply();
+            } else {
+                try {
+                    st.put("chaptersJson", chaptersJson);
+                    getSharedPreferences(PREFS_AUDIO, MODE_PRIVATE).edit().putString("state_json", st.toString()).apply();
+                } catch (Throwable ignored) { }
+            }
             AudiobookWidgetProvider.updateAllWidgets(this);
         }
         Listener l = listener;
         if (l != null) {
             l.onAudioState(json);
+        }
+    }
+
+    private void updateMediaSessionState() {
+        if (mediaSession == null) return;
+        try {
+            int pbState = isPreparing
+                    ? PlaybackState.STATE_BUFFERING
+                    : (isPlaying ? PlaybackState.STATE_PLAYING : (stoppedByUser ? PlaybackState.STATE_STOPPED : PlaybackState.STATE_PAUSED));
+            long actions = PlaybackState.ACTION_PLAY
+                    | PlaybackState.ACTION_PAUSE
+                    | PlaybackState.ACTION_PLAY_PAUSE
+                    | PlaybackState.ACTION_SEEK_TO
+                    | PlaybackState.ACTION_SKIP_TO_NEXT
+                    | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                    | PlaybackState.ACTION_FAST_FORWARD
+                    | PlaybackState.ACTION_REWIND
+                    | PlaybackState.ACTION_STOP;
+            PlaybackState ps = new PlaybackState.Builder()
+                    .setActions(actions)
+                    .setState(pbState, Math.max(0L, (long) positionMs), isPlaying ? speed : 0f)
+                    .build();
+            mediaSession.setPlaybackState(ps);
+
+            String targetCovKey = (coverUrl != null ? coverUrl : "") + "|" + (bookId != null ? bookId : "") + "|" + (title != null ? title : "");
+            if (!targetCovKey.equals(currentCoverKey)) {
+                currentCoverKey = targetCovKey;
+                currentCoverBitmap = createFallbackCoverBitmap(title);
+                final String reqUrl = coverUrl;
+                final String reqKey = targetCovKey;
+                if (reqUrl != null && (reqUrl.startsWith("http://") || reqUrl.startsWith("https://"))) {
+                    proxyExec.execute(() -> {
+                        Bitmap fetched = fetchCoverBitmapQuick(reqUrl);
+                        if (fetched != null && reqKey.equals(currentCoverKey)) {
+                            h.post(() -> {
+                                if (reqKey.equals(currentCoverKey)) {
+                                    currentCoverBitmap = fetched;
+                                    lastMetadataSig = "";
+                                    updateMediaSessionState();
+                                    updateNotificationOnly();
+                                }
+                            });
+                        }
+                    });
+                }
+            } else if (currentCoverBitmap == null) {
+                currentCoverBitmap = createFallbackCoverBitmap(title);
+            }
+
+            String metaSig = targetCovKey + "|" + chapterIdx + "|" + chapterTitle + "|" + author + "|" + durationMs + "|" + (currentCoverBitmap != null ? currentCoverBitmap.hashCode() : 0);
+            if (!metaSig.equals(lastMetadataSig)) {
+                lastMetadataSig = metaSig;
+                String displayTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : "مداد مسموع";
+                String displayArtist = (author != null && !author.trim().isEmpty())
+                        ? author.trim()
+                        : ((chapterTitle != null && !chapterTitle.trim().isEmpty() && !chapterTitle.trim().equals(displayTitle)) ? chapterTitle.trim() : "مكتبة مداد الصوتية");
+                MediaMetadata.Builder mm = new MediaMetadata.Builder()
+                        .putString(MediaMetadata.METADATA_KEY_TITLE, displayTitle)
+                        .putString(MediaMetadata.METADATA_KEY_ARTIST, displayArtist)
+                        .putString(MediaMetadata.METADATA_KEY_ALBUM, "مداد")
+                        .putLong(MediaMetadata.METADATA_KEY_DURATION, Math.max(0L, (long) durationMs));
+                if (currentCoverBitmap != null) {
+                    mm.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, currentCoverBitmap);
+                    mm.putBitmap(MediaMetadata.METADATA_KEY_ART, currentCoverBitmap);
+                }
+                mediaSession.setMetadata(mm.build());
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private Bitmap fetchCoverBitmapQuick(String urlStr) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new java.net.URL(urlStr).openConnection();
+            conn.setConnectTimeout(3500);
+            conn.setReadTimeout(4500);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", Http.userAgent);
+            if (conn.getResponseCode() >= 400) return null;
+            try (InputStream is = conn.getInputStream()) {
+                Bitmap raw = BitmapFactory.decodeStream(is);
+                if (raw == null) return null;
+                int maxSide = Math.max(raw.getWidth(), raw.getHeight());
+                if (maxSide > 256) {
+                    float scale = 256f / maxSide;
+                    Bitmap scaled = Bitmap.createScaledBitmap(raw, Math.max(1, Math.round(raw.getWidth() * scale)), Math.max(1, Math.round(raw.getHeight() * scale)), true);
+                    if (scaled != raw) raw.recycle();
+                    return scaled;
+                }
+                return raw;
+            }
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (conn != null) try { conn.disconnect(); } catch (Throwable ignored) { }
+        }
+    }
+
+    private Bitmap createFallbackCoverBitmap(String bookTitle) {
+        try {
+            int size = 256;
+            Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bmp);
+            int hash = bookTitle != null ? (bookTitle.hashCode() & 0x7FFFFFFF) : 7;
+            int[][] pairs = new int[][] {
+                { Color.parseColor("#183D32"), Color.parseColor("#0E231D") },
+                { Color.parseColor("#2A2438"), Color.parseColor("#161321") },
+                { Color.parseColor("#3B2818"), Color.parseColor("#1E140C") },
+                { Color.parseColor("#16324F"), Color.parseColor("#0B1B2B") }
+            };
+            int[] pal = pairs[hash % pairs.length];
+            Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bg.setShader(new LinearGradient(0, 0, size, size, pal[0], pal[1], Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, size, size, bg);
+
+            Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+            ring.setStyle(Paint.Style.STROKE);
+            ring.setStrokeWidth(4f);
+            ring.setColor(Color.argb(65, 255, 255, 255));
+            c.drawCircle(size / 2f, size / 2f, 76f, ring);
+
+            Paint txtP = new Paint(Paint.ANTI_ALIAS_FLAG);
+            txtP.setColor(Color.parseColor("#F5F2EB"));
+            txtP.setTextAlign(Paint.Align.CENTER);
+            txtP.setTextSize(34f);
+            txtP.setFakeBoldText(true);
+            String label = (bookTitle != null && !bookTitle.trim().isEmpty()) ? bookTitle.trim() : "مداد";
+            if (label.length() > 12) label = label.substring(0, 11) + "…";
+            c.drawText(label, size / 2f, size / 2f + 12f, txtP);
+            return bmp;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private int resolveDrawableRes(String name, int fallbackRes) {
+        try {
+            int id = getResources().getIdentifier(name, "drawable", getPackageName());
+            return id != 0 ? id : fallbackRes;
+        } catch (Throwable ignored) {
+            return fallbackRes;
         }
     }
 
@@ -771,26 +961,57 @@ public class AudioPlaybackService extends Service {
         PendingIntent contentPi = PendingIntent.getActivity(this, 8400, open, pFlags);
 
         String bigTitle = title.isEmpty() ? "الكتب المسموعة — مداد" : title;
-        String sub = chapterTitle.isEmpty()
-                ? (author.isEmpty() ? (isOffline ? "استماع بدون إنترنت" : "بث مباشر") : author)
-                : chapterTitle + (isOffline ? " • بدون إنترنت" : "");
+        String cleanChap = (!chapterTitle.isEmpty() && !chapterTitle.trim().equals(bigTitle.trim())) ? chapterTitle.trim() : "";
+        String sub = cleanChap.isEmpty()
+                ? (author.isEmpty() ? (isOffline ? "استماع بدون إنترنت" : "بث صوتي مباشر") : author)
+                : cleanChap + (author.isEmpty() ? "" : " • " + author);
         if (isPreparing) sub = "جاري تحميل المقطع الصوتي...";
 
         Notification.Builder nb = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CH_AUDIO)
                 : new Notification.Builder(this);
+        int smallIc = resolveDrawableRes("ic_stat_midad", resolveDrawableRes("widget_ic_headphones", android.R.drawable.ic_media_play));
+        int prevIc = resolveDrawableRes("widget_ic_prev", android.R.drawable.ic_media_previous);
+        int rewIc = resolveDrawableRes("widget_ic_rew15", android.R.drawable.ic_media_rew);
+        int playIc = isPlaying
+                ? resolveDrawableRes("widget_ic_pause", android.R.drawable.ic_media_pause)
+                : resolveDrawableRes("widget_ic_play", android.R.drawable.ic_media_play);
+        int fwdIc = resolveDrawableRes("widget_ic_fwd30", android.R.drawable.ic_media_ff);
+        int nextIc = resolveDrawableRes("widget_ic_next", android.R.drawable.ic_media_next);
+
+        if (currentCoverBitmap == null) {
+            currentCoverBitmap = createFallbackCoverBitmap(title);
+        }
+
         nb.setContentTitle(bigTitle)
                 .setContentText(sub)
-                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setSmallIcon(smallIc)
+                .setColor(0xFF14B8A6)
                 .setOngoing(isPlaying || isPreparing)
                 .setOnlyAlertOnce(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(contentPi);
 
-        int playIcon = isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play;
+        if (currentCoverBitmap != null) {
+            nb.setLargeIcon(currentCoverBitmap);
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            nb.setColorized(false);
+        }
+
         String playLbl = isPlaying ? "إيقاف مؤقت" : "تشغيل";
-        nb.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_rew, "-15ث", deltaPi(-15000, 8402)).build());
-        nb.addAction(new Notification.Action.Builder(playIcon, playLbl, actionPi(ACTION_TOGGLE, 8403)).build());
-        nb.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_ff, "+15ث", deltaPi(15000, 8404)).build());
+        nb.addAction(new Notification.Action.Builder(prevIc, "السابق", actionPi(ACTION_PREV, 8406)).build());
+        nb.addAction(new Notification.Action.Builder(rewIc, "-15ث", deltaPi(-15000, 8402)).build());
+        nb.addAction(new Notification.Action.Builder(playIc, playLbl, actionPi(ACTION_TOGGLE, 8403)).build());
+        nb.addAction(new Notification.Action.Builder(fwdIc, "+15ث", deltaPi(15000, 8404)).build());
+        nb.addAction(new Notification.Action.Builder(nextIc, "التالي", actionPi(ACTION_NEXT, 8407)).build());
+
+        if (mediaSession != null) {
+            Notification.MediaStyle ms = new Notification.MediaStyle()
+                    .setMediaSession(mediaSession.getSessionToken())
+                    .setShowActionsInCompactView(0, 2, 3);
+            nb.setStyle(ms);
+        }
         return nb.build();
     }
 
@@ -931,6 +1152,13 @@ public class AudioPlaybackService extends Service {
     public void onDestroy() {
         savePositionForTrack();
         releasePlayerOnly();
+        try {
+            if (mediaSession != null) {
+                mediaSession.setActive(false);
+                mediaSession.release();
+                mediaSession = null;
+            }
+        } catch (Throwable ignored) { }
         try { if (proxyServer != null) proxyServer.close(); } catch (Throwable ignored) { }
         proxyExec.shutdownNow();
         if (wl != null && wl.isHeld()) try { wl.release(); } catch (Throwable ignored) { }
