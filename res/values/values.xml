@@ -9,7 +9,7 @@
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
     </style>
-    <color name="bg">#0d1016</color>
-    <color name="accent">#14b8a6</color>
+    <color name="bg">#e7e9e3</color>
+    <color name="accent">#4b6557</color>
     <color name="ic_launcher_bg">#000000</color>
 </resources>

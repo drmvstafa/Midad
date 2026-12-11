@@ -483,11 +483,14 @@ window.KOTOB_SOURCES = (function () {
 
   const NON_BOOK_RE = /(?:^|[\s\-–_:;,/()\[\]"'«»])(?:journal|newspaper|newsletter|magazine|periodical|proceedings|symposium|annual\s+report|financial\s+report|bank\s+statement|tax\s+return|invoice|receipt|catalog|brochure|flyer|presentation|slides|curriculum\s+vitae|cv|resume|syllabus|exam\s+paper|answer\s+key|datasheet|manual\s+service|press\s+release|ticket|boarding\s+pass|passport|certificate|payslip|prescription|lab\s+report|application\s+form|camscanner|screenshot|img_\d+|scan_\d+|doc_?\d{4,}|مجلة|صحيفة|جريدة|العدد\s+\d+|تقرير\s+(?:سنوي|مالي|طبي)|تحليل\s+طبي|روشتة|كتالوج|نشرة\s+إخبارية|فهرس\s+عام|فاتورة|فاتوره|إيصال|ايصال|استمارة|استماره|نموذج|تذكرة|حجز|كشف\s*حساب|شهادة\s*(?:ميلاد|تخرج|تقدير|خبرة)|جواز\s*سفر|رخصة|بطاقة|طلب\s*(?:توظيف|التحاق)|سجل\s*مدني|ضريبة|ضريبه|جدول\s*(?:حصص|امتحانات)|سيرة\s*ذاتية|اشترك\s+في\s+القناة|بوت\s+تحميل|روابط\s+قنوات|قائمة\s+الكتب|أسئلة\s+امتحان)(?=$|[\s\-–_:;,/()\[\]"'«»])/i;
 
+  const SCRIBD_ADMIN_DOC_RE = /(?:^|[\s\-–_:;,/()\[\]"'«»])(?:invoice|receipt|payslip|bank\s+statement|boarding\s+pass|ticket|passport|tax\s+return|فاتورة|فاتوره|إيصال|ايصال|تذكرة|كشف\s*حساب|جواز\s*سفر|روشتة)(?=$|[\s\-–_:;,/()\[\]"'«»])/i;
+
   function isGenuineBookItem(b) {
     if (!b || !b.title) return false;
     if (isAdultOrNsfwContent(b)) return false;
     const rawT = stripTags(b.title || '').trim();
     const fmt = String(b.format || 'pdf').toLowerCase();
+    const isScribd = b.sourceId === 'scribd';
     const isComic = Boolean(b.isComic || b.cat === 'comics_manga' || fmt === 'cbz' || fmt === 'cbr' || /^(?:yskcomics|getcomics|comicsgate|arabcomics|comicverse|azcomics|webtoon|globalcomix|tapas|mangadex|azoramoon|olympustaff|mangapill|telegram_comics)$/.test(String(b.sourceId || '')));
     const t = cleanDisplayBookTitle(rawT, b.author);
     if (!t || t.length < 2) return false;
@@ -495,8 +498,12 @@ window.KOTOB_SOURCES = (function () {
     if (!/[\u0600-\u06FFa-zA-Z0-9]/.test(t)) return false;
     if (/^\d+$/.test(t) && !/^(?:1984|2001)$/.test(t)) return false;
     if (/\b(?:mp3|mp4|mkv|avi|wav|exe|apk|zip|rar)\b/i.test(fmt)) return false;
-    if (!isComic && (NON_BOOK_RE.test(rawT) || NON_BOOK_RE.test(t))) return false;
-    if (b.pages && Number(b.pages) > 0 && Number(b.pages) < 5 && fmt === 'pdf' && b.sourceId === 'scribd') return false;
+    if (isScribd) {
+      if (SCRIBD_ADMIN_DOC_RE.test(rawT) || SCRIBD_ADMIN_DOC_RE.test(t)) return false;
+    } else if (!isComic && (NON_BOOK_RE.test(rawT) || NON_BOOK_RE.test(t))) {
+      return false;
+    }
+    if (b.pages && Number(b.pages) > 0 && Number(b.pages) < 2 && fmt === 'pdf' && isScribd) return false;
     return true;
   }
 
@@ -1424,34 +1431,93 @@ window.KOTOB_SOURCES = (function () {
   }
 
   // ------------------------------------------------------------------ 4c. Scribd (https://www.scribd.com)
-  async function searchScribd(q) {
+  function parseScribdSearchPayload(body) {
+    if (!body) return { docs: [], pageCount: 0 };
+    let data = null;
+    try { data = typeof body === 'string' ? JSON.parse(body) : body; } catch (_) { return { docs: [], pageCount: 0 }; }
+    if (!data || typeof data !== 'object') return { docs: [], pageCount: 0 };
+    const buckets = [
+      data.results && data.results.documents && data.results.documents.content && data.results.documents.content.documents,
+      data.results && data.results.books && data.results.books.content && data.results.books.content.documents,
+      data.results && data.results.books && data.results.books.content && data.results.books.content.books,
+      data.results && data.results.tops && data.results.tops.content && data.results.tops.content.documents,
+      data.documents,
+    ];
+    const docs = [];
+    const seenIds = new Set();
+    for (const bucket of buckets) {
+      if (!Array.isArray(bucket)) continue;
+      for (const d of bucket) {
+        if (!d || typeof d !== 'object') continue;
+        const idKey = d.id != null ? String(d.id) : String(d.url || d.reader_url || d.title || '');
+        if (!idKey || seenIds.has(idKey)) continue;
+        seenIds.add(idKey);
+        docs.push(d);
+      }
+    }
+    return { docs, pageCount: Number(data.page_count || 0) || 0 };
+  }
+
+  async function searchScribd(q, opts) {
     if (isAdultQuery(q)) return [];
+    const o = opts || {};
     const cleanQ = cleanSearchTitle(q) || q;
     if (!cleanQ) return [];
-    const u = 'https://www.scribd.com/search/query?query=' + encodeURIComponent(cleanQ) + '&content_type=documents';
-    const r = await withTimeout(KTB.http(u, {
-      headers: {
-        Accept: 'application/json, text/javascript, */*; q=0.01',
-        'X-Requested-With': 'XMLHttpRequest',
-        Referer: 'https://www.scribd.com/search?query=' + encodeURIComponent(cleanQ),
-      },
-    }), 6000, { code: 0, body: '' });
-    if (r.code !== 200 || !r.body) return [];
+    const maxPages = o.maxPages === 1 ? 1 : 2;
+    const reqTimeout = Number(o.timeoutMs) || 5500;
+    const refUrl = 'https://www.scribd.com/search?query=' + encodeURIComponent(cleanQ);
+    const reqHeaders = {
+      Accept: 'application/json, text/javascript, */*; q=0.01',
+      'X-Requested-With': 'XMLHttpRequest',
+      Referer: refUrl,
+    };
 
-    let data = null;
-    try { data = JSON.parse(r.body); } catch (_) { return []; }
-    const docs = (data && data.results && data.results.documents && data.results.documents.content && data.results.documents.content.documents)
-      || (data && data.documents)
-      || [];
-    if (!Array.isArray(docs)) return [];
+    const fetchPage = async (ct, pageNum, ms) => {
+      const u = 'https://www.scribd.com/search/query?query=' + encodeURIComponent(cleanQ)
+        + '&content_type=' + ct + '&page=' + pageNum;
+      const r = await withTimeout(KTB.http(u, { headers: reqHeaders, timeoutMs: ms }), ms + 300, { code: 0, body: '' });
+      if (!r || r.code !== 200 || !r.body) return { docs: [], pageCount: 0 };
+      return parseScribdSearchPayload(r.body);
+    };
 
-    return docs.slice(0, 14).map((d) => {
+    let workingType = 'documents';
+    let first = await fetchPage('documents', 1, reqTimeout);
+    if (!first.docs.length) {
+      const booksTry = await fetchPage('books', 1, reqTimeout);
+      if (booksTry.docs.length) {
+        first = booksTry;
+        workingType = 'books';
+      }
+    }
+    if (!first.docs.length) return [];
+
+    const allDocs = [];
+    const seenDocIds = new Set();
+    const appendDocs = (list) => {
+      for (const d of list) {
+        const k = d.id != null ? String(d.id) : String(d.url || d.reader_url || d.title || '');
+        if (!k || seenDocIds.has(k)) continue;
+        seenDocIds.add(k);
+        allDocs.push(d);
+      }
+    };
+    appendDocs(first.docs);
+
+    if (maxPages > 1 && first.pageCount > 1) {
+      const second = await fetchPage(workingType, 2, 3500).catch(() => ({ docs: [] }));
+      if (second && Array.isArray(second.docs) && second.docs.length) {
+        appendDocs(second.docs);
+      }
+    }
+
+    return allDocs.map((d) => {
       const readerUrl = absUrl('https://www.scribd.com', d.reader_url || d.url || d.doc_url || ('/document/' + d.id));
       const rawDl = d.downloadUrl || d.download_url || '';
       const dlPath = rawDl ? absUrl('https://www.scribd.com', rawDl) : '';
       const isUnlocked = Boolean(d.isUnlocked || d.is_unlocked || d.free_download);
+      const docIdStr = String(d.id || extractScribdDocId(readerUrl) || '');
       return normBook({
-        id: 'scribd_' + (d.id || Math.random().toString(36).slice(2, 9)),
+        id: 'scribd_' + (docIdStr || Math.random().toString(36).slice(2, 9)),
         title: d.title || '',
         author: (d.author && d.author.name) || '',
         cover: d.retina_image_url || d.image_url || '',
@@ -1467,7 +1533,7 @@ window.KOTOB_SOURCES = (function () {
         needsResolve: true,
         resolverType: 'scribd',
         extra: {
-          scribdId: d.id,
+          scribdId: d.id || docIdStr,
           downloadUrl: dlPath,
           isUnlocked,
           isPremiumDownloadable: Boolean(d.isPremiumDownloadable),
@@ -1478,7 +1544,7 @@ window.KOTOB_SOURCES = (function () {
 
   function extractScribdDocId(input) {
     const s = String(input || '').trim();
-    const m = s.match(/(?:scribd\.com\/(?:document|doc|read|presentation|embeds)\/|scribd:\/\/|^)(\d{6,12})/i);
+    const m = s.match(/(?:scribd\.com\/(?:document|doc|book|read|presentation|embeds)\/|scribd:\/\/|^)(\d{6,12})/i);
     return m ? m[1] : '';
   }
 
@@ -3391,14 +3457,27 @@ window.KOTOB_SOURCES = (function () {
     },
     scribd: {
       name: 'Scribd',
-      searchUrl: (q) => 'https://www.scribd.com/search?query=' + encodeURIComponent(q) + '&content_type=documents',
+      searchUrl: (q) => 'https://www.scribd.com/search?query=' + encodeURIComponent(q),
       extractJs: `(function(){
-        var items=[], seen={}; document.querySelectorAll('a[href*="/document/"], a[href*="/book/"]').forEach(function(a){
-          if(!a.href||seen[a.href]) return;
-          var box=a.closest('li, article, div'); var img=box?box.querySelector('img'):null;
-          var title=(a.getAttribute('aria-label')||a.innerText||'').trim();
-          if(title && title.length>2){ seen[a.href]=1; items.push({title:title, author:'', cover:img?img.src:'', url:a.href}); }
-        }); return JSON.stringify(items.slice(0,16));
+        var items=[], seen={};
+        document.querySelectorAll('a[href*="/document/"], a[href*="/doc/"], a[href*="/book/"], a[href*="/read/"]').forEach(function(a){
+          if(!a.href || seen[a.href]) return;
+          var box=a.closest('li, article, [data-e2e*="card"], [class*="doc"], div');
+          var hEl=box ? box.querySelector('h3, h2, [class*="title"]') : null;
+          var authEl=box ? box.querySelector('[class*="author"], a[href*="/author/"]') : null;
+          var img=box ? box.querySelector('img') : null;
+          var title=((hEl ? hEl.innerText : '') || a.getAttribute('aria-label') || a.innerText || '').trim();
+          if(title && title.length>2){
+            seen[a.href]=1;
+            items.push({
+              title:title,
+              author:authEl ? (authEl.innerText||'').trim() : '',
+              cover:img ? (img.getAttribute('data-src')||img.src||'') : '',
+              url:a.href
+            });
+          }
+        });
+        return JSON.stringify(items.slice(0,60));
       })()`,
       dlScript: `(function(){
         if(window.__ktbDoneUrl===location.href) return;
@@ -4288,18 +4367,23 @@ window.KOTOB_SOURCES = (function () {
     if (!r || !r.ok) return { error: (r && r.error) || 'blocked', items: [] };
     let arr = [];
     try { arr = JSON.parse(r.result || '[]'); } catch (_) { }
-    const items = arr.map((x) => normBook({
-      title: x.title,
-      author: x.author,
-      cover: x.cover,
-      source: eng.name,
-      sourceId: engineId,
-      lang: ['hindawi', 'noorbook', 'kotobati'].includes(engineId) ? 'ar' : (isArabicText(x.title) ? 'ar' : 'en'),
-      format: engineId === 'oceanofpdf' ? 'epub' : 'pdf',
-      url: x.url,
-      needsResolve: true,
-      resolverType: 'web_' + engineId,
-    }));
+    const items = arr.map((x) => {
+      const scribdId = engineId === 'scribd' ? extractScribdDocId(x.url) : '';
+      return normBook({
+        id: scribdId ? ('scribd_' + scribdId) : undefined,
+        title: x.title,
+        author: x.author,
+        cover: x.cover,
+        source: eng.name,
+        sourceId: engineId,
+        lang: ['hindawi', 'noorbook', 'kotobati'].includes(engineId) ? 'ar' : (isArabicText(x.title) ? 'ar' : 'en'),
+        format: engineId === 'oceanofpdf' ? 'epub' : 'pdf',
+        url: x.url,
+        needsResolve: true,
+        resolverType: engineId === 'scribd' ? 'scribd' : ('web_' + engineId),
+        extra: scribdId ? { scribdId } : null,
+      });
+    });
     return { error: null, items };
   }
 
@@ -8400,11 +8484,12 @@ window.KOTOB_SOURCES = (function () {
     if (!keys.primary && !keys.byTitle) return null;
     const cached = linksCache.get(keys.primary) || (keys.byTitle ? linksCache.get(keys.byTitle) : null);
     if (!cached || (Date.now() - (Number(cached.at) || 0)) >= LINKS_CACHE_TTL) return null;
-    if (!Array.isArray(cached.links) || !cached.links.length) return null;
+    const filteredLinks = Array.isArray(cached.links) ? cached.links.filter(l => l && l.kind !== 'web_search_dl') : [];
+    if (!filteredLinks.length) return null;
     const cachedCov = cached.cover && !isLowPriorityScanCover(cached.cover) ? cached.cover : '';
     const bookCov = (book && book.cover && !isLowPriorityScanCover(book.cover)) ? book.cover : '';
     return {
-      links: cached.links.slice(),
+      links: filteredLinks.slice(),
       cover: cachedCov || bookCov || '',
       summary: ensureArabicSummary(book, cached.summary || (book && (book.summary || book.desc)) || ''),
       pages: cached.pages || cleanPagesCount(book && book.pages),
@@ -8514,9 +8599,12 @@ window.KOTOB_SOURCES = (function () {
     const cacheKey = cacheKeys.primary;
     const titleCacheKey = cacheKeys.byTitle;
     const cached = linksCache.get(cacheKey) || (titleCacheKey ? linksCache.get(titleCacheKey) : null);
-    if (cached && (Date.now() - cached.at) < LINKS_CACHE_TTL && Array.isArray(cached.links) && cached.links.length) {
+    const cachedRealLinks = (cached && Array.isArray(cached.links))
+      ? cached.links.filter(l => l && l.kind !== 'web_search_dl')
+      : [];
+    if (cached && (Date.now() - cached.at) < LINKS_CACHE_TTL && cachedRealLinks.length) {
       const snap = {
-        links: cached.links.slice(),
+        links: cachedRealLinks.slice(),
         cover: cached.cover || book.cover || '',
         summary: ensureArabicSummary(book, cached.summary || book.summary || book.desc || ''),
         pages: cached.pages || cleanPagesCount(book.pages),
@@ -8742,9 +8830,9 @@ window.KOTOB_SOURCES = (function () {
 
     // 1b. Scribd runs right away in parallel (~300ms JSON search + 0ms resolveScribd; appears ONLY if actually matched)
     if (rt !== 'scribd') {
-      const scribdTasks = [matchAndResolve(searchScribd(searchQuery), 'Scribd', resolveScribd, 1)];
+      const scribdTasks = [matchAndResolve(searchScribd(searchQuery, { maxPages: 1 }), 'Scribd', resolveScribd, 3)];
       if (altEngQuery && isAr) {
-        scribdTasks.push(matchAndResolve(searchScribd(altEngQuery), 'Scribd', resolveScribd, 1));
+        scribdTasks.push(matchAndResolve(searchScribd(altEngQuery, { maxPages: 1 }), 'Scribd', resolveScribd, 2));
       }
       sweep.push(Promise.allSettled(scribdTasks));
     }
@@ -8841,25 +8929,6 @@ window.KOTOB_SOURCES = (function () {
       if (rt !== 'waqfeya') {
         sweep.push(matchAndResolve(searchWaqfeya(searchQuery), 'المكتبة الوقفية', resolveWaqfeya, 1));
       }
-      const arQueryShort = extractArabicSearchQuery(book.title || searchQuery, book.author) || cleanTitle || searchQuery;
-      [
-        { id: 'noorbook', label: 'تحميل عبر مكتبة نور (' + String(book.format || 'PDF').toUpperCase() + ')', src: 'مكتبة نور' },
-        { id: 'kotobati', label: 'تحميل سريع عبر مكتبة كتبي (' + String(book.format || 'PDF').toUpperCase() + ')', src: 'كتبي — Kotobati' },
-        { id: 'hindawi', label: 'تحميل عبر مؤسسة هنداوي (' + String(book.format || 'PDF').toUpperCase() + ')', src: 'مؤسسة هنداوي' },
-        { id: 'annas', label: "Anna's Archive — بحث وتحميل للنسخ العربية", src: WEB_ENGINES.annas ? WEB_ENGINES.annas.name : "Anna's Archive" },
-      ].forEach(({ id, label, src }) => {
-        const eng = WEB_ENGINES[id];
-        if (!eng || rt === ('web_' + id)) return;
-        if (id === 'hindawi' && allLinks.some(l => l && !l.kind && /هنداوي/i.test(l.source || ''))) return;
-        pushLinks([{
-          label,
-          format: book.format || 'pdf',
-          kind: 'web_search_dl',
-          engId: id,
-          source: src || eng.name,
-          url: eng.searchUrl(arQueryShort),
-        }]);
-      });
     }
 
     if (rt !== 'telegram') {
@@ -9017,30 +9086,6 @@ window.KOTOB_SOURCES = (function () {
       if ((book.cat === 'magazines' || /\b(magazine|issue|journal)\b/i.test(enQ)) && rt !== 'magazine_post') {
         sweep.push(matchAndResolve(searchMagazinesFast(enQ), 'Magazines', resolveMagazinePost, 1));
       }
-      // Lightweight zero-network quick-search links for global libraries
-      const quickWebEngines = [
-        { id: 'annas', label: "Anna's Archive — أرشيف آنا" },
-        { id: 'welib', label: 'WeLib — بحث وتحميل مباشر' },
-        { id: 'oceanofpdf', label: 'OceanofPDF — تحميل مباشر' },
-        { id: 'manybooks', label: 'Manybooks — كتب مجانية' },
-      ];
-      if (book.cat === 'tech_ai' || /\b(python|javascript|java|c\+\+|rust|go|react|node|linux|docker|programming|coding|algorithm|database|sql|ai|machine\s*learning)\b/i.test(enQ)) {
-        quickWebEngines.push({ id: 'forcoder', label: 'ForCoder — كتب برمجة وتقنية' });
-      }
-      const qWebLinks = [];
-      quickWebEngines.forEach(({ id, label }) => {
-        const eng = WEB_ENGINES[id];
-        if (!eng) return;
-        qWebLinks.push({
-          label,
-          format: 'pdf',
-          kind: 'web_search_dl',
-          engId: id,
-          source: eng.name,
-          url: eng.searchUrl(enQ),
-        });
-      });
-      if (qWebLinks.length) pushLinks(qWebLinks);
     } else if (isAr && ['medicine_neuro', 'science_cosmos', 'tech_ai'].includes(book.cat || '')) {
       sweep.push(withTimeout((async () => {
         const [zenAr, oaxAr, wbAr, halAr, doajAr] = await Promise.all([
@@ -9066,7 +9111,7 @@ window.KOTOB_SOURCES = (function () {
     await Promise.allSettled(sweep);
     if (isAborted()) return { links: allLinks, cover: bestCover, summary: bestSummary, pages: bestPages };
     bestSummary = ensureArabicSummary(book, bestSummary);
-    if (allLinks.some(l => l && !l.kind)) {
+    if (allLinks.some(l => l && l.kind !== 'web_search_dl')) {
       const entry = {
         at: Date.now(),
         links: allLinks.slice(0, 14),

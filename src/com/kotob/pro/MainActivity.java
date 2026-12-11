@@ -175,18 +175,18 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) { }
         }
         try { WebView.setWebContentsDebuggingEnabled(false); } catch (Throwable ignored) { }
-        String initBarHex = "#f7f3ea";
+        String initBarHex = "#e7e9e3";
         boolean initBarLight = true;
         try {
             SharedPreferences sp = getSharedPreferences("waraq_reader", MODE_PRIVATE);
             hapticsEnabled = sp.getBoolean("haptics_enabled", true);
             if (sp.contains("sys_bar_hex")) {
-                initBarHex = sp.getString("sys_bar_hex", "#141517");
-                initBarLight = sp.getBoolean("sys_bar_light", false);
+                initBarHex = sp.getString("sys_bar_hex", "#e7e9e3");
+                initBarLight = sp.getBoolean("sys_bar_light", true);
             }
         } catch (Exception ignored) { }
-        int initColor = Color.parseColor("#f7f3ea");
-        try { initColor = Color.parseColor(initBarHex); } catch (Exception ignored) { initBarHex = "#f7f3ea"; initBarLight = true; }
+        int initColor = Color.parseColor("#e7e9e3");
+        try { initColor = Color.parseColor(initBarHex); } catch (Exception ignored) { initBarHex = "#e7e9e3"; initBarLight = true; }
         applySystemBarStyle(initBarHex, initBarLight);
 
         getWindow().getDecorView().setBackgroundColor(initColor);
@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
         rootBox = root;
         root.setBackgroundColor(initColor);
 
-        int logoFg = initBarLight ? 0xFF1F1F1F : 0xFFECEAE3;
+        int logoFg = initBarLight ? 0xFF181915 : 0xFFF2F3EE;
         nativeSplash = new MidadSplashView(this, initColor, logoFg);
         root.addView(nativeSplash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -2200,7 +2200,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "3.8"; }
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "4.0"; }
         }
 
         @JavascriptInterface
@@ -2209,13 +2209,13 @@ public class MainActivity extends Activity {
                 android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
                 JSONObject o = new JSONObject();
                 o.put("versionCode", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
-                o.put("versionName", pi.versionName != null ? pi.versionName : "3.8");
+                o.put("versionName", pi.versionName != null ? pi.versionName : "4.0");
                 o.put("packageName", getPackageName());
                 boolean canInst = Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
                 o.put("canInstall", canInst);
                 return o.toString();
             } catch (Exception e) {
-                return "{\"versionCode\":14,\"versionName\":\"3.8\",\"packageName\":\"com.kotob.pro\",\"canInstall\":true}";
+                return "{\"versionCode\":15,\"versionName\":\"4.0\",\"packageName\":\"com.kotob.pro\",\"canInstall\":true}";
             }
         }
 
@@ -2463,7 +2463,7 @@ public class MainActivity extends Activity {
                     conn.setDoOutput(true);
                     conn.setFixedLengthStreamingMode(bytes.length);
                     conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                    conn.setRequestProperty("User-Agent", "MidadApp/3.8");
+                    conn.setRequestProperty("User-Agent", "MidadApp/4.0");
                     try (java.io.OutputStream os = conn.getOutputStream()) {
                         os.write(bytes);
                         os.flush();

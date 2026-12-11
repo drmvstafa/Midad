@@ -10,6 +10,9 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -267,6 +270,8 @@ public class ReaderActivity extends Activity {
     private LinearLayout penRowColors;
     private TextView penStatusTv;
     private LinearLayout botBar;
+    private GradientDrawable botBarBgDrawable;
+    private TextView botTocQuickBtn, botBmQuickBtn, botModeQuickBtn, botSettingsQuickBtn;
     private TextView titleTv;
     private TextView pageInfoTv;
     private TextView prevChapBtn;
@@ -305,8 +310,8 @@ public class ReaderActivity extends Activity {
     private String sideToolAction = "pen";
     private boolean sideToolOnLeft = true;
     private float sideToolYFrac = 0.48f;
-    private int lastChromeBg = Color.parseColor("#efe5cd");
-    private int lastChromeBarBg = Color.parseColor("#F01b1c1f");
+    private int lastChromeBg = Color.parseColor("#e7e9e3");
+    private int lastChromeBarBg = Color.parseColor("#F7f8f8f4");
     private ValueAnimator themeBgAnim;
     private TextView loadingTv;
     private VectorIconView penToolPenBtn, penToolMarkerBtn, penToolEraserBtn;
@@ -458,9 +463,9 @@ public class ReaderActivity extends Activity {
         cropPdfMargins = prefs.getBoolean("crop_pdf_" + bookKey, prefs.getBoolean("crop_pdf", false));
 
         Window w = getWindow();
-        int preBg = readMode == MODE_DARK ? Color.parseColor("#141517") : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd") : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : (readMode == MODE_EINK ? Color.WHITE : Color.parseColor("#f1f5f9"))));
+        int preBg = readMode == MODE_DARK ? Color.parseColor("#111310") : (readMode == MODE_SEPIA ? Color.parseColor("#f3eee3") : (readMode == MODE_SAGE ? Color.parseColor("#e7e9e3") : (readMode == MODE_EINK ? Color.WHITE : Color.parseColor("#f4f5f2"))));
         lastChromeBg = preBg;
-        lastChromeBarBg = readMode == MODE_DARK ? Color.parseColor("#F01b1c1f") : preBg;
+        lastChromeBarBg = readMode == MODE_DARK ? Color.parseColor("#F41b1e19") : preBg;
         w.setStatusBarColor(preBg);
         w.setNavigationBarColor(preBg);
 
@@ -638,33 +643,40 @@ public class ReaderActivity extends Activity {
         }
 
         ColorMatrix dark = new ColorMatrix(new float[]{
-                -0.753f, 0f, 0f, 0f, 214f,
-                0f, -0.737f, 0f, 0f, 210f,
-                0f, 0f, -0.690f, 0f, 200f,
+                -0.796f, 0f, 0f, 0f, 220f,
+                0f, -0.804f, 0f, 0f, 224f,
+                0f, 0f, -0.784f, 0f, 216f,
                 0f, 0f, 0f, 1f, 0f
         });
         if (pdfContrastLevel > 0) dark.preConcat(contrastPre);
         darkPdfFilter = new ColorMatrixColorFilter(dark);
 
         ColorMatrix sepia = new ColorMatrix(new float[]{
-                0.96f, 0f, 0f, 0f, 0f,
-                0f, 0.92f, 0f, 0f, 0f,
-                0f, 0f, 0.83f, 0f, 0f,
+                0.953f, 0f, 0f, 0f, 0f,
+                0f, 0.933f, 0f, 0f, 0f,
+                0f, 0f, 0.890f, 0f, 0f,
                 0f, 0f, 0f, 1f, 0f
         });
         if (pdfContrastLevel > 0) sepia.preConcat(contrastPre);
         sepiaPdfFilter = new ColorMatrixColorFilter(sepia);
 
         ColorMatrix sage = new ColorMatrix(new float[]{
-                0.85f, 0f, 0f, 0f, 4f,
-                0f, 0.92f, 0f, 0f, 6f,
-                0f, 0f, 0.86f, 0f, 2f,
+                0.906f, 0f, 0f, 0f, 0f,
+                0f, 0.914f, 0f, 0f, 0f,
+                0f, 0f, 0.890f, 0f, 0f,
                 0f, 0f, 0f, 1f, 0f
         });
         if (pdfContrastLevel > 0) sage.preConcat(contrastPre);
         sagePdfFilter = new ColorMatrixColorFilter(sage);
 
-        lightPdfFilter = pdfContrastLevel > 0 ? new ColorMatrixColorFilter(contrastPre) : null;
+        ColorMatrix light = new ColorMatrix(new float[]{
+                0.957f, 0f, 0f, 0f, 0f,
+                0f, 0.961f, 0f, 0f, 0f,
+                0f, 0f, 0.949f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+        });
+        if (pdfContrastLevel > 0) light.preConcat(contrastPre);
+        lightPdfFilter = new ColorMatrixColorFilter(light);
 
         ColorMatrix einkSat = new ColorMatrix();
         einkSat.setSaturation(0f);
@@ -757,7 +769,20 @@ public class ReaderActivity extends Activity {
             topBar.setPadding(dp(10), dp(isLand ? 5 : 8), dp(10), dp(isLand ? 5 : 8));
         }
         if (botBar != null) {
-            botBar.setPadding(dp(12), dp(isLand ? 5 : 9), dp(12), dp(isLand ? 6 : 11));
+            int padH = dp(14);
+            botBar.setPadding(padH, dp(isLand ? 8 : 10), padH, dp(isLand ? 9 : 11));
+            ViewGroup.LayoutParams rawLp = botBar.getLayoutParams();
+            if (rawLp instanceof FrameLayout.LayoutParams) {
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) rawLp;
+                int sw = getResources().getDisplayMetrics().widthPixels;
+                int marginH = dp(14);
+                lp.width = sw > dp(668) ? dp(640) : ViewGroup.LayoutParams.MATCH_PARENT;
+                lp.leftMargin = marginH;
+                lp.rightMargin = marginH;
+                lp.bottomMargin = dp(isLand ? 10 : 14);
+                lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+                botBar.setLayoutParams(lp);
+            }
         }
     }
 
@@ -925,50 +950,25 @@ public class ReaderActivity extends Activity {
 
         root.addView(topWrap, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
 
-        // Bottom control bar with dynamic Chapter TOC strip + Prev / Jumpable Page Info / SeekBar / Next
+        // Sleek Floating Rounded Bottom Console (Page Scrubber + Quick Thumb Controls)
         botBar = new LinearLayout(this);
         botBar.setOrientation(LinearLayout.VERTICAL);
-        botBar.setPadding(dp(12), dp(7), dp(12), dp(10));
-
-        botChapRow = new LinearLayout(this);
-        botChapRow.setOrientation(LinearLayout.HORIZONTAL);
-        botChapRow.setGravity(Gravity.CENTER_VERTICAL);
-        botChapRow.setPadding(dp(10), dp(4), dp(10), dp(6));
-        botChapRow.setVisibility(View.GONE);
-        botChapRow.setOnClickListener(v -> showChapterDialog());
-
-        botChapTv = new TextView(this);
-        botChapTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-        botChapTv.setTypeface(null, Typeface.BOLD);
-        botChapTv.setSingleLine(true);
-        botChapTv.setEllipsize(TextUtils.TruncateAt.END);
-        botChapRow.addView(botChapTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView chapOpenTag = new TextView(this);
-        chapOpenTag.setText("الفصول ▾");
-        chapOpenTag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-        chapOpenTag.setTypeface(null, Typeface.BOLD);
-        chapOpenTag.setPadding(dp(8), dp(2), dp(8), dp(2));
-        botChapRow.addView(chapOpenTag);
-        botBar.addView(botChapRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        botBar.setPadding(dp(14), dp(10), dp(14), dp(11));
+        botBarBgDrawable = new GradientDrawable();
+        botBarBgDrawable.setCornerRadius(dp(22));
+        botBar.setBackground(botBarBgDrawable);
+        botBar.setElevation(dp(8));
 
         LinearLayout botNavRow = new LinearLayout(this);
         botNavRow.setOrientation(LinearLayout.HORIZONTAL);
         botNavRow.setGravity(Gravity.CENTER_VERTICAL);
 
         prevChapBtn = makePillBtn("‹", v -> stepLocation(-1));
-        prevChapBtn.setPadding(dp(11), dp(5), dp(11), dp(5));
+        prevChapBtn.setPadding(dp(12), dp(6), dp(12), dp(6));
         botNavRow.addView(prevChapBtn);
 
-        pageInfoTv = new TextView(this);
-        pageInfoTv.setText("0 / 0");
-        pageInfoTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        pageInfoTv.setTypeface(null, Typeface.BOLD);
-        pageInfoTv.setPadding(dp(10), dp(4), dp(8), dp(4));
-        pageInfoTv.setOnClickListener(v -> showJumpToPageDialog());
-        botNavRow.addView(pageInfoTv);
-
         pageSeek = new SeekBar(this);
+        pageSeek.setPadding(dp(10), dp(6), dp(10), dp(6));
         pageSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -1013,11 +1013,79 @@ public class ReaderActivity extends Activity {
         botNavRow.addView(pageSeek, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         nextChapBtn = makePillBtn("›", v -> stepLocation(1));
-        nextChapBtn.setPadding(dp(11), dp(5), dp(11), dp(5));
+        nextChapBtn.setPadding(dp(12), dp(6), dp(12), dp(6));
         botNavRow.addView(nextChapBtn);
         botBar.addView(botNavRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        root.addView(botBar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
+        LinearLayout botMetaQuickRow = new LinearLayout(this);
+        botMetaQuickRow.setOrientation(LinearLayout.HORIZONTAL);
+        botMetaQuickRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams metaRowLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        metaRowLp.topMargin = dp(7);
+
+        pageInfoTv = new TextView(this);
+        pageInfoTv.setText("0 / 0");
+        pageInfoTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        pageInfoTv.setTypeface(null, Typeface.BOLD);
+        pageInfoTv.setPadding(dp(10), dp(5), dp(10), dp(5));
+        pageInfoTv.setOnClickListener(v -> showJumpToPageDialog());
+        botMetaQuickRow.addView(pageInfoTv);
+
+        botChapRow = new LinearLayout(this);
+        botChapRow.setOrientation(LinearLayout.HORIZONTAL);
+        botChapRow.setGravity(Gravity.CENTER_VERTICAL);
+        botChapRow.setPadding(dp(8), dp(4), dp(8), dp(4));
+        botChapRow.setVisibility(View.GONE);
+        botChapRow.setOnClickListener(v -> showChapterDialog());
+
+        botChapTv = new TextView(this);
+        botChapTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        botChapTv.setTypeface(null, Typeface.BOLD);
+        botChapTv.setSingleLine(true);
+        botChapTv.setEllipsize(TextUtils.TruncateAt.END);
+        botChapRow.addView(botChapTv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams chapRowLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        chapRowLp.setMarginStart(dp(6));
+        chapRowLp.setMarginEnd(dp(6));
+        botMetaQuickRow.addView(botChapRow, chapRowLp);
+
+        View botSpacer = new View(this);
+        botMetaQuickRow.addView(botSpacer, new LinearLayout.LayoutParams(0, 1, 0.2f));
+
+        HorizontalScrollView botQuickScroll = new HorizontalScrollView(this);
+        botQuickScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout botQuickRow = new LinearLayout(this);
+        botQuickRow.setOrientation(LinearLayout.HORIZONTAL);
+        botQuickRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        botTocQuickBtn = makePillBtn("الفصول", v -> handleExtraAction());
+        botBmQuickBtn = makePillBtn("☆ تعليم", v -> toggleCurrentBookmark());
+        botModeQuickBtn = makePillBtn("المظهر", v -> cycleMode());
+        botSettingsQuickBtn = makePillBtn("Aa", v -> showReaderSettingsDialog());
+
+        TextView[] botQuickArr = new TextView[]{botTocQuickBtn, botBmQuickBtn, botModeQuickBtn, botSettingsQuickBtn};
+        for (int bi = 0; bi < botQuickArr.length; bi++) {
+            TextView bq = botQuickArr[bi];
+            bq.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            bq.setPadding(dp(10), dp(5), dp(10), dp(5));
+            LinearLayout.LayoutParams bqlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (bi > 0) bqlp.setMarginStart(dp(6));
+            botQuickRow.addView(bq, bqlp);
+        }
+        botQuickScroll.addView(botQuickRow);
+        botMetaQuickRow.addView(botQuickScroll);
+
+        botBar.addView(botMetaQuickRow, metaRowLp);
+
+        int initSw = getResources().getDisplayMetrics().widthPixels;
+        FrameLayout.LayoutParams botLp = new FrameLayout.LayoutParams(
+                initSw > dp(668) ? dp(640) : ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        botLp.leftMargin = dp(14);
+        botLp.rightMargin = dp(14);
+        botLp.bottomMargin = dp(14);
+        root.addView(botBar, botLp);
 
         miniStatusTv = new TextView(this);
         miniStatusTv.setTextSize(10.5f);
@@ -1125,44 +1193,43 @@ public class ReaderActivity extends Activity {
     private int[] getReaderThemePalette() {
         if (readMode == MODE_DARK) {
             return new int[]{
-                    Color.parseColor("#141517"),
-                    Color.parseColor("#F21b1c1f"),
-                    Color.parseColor("#e5e2d8"),
-                    Color.parseColor("#27292e"),
-                    Color.parseColor("#34d399")
+                    Color.parseColor("#111310"),
+                    Color.parseColor("#F41b1e19"),
+                    Color.parseColor("#f2f3ee"),
+                    Color.parseColor("#242822"),
+                    Color.parseColor("#7fb096")
             };
         } else if (readMode == MODE_SEPIA) {
             return new int[]{
-                    Color.parseColor("#efe5cd"),
-                    Color.parseColor("#F5eadbbb"),
-                    Color.parseColor("#3d2f1e"),
-                    Color.parseColor("#dfd1b0"),
-                    Color.parseColor("#9a540d")
+                    Color.parseColor("#f3eee3"),
+                    Color.parseColor("#F7faf7f0"),
+                    Color.parseColor("#2b2419"),
+                    Color.parseColor("#e7dfd0"),
+                    Color.parseColor("#9a6530")
             };
         } else if (readMode == MODE_SAGE) {
             return new int[]{
-                    Color.parseColor("#e3ece4"),
-                    Color.parseColor("#F5d5e4d7"),
-                    Color.parseColor("#1b2d22"),
-                    Color.parseColor("#c6dac9"),
-                    Color.parseColor("#047857")
+                    Color.parseColor("#e7e9e3"),
+                    Color.parseColor("#F7f8f8f4"),
+                    Color.parseColor("#181915"),
+                    Color.parseColor("#dfe4da"),
+                    Color.parseColor("#4b6557")
             };
-        }
-        else if (readMode == MODE_EINK) {
+        } else if (readMode == MODE_EINK) {
             return new int[]{
                     Color.parseColor("#ffffff"),
-                    Color.parseColor("#F8ffffff"),
+                    Color.parseColor("#FAffffff"),
                     Color.parseColor("#000000"),
-                    Color.parseColor("#ececec"),
-                    Color.parseColor("#000000")
+                    Color.parseColor("#f0f0ec"),
+                    Color.parseColor("#181915")
             };
         }
         return new int[]{
-                Color.parseColor("#f1f5f9"),
-                Color.parseColor("#F5ffffff"),
-                Color.parseColor("#0f172a"),
-                Color.parseColor("#e2e8f0"),
-                Color.parseColor("#059669")
+                Color.parseColor("#f4f5f2"),
+                Color.parseColor("#F7ffffff"),
+                Color.parseColor("#181915"),
+                Color.parseColor("#eceee9"),
+                Color.parseColor("#3d6352")
         };
     }
 
@@ -1188,8 +1255,8 @@ public class ReaderActivity extends Activity {
         if ("hl".equals(id)) return "تظليل سطور PDF بالمستطيل";
         if ("crop".equals(id)) return "قص الحواف الفارغة تلقائياً";
         if ("translate".equals(id)) return "ترجمة (فوري / صفحة)";
-        if ("screenshot_tr".equals(id)) return "لقطة شاشة ← Google Translate";
-        if ("mode".equals(id)) return "المظهر (داكن/دافئ/مريح/نهاري)";
+        if ("screenshot_tr".equals(id)) return "لقطة شاشة ← العدسة والترجمة";
+        if ("mode".equals(id)) return "المظهر (داكن/دافئ/حجري/نهاري)";
         if ("bookmark".equals(id)) return "تعليم الصفحة بإشارة";
         if ("notes".equals(id)) return "الإشارات والملاحظات والتظليلات";
         if ("settings".equals(id)) return "خصائص القراءة والمظهر (Aa)";
@@ -2105,11 +2172,13 @@ public class ReaderActivity extends Activity {
         final boolean animateThemeNow = animateThemeNext;
         int[] p = getReaderThemePalette();
         final int bg = p[0], barBg = p[1], fg = p[2], btnBg = p[3], btnFg = p[4];
-        if (readMode == MODE_DARK) modeBtn.setText("داكن");
-        else if (readMode == MODE_SEPIA) modeBtn.setText("دافئ");
-        else if (readMode == MODE_SAGE) modeBtn.setText("مريح");
-        else if (readMode == MODE_EINK) modeBtn.setText("حبر");
-        else modeBtn.setText("نهاري");
+        String modeText = "نهاري";
+        if (readMode == MODE_DARK) modeText = "داكن";
+        else if (readMode == MODE_SEPIA) modeText = "دافئ";
+        else if (readMode == MODE_SAGE) modeText = "حجري";
+        else if (readMode == MODE_EINK) modeText = "حبر";
+        modeBtn.setText(modeText);
+        if (botModeQuickBtn != null) botModeQuickBtn.setText(modeText);
 
         try {
             Window w = getWindow();
@@ -2134,6 +2203,7 @@ public class ReaderActivity extends Activity {
         pageInfoTv.setTextColor(fg);
 
         if (themeBgAnim != null) themeBgAnim.cancel();
+        final int botStrokeClr = Color.argb(28, Color.red(fg), Color.green(fg), Color.blue(fg));
         if (animateThemeNow && smoothBarMotion && lastChromeBg != bg) {
             final int fromBg = lastChromeBg;
             final int fromBar = lastChromeBarBg;
@@ -2147,23 +2217,52 @@ public class ReaderActivity extends Activity {
                 int curBar = (Integer) eval.evaluate(f, fromBar, barBg);
                 root.setBackgroundColor(curBg);
                 topBar.setBackgroundColor(curBar);
-                botBar.setBackgroundColor(curBar);
+                if (botBarBgDrawable != null) {
+                    botBarBgDrawable.setColor(curBar);
+                    botBarBgDrawable.setStroke(dp(1), botStrokeClr);
+                } else {
+                    botBar.setBackgroundColor(curBar);
+                }
                 if (pdfList != null) pdfList.setBackgroundColor(curBg);
+                if (zoomHost != null) zoomHost.setBackgroundColor(curBg);
                 if (epubWeb != null && isWebDisplaying()) epubWeb.setBackgroundColor(curBg);
             });
             themeBgAnim.start();
         } else {
             root.setBackgroundColor(bg);
             topBar.setBackgroundColor(barBg);
-            botBar.setBackgroundColor(barBg);
+            if (botBarBgDrawable != null) {
+                botBarBgDrawable.setColor(barBg);
+                botBarBgDrawable.setStroke(dp(1), botStrokeClr);
+            } else {
+                botBar.setBackgroundColor(barBg);
+            }
             if (pdfList != null) pdfList.setBackgroundColor(bg);
+            if (zoomHost != null) zoomHost.setBackgroundColor(bg);
             if (epubWeb != null && isWebDisplaying()) epubWeb.setBackgroundColor(bg);
         }
         lastChromeBg = bg;
         lastChromeBarBg = barBg;
 
+        if (pageSeek != null) {
+            try {
+                int trackClr = Color.argb(48, Color.red(fg), Color.green(fg), Color.blue(fg));
+                pageSeek.setProgressTintList(ColorStateList.valueOf(btnFg));
+                pageSeek.setThumbTintList(ColorStateList.valueOf(btnFg));
+                pageSeek.setProgressBackgroundTintList(ColorStateList.valueOf(trackClr));
+            } catch (Throwable ignored) { }
+        }
+
         styleBtnContainer(topBar, btnBg, fg, btnFg);
         styleBtnContainer(botBar, btnBg, fg, btnFg);
+        if (pageInfoTv != null) {
+            GradientDrawable piBg = new GradientDrawable();
+            piBg.setColor(btnBg);
+            piBg.setCornerRadius(dp(13));
+            piBg.setStroke(dp(1), Color.argb(26, Color.red(fg), Color.green(fg), Color.blue(fg)));
+            pageInfoTv.setBackground(piBg);
+            pageInfoTv.setTextColor(fg);
+        }
         if (botChapRow != null && botChapTv != null) {
             GradientDrawable chapBg = new GradientDrawable();
             chapBg.setColor(Color.argb(46, Color.red(btnFg), Color.green(btnFg), Color.blue(btnFg)));
@@ -2202,7 +2301,7 @@ public class ReaderActivity extends Activity {
     }
 
     private void styleBtnContainer(ViewGroup parent, int btnBg, int fg, int accent) {
-        int strokeClr = Color.argb(38, Color.red(fg), Color.green(fg), Color.blue(fg));
+        int strokeClr = Color.argb(26, Color.red(fg), Color.green(fg), Color.blue(fg));
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             if (child == botChapRow) continue;
@@ -2217,14 +2316,14 @@ public class ReaderActivity extends Activity {
                 GradientDrawable gd = new GradientDrawable();
                 gd.setColor(hlActive || markerActive ? Color.parseColor("#eab308") : ((penActive || cropActive) ? accent : btnBg));
                 gd.setStroke(dp(1), (hlActive || markerActive || penActive || cropActive) ? accent : strokeClr);
-                gd.setCornerRadius(dp(11));
+                gd.setCornerRadius(dp(13));
                 tv.setBackground(gd);
                 if (hlActive || markerActive) {
                     tv.setTextColor(Color.parseColor("#0f172a"));
                 } else if (penActive || cropActive) {
-                    tv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#0f172a") : Color.WHITE);
+                    tv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#111310") : Color.WHITE);
                 } else {
-                    tv.setTextColor(child == modeBtn ? accent : fg);
+                    tv.setTextColor((child == modeBtn || child == botModeQuickBtn) ? accent : fg);
                 }
             }
         }
@@ -2412,9 +2511,9 @@ public class ReaderActivity extends Activity {
         final String[] names = {
                 "قلم كتابة ورسم" + ("pen".equals(sideToolAction) ? " (مفعّل)" : ""),
                 "ماركر تظليل ملون" + ("marker".equals(sideToolAction) ? " (مفعّل)" : ""),
-                "لقطة شاشة → Google Translate" + ("screenshot_tr".equals(sideToolAction) ? " (مفعّل)" : ""),
+                "لقطة شاشة → العدسة / الترجمة" + ("screenshot_tr".equals(sideToolAction) ? " (مفعّل)" : ""),
                 "تعليم الصفحة بإشارة" + ("bookmark".equals(sideToolAction) ? " (مفعّل)" : ""),
-                "تبديل المظهر (داكن/دافئ/فاتح)" + ("mode".equals(sideToolAction) ? " (مفعّل)" : ""),
+                "تبديل المظهر (داكن/دافئ/حجري/فاتح)" + ("mode".equals(sideToolAction) ? " (مفعّل)" : ""),
                 "فتح قائمة القارئ المنظمة" + ("menu".equals(sideToolAction) ? " (مفعّل)" : ""),
                 sideToolOnLeft ? "نقل الأداة إلى الجانب الأيمن" : "نقل الأداة إلى الجانب الأيسر",
                 "إخفاء الأداة الجانبية"
@@ -2667,7 +2766,7 @@ public class ReaderActivity extends Activity {
             mh.addItem("translate", "translate", "الترجمة الفورية والصفحة الكاملة", "ترجمة فورية مع الحفاظ على التنسيق", () -> showTranslateMenuDialog(""));
         }
         mh.addItem("screenshot_tr", "screenshot_tr", "ترجمة جزء من الشاشة", "التقاط منطقة من الصفحة عبر Google Translate", () -> startCropTranslateFlow(true));
-        mh.addItem("mode", "mode", "تبديل المظهر والألوان", "نهاري، ورق دافئ، مريح للعين، داكن", this::cycleMode);
+        mh.addItem("mode", "mode", "تبديل المظهر والألوان", "نهاري، ورق دافئ، حجري مريح، داكن، حبر", this::cycleMode);
         if (bookKind == KIND_PDF || bookKind == KIND_CBZ) {
             mh.addItem("crop", "crop", cropPdfMargins ? "إيقاف قص الحواف الفارغة ✓" : "قص الحواف التلقائي للنص", "إزالة الهوامش البيضاء الكبيرة تلقائياً صفحة بصفحة", this::toggleCropPdfMargins);
         }
@@ -3128,6 +3227,15 @@ public class ReaderActivity extends Activity {
                 bookmarkBtn.setTextColor(readMode == MODE_DARK ? adjustColorBrightness(col, 1.35f) : col);
             } else {
                 bookmarkBtn.setTextColor(getReaderThemePalette()[2]);
+            }
+        }
+        if (botBmQuickBtn != null) {
+            botBmQuickBtn.setText(marked ? "★ مُعلّمة" : "☆ تعليم");
+            if (marked) {
+                int col = resolveBookmarkColor(bm, loc);
+                botBmQuickBtn.setTextColor(readMode == MODE_DARK ? adjustColorBrightness(col, 1.35f) : col);
+            } else {
+                botBmQuickBtn.setTextColor(getReaderThemePalette()[2]);
             }
         }
         if (webBookmarkRibbon != null) {
@@ -3704,7 +3812,12 @@ public class ReaderActivity extends Activity {
 
     private void initPageListView() {
         pdfList = new ListView(this);
-        pdfList.setDividerHeight(dp(8));
+        pdfList.setDivider(null);
+        pdfList.setDividerHeight(0);
+        pdfList.setHeaderDividersEnabled(false);
+        pdfList.setFooterDividersEnabled(false);
+        int initBg = getReaderThemePalette()[0];
+        pdfList.setBackgroundColor(initBg);
         pdfList.setFastScrollEnabled(false);
         pdfList.setVerticalScrollBarEnabled(false);
         pdfList.setHorizontalScrollBarEnabled(false);
@@ -3718,6 +3831,7 @@ public class ReaderActivity extends Activity {
         applyPdfListPadding();
 
         zoomHost = new ZoomPdfHost(pdfList);
+        zoomHost.setBackgroundColor(initBg);
         root.addView(zoomHost, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         pdfList.setOnScrollListener(new AbsListView.OnScrollListener() {
@@ -4319,10 +4433,10 @@ public class ReaderActivity extends Activity {
             iv.animate().cancel();
             iv.setImageBitmap(null);
             iv.setAlpha(1f);
-            iv.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#141517")
-                    : (readMode == MODE_SEPIA ? Color.parseColor("#ebe0c5")
-                    : (readMode == MODE_SAGE ? Color.parseColor("#dae6dc")
-                    : (readMode == MODE_EINK ? Color.parseColor("#f4f4f4") : Color.parseColor("#f8fafc")))));
+            iv.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#111310")
+                    : (readMode == MODE_SEPIA ? Color.parseColor("#f3eee3")
+                    : (readMode == MODE_SAGE ? Color.parseColor("#e7e9e3")
+                    : (readMode == MODE_EINK ? Color.parseColor("#f4f4f4") : Color.parseColor("#f4f5f2")))));
 
             submitPageRenderTask(position, 0, () -> {
                 if (closing || (Math.abs(position - currentPdfPage) > 4 && (position < visFirst - 2 || position > visLast + 2))) return;
@@ -4697,6 +4811,13 @@ public class ReaderActivity extends Activity {
         };
     }
 
+    private boolean isCenterTapZone(float x, float y, int width, int height) {
+        if (width <= 0 || height <= 0) return true;
+        float rx = x / (float) width;
+        float ry = y / (float) height;
+        return rx >= 0.22f && rx <= 0.78f && ry >= 0.22f && ry <= 0.78f;
+    }
+
     private class ZoomPdfHost extends FrameLayout {
         private final View target;
         private final ScaleGestureDetector scaleDet;
@@ -4723,8 +4844,11 @@ public class ReaderActivity extends Activity {
                 @Override
                 public boolean onSingleTapConfirmed(MotionEvent e) {
                     if (!pdfHighlightMode && !penMode && !tapMoved) {
-                        toggleBars();
-                        return true;
+                        if (isCenterTapZone(e.getX(), e.getY(), getWidth(), getHeight())) {
+                            toggleBars();
+                            return true;
+                        }
+                        return false;
                     }
                     return false;
                 }
@@ -4923,9 +5047,9 @@ public class ReaderActivity extends Activity {
         epubWeb = new WebView(this);
         epubWeb.setVerticalScrollBarEnabled(false);
         epubWeb.setHorizontalScrollBarEnabled(false);
-        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#141517")
-                : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd")
-                : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : Color.parseColor("#ffffff"))));
+        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#111310")
+                : (readMode == MODE_SEPIA ? Color.parseColor("#f3eee3")
+                : (readMode == MODE_SAGE ? Color.parseColor("#e7e9e3") : Color.parseColor("#f4f5f2"))));
         WebSettings ws = epubWeb.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
@@ -5027,9 +5151,9 @@ public class ReaderActivity extends Activity {
         epubWeb = new WebView(this);
         epubWeb.setVerticalScrollBarEnabled(false);
         epubWeb.setHorizontalScrollBarEnabled(false);
-        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#0b0d12")
-                : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd")
-                : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : Color.parseColor("#ffffff"))));
+        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#111310")
+                : (readMode == MODE_SEPIA ? Color.parseColor("#f3eee3")
+                : (readMode == MODE_SAGE ? Color.parseColor("#e7e9e3") : Color.parseColor("#f4f5f2"))));
         WebSettings ws = epubWeb.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
@@ -5258,8 +5382,8 @@ public class ReaderActivity extends Activity {
             String u = TextUtils.htmlEncode(panels.get(i));
             imgs.append("<img class='wt-panel' loading='eager' decoding='async' src='").append(u).append("' alt='p").append(i + 1).append("'>\n");
         }
-        String bg = readMode == MODE_DARK ? "#0b0d12" : (readMode == MODE_SEPIA ? "#efe5cd" : (readMode == MODE_SAGE ? "#e3ece4" : "#ffffff"));
-        String fg = readMode == MODE_DARK ? "#e2e8f0" : "#1e293b";
+        String bg = readMode == MODE_DARK ? "#111310" : (readMode == MODE_SEPIA ? "#f3eee3" : (readMode == MODE_SAGE ? "#e7e9e3" : "#f4f5f2"));
+        String fg = readMode == MODE_DARK ? "#f2f3ee" : (readMode == MODE_SEPIA ? "#2b2419" : "#181915");
         String prevDis = epIdx <= 0 ? " disabled" : "";
         String nextDis = epIdx >= epTotal - 1 ? " disabled" : "";
         return "<!doctype html><html dir='rtl' lang='ar'><head><meta charset='utf-8'>"
@@ -5292,7 +5416,7 @@ public class ReaderActivity extends Activity {
                 + "<button class='wt-btn' onclick='event.stopPropagation();WaraqReader.downloadCurrentWebtoonEpisode()'>⬇ تحميل هذه الحلقة أوفلاين (CBZ)</button>"
                 + "</div></div>"
                 + "<script>"
-                + "document.body.addEventListener('click',function(e){if(!e.target.closest('button'))WaraqReader.toggle();});"
+                + "document.body.addEventListener('click',function(e){if(!e.target.closest('button')){var rx=e.clientX/(window.innerWidth||1),ry=e.clientY/(window.innerHeight||1);if(rx>=0.22&&rx<=0.78&&ry>=0.22&&ry<=0.78){WaraqReader.toggle();}}});"
                 + "var _tm=null;window.addEventListener('scroll',function(){if(_tm)return;_tm=setTimeout(function(){_tm=null;var el=document.scrollingElement||document.documentElement;var mx=Math.max(1,(el.scrollHeight||0)-(window.innerHeight||0));WaraqReader.onScrollPct((window.scrollY||0)/mx);},180);},{passive:true});"
                 + "window._wtApplyTheme=function(bg,fg,maxW){document.documentElement.style.background=bg;document.body.style.background=bg;document.body.style.color=fg;var w=document.getElementById('wtWrap');if(w&&maxW)w.style.maxWidth=maxW;};"
                 + "</script></body></html>";
@@ -5307,9 +5431,9 @@ public class ReaderActivity extends Activity {
         epubWeb.setOverScrollMode(View.OVER_SCROLL_NEVER);
         epubWeb.setVerticalScrollBarEnabled(false);
         epubWeb.setHorizontalScrollBarEnabled(false);
-        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#141517")
-                : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd")
-                : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : Color.parseColor("#ffffff"))));
+        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#111310")
+                : (readMode == MODE_SEPIA ? Color.parseColor("#f3eee3")
+                : (readMode == MODE_SAGE ? Color.parseColor("#e7e9e3") : Color.parseColor("#f4f5f2"))));
         WebSettings ws = epubWeb.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
@@ -5716,10 +5840,10 @@ public class ReaderActivity extends Activity {
         if (isWebtoonMode && !showingTranslatedBook) {
             float restorePct = pendingRestoreScrollPct;
             pendingRestoreScrollPct = -1f;
-            String bg = readMode == MODE_DARK ? "#0b0d12"
-                    : (readMode == MODE_SEPIA ? "#efe5cd"
-                    : (readMode == MODE_SAGE ? "#e3ece4" : "#ffffff"));
-            String fg = readMode == MODE_DARK ? "#e5e7eb" : "#1f2937";
+            String bg = readMode == MODE_DARK ? "#111310"
+                    : (readMode == MODE_SEPIA ? "#f3eee3"
+                    : (readMode == MODE_SAGE ? "#e7e9e3" : "#f4f5f2"));
+            String fg = readMode == MODE_DARK ? "#f2f3ee" : (readMode == MODE_SEPIA ? "#2b2419" : "#181915");
             String maxW = marginIdx == 0 ? "100%" : (marginIdx == 1 ? "860px" : "680px");
             String wtJs = "(function(){"
                     + "if(window._wtApplyTheme)window._wtApplyTheme(" + JSONObject.quote(bg) + "," + JSONObject.quote(fg) + "," + JSONObject.quote(maxW) + ");"
@@ -5743,9 +5867,9 @@ public class ReaderActivity extends Activity {
             return;
         }
         if (isScribdStream && !showingTranslatedBook) {
-            String bg = readMode == MODE_DARK ? "#141517"
-                    : (readMode == MODE_SEPIA ? "#f4ebd3"
-                    : (readMode == MODE_SAGE ? "#e3ece4" : "#f8fafc"));
+            String bg = readMode == MODE_DARK ? "#111310"
+                    : (readMode == MODE_SEPIA ? "#f3eee3"
+                    : (readMode == MODE_SAGE ? "#e7e9e3" : "#f4f5f2"));
             float restorePct = pendingRestoreScrollPct;
             pendingRestoreScrollPct = -1f;
             float zoomFactor = Math.max(0.85f, Math.min(2.2f, fontSizePx / 19.0f));
@@ -5885,7 +6009,7 @@ public class ReaderActivity extends Activity {
                     + "  var _timer=0;var _onSc=function(){clearTimeout(_timer);_timer=setTimeout(function(){window._wqScrubScribd();window._mdReportMetrics();},70);};"
                     + "  _scEl.addEventListener('scroll',_onSc,{passive:true});"
                     + "  window.addEventListener('scroll',_onSc,{passive:true});"
-                    + "  document.addEventListener('click',function(e){if(!e.target.closest('a,button,input')){if(window.WaraqReader)WaraqReader.toggle();}});"
+                    + "  document.addEventListener('click',function(e){if(!e.target.closest('a,button,input')){var rx=e.clientX/(window.innerWidth||1),ry=e.clientY/(window.innerHeight||1);if(rx>=0.22&&rx<=0.78&&ry>=0.22&&ry<=0.78){if(window.WaraqReader)WaraqReader.toggle();}}});"
                     + "  var _moT=0;if(typeof MutationObserver!=='undefined'){new MutationObserver(function(){clearTimeout(_moT);_moT=setTimeout(function(){window._wqScrubScribd();},180);}).observe(document.documentElement,{childList:true,subtree:true});}"
                     + "}"
                     + "window._wqScrubScribd();"
@@ -5896,14 +6020,17 @@ public class ReaderActivity extends Activity {
             epubWeb.evaluateJavascript(sJs, null);
             return;
         }
-        String bg = readMode == MODE_DARK ? "#141517"
-                : (readMode == MODE_SEPIA ? "#f4ebd3"
-                : (readMode == MODE_SAGE ? "#e6efe7" : "#ffffff"));
-        String fg = readMode == MODE_DARK ? "#dedad0"
-                : (readMode == MODE_SEPIA ? "#3b2e1d"
-                : (readMode == MODE_SAGE ? "#1b2d22"
-                : (readMode == MODE_EINK ? "#000000" : "#18181b")));
-        String divClr = readMode == MODE_DARK ? "rgba(222,218,208,0.18)" : (readMode == MODE_EINK ? "rgba(0,0,0,0.24)" : "rgba(15,23,42,0.16)");
+        String bg = readMode == MODE_DARK ? "#111310"
+                : (readMode == MODE_SEPIA ? "#f3eee3"
+                : (readMode == MODE_SAGE ? "#e7e9e3"
+                : (readMode == MODE_EINK ? "#ffffff" : "#f4f5f2")));
+        String fg = readMode == MODE_DARK ? "#f2f3ee"
+                : (readMode == MODE_SEPIA ? "#2b2419"
+                : (readMode == MODE_SAGE ? "#181915"
+                : (readMode == MODE_EINK ? "#000000" : "#181915")));
+        String divClr = readMode == MODE_DARK ? "rgba(242,243,238,0.16)" : (readMode == MODE_EINK ? "rgba(0,0,0,0.22)" : "rgba(24,25,21,0.14)");
+        String accBg = readMode == MODE_DARK ? "rgba(127,176,150,0.14)" : (readMode == MODE_SEPIA ? "rgba(154,101,48,0.12)" : "rgba(75,101,87,0.12)");
+        String accLine = readMode == MODE_DARK ? "#7fb096" : (readMode == MODE_SEPIA ? "#9a6530" : "#4b6557");
         float lh = lineHeightIdx == 0 ? 1.58f : (lineHeightIdx == 2 ? 2.25f : 1.90f);
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         boolean isLand = dm.widthPixels > dm.heightPixels;
@@ -5942,14 +6069,14 @@ public class ReaderActivity extends Activity {
                 + "p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,div,span{unicode-bidi:plaintext !important;} "
                 + "p,.p,div.md-chap-body>div:not(.md-chap-head),li{margin:0 0 0.85em 0 !important;} "
                 + "h1,h2,h3,h4{margin:1.25em 0 0.6em 0 !important;font-weight:800 !important;line-height:1.4 !important;} "
-                + "blockquote{margin:1em 0 !important;padding:8px 14px !important;border-inline-start:3px solid #10b981 !important;opacity:0.92;} "
+                + "blockquote{margin:1em 0 !important;padding:8px 14px !important;border-inline-start:3px solid " + accLine + " !important;opacity:0.92;} "
                 + "hr{border:0 !important;border-top:1px dashed " + divClr + " !important;margin:22px auto !important;width:65% !important;} "
-                + ".md-chap{margin:0 0 38px 0 !important;padding:14px 0 30px 0 !important;border-bottom:1.5px dashed " + divClr + " !important;} "
+                + ".md-chap{margin:0 0 38px 0 !important;padding:14px 0 30px 0 !important;border-bottom:none !important;} "
                 + ".md-chap:last-child{border-bottom:none !important;} "
-                + ".md-chap-head{display:flex !important;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 20px 0 !important;padding:8px 14px !important;border-radius:10px;background:rgba(16,185,129,0.12) !important;font-size:13px !important;font-weight:800 !important;opacity:0.92;} "
+                + ".md-chap-head{display:flex !important;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 20px 0 !important;padding:8px 14px !important;border-radius:13px;background:" + accBg + " !important;font-size:13px !important;font-weight:800 !important;opacity:0.92;} "
                 + "@keyframes mdPulse{0%,100%{opacity:0.55;}50%{opacity:0.95;}} "
-                + ".md-tr-page{margin:0 0 30px 0 !important;padding:10px 0 22px 0 !important;border-bottom:1.5px dashed " + divClr + " !important;min-height:110px;} "
-                + ".md-tr-head{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;padding:7px 12px;border-radius:10px;background:rgba(16,185,129,0.12) !important;font-size:12.5px !important;font-weight:700;opacity:0.92;} "
+                + ".md-tr-page{margin:0 0 30px 0 !important;padding:10px 0 22px 0 !important;border-bottom:none !important;min-height:110px;} "
+                + ".md-tr-head{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;padding:7px 12px;border-radius:13px;background:" + accBg + " !important;font-size:12.5px !important;font-weight:700;opacity:0.92;} "
                 + ".md-tr-pending{padding:18px 14px;border-radius:10px;border:1px dashed " + divClr + ";opacity:0.75;font-size:13px !important;text-align:center;animation:mdPulse 1.6s ease-in-out infinite;} "
                 + "mark.md-hl{color:#0f172a !important;padding:1px 3px;border-radius:4px;} "
                 + "mark.md-find{background:#fb923c !important;color:#0f172a !important;padding:2px 4px;border-radius:4px;outline:2px solid #f97316;} "
@@ -5974,7 +6101,8 @@ public class ReaderActivity extends Activity {
                 + "  if(e.target.closest('a[href],button,input,select,textarea,#md-sel-bar')){window._mdHadSelOnDown=false;return;}"
                 + "  if(window._mdHadSelOnDown){window._mdHadSelOnDown=false;return;}"
                 + "  var sel=window.getSelection();if(!sel||sel.toString().trim().length<2){"
-                + "    if(window.WaraqReader)WaraqReader.toggle();"
+                + "    var rx=e.clientX/(window.innerWidth||1),ry=e.clientY/(window.innerHeight||1);"
+                + "    if(rx>=0.22&&rx<=0.78&&ry>=0.22&&ry<=0.78&&window.WaraqReader)WaraqReader.toggle();"
                 + "  }"
                 + "});"
                 + "var bar=document.createElement('div');bar.id='md-sel-bar';"
@@ -6198,15 +6326,209 @@ public class ReaderActivity extends Activity {
     // Rich Lightweight Settings (Aa), In-Book Search, Jump-to-Page Modals
     // -------------------------------------------------------------------------
 
-    private void showReaderSettingsDialog() {
-        ScrollView sv = new ScrollView(this);
+    private static final class ReaderSheet {
+        Dialog dialog;
+        LinearLayout sheet;
+        GradientDrawable sheetBg;
+        TextView titleTv;
+        TextView subTv;
+        VectorIconView closeIv;
+        View topDiv;
+        LinearLayout panel;
+        LinearLayout footerRow;
+        View botDiv;
+    }
+
+    private ReaderSheet createStyledReaderSheet(String title, String subtitle) {
+        final int[] p = getReaderThemePalette();
+        final int barBg = p[1], fg = p[2], btnBg = p[3];
+        final int solidCard = Color.rgb(Color.red(barBg), Color.green(barBg), Color.blue(barBg));
+        final int mutedFg = Color.argb(155, Color.red(fg), Color.green(fg), Color.blue(fg));
+        final int lineClr = Color.argb(28, Color.red(fg), Color.green(fg), Color.blue(fg));
+
+        final Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        GradientDrawable sheetBg = new GradientDrawable();
+        sheetBg.setColor(solidCard);
+        sheetBg.setCornerRadius(dp(20));
+        sheetBg.setStroke(dp(1), lineClr);
+        sheet.setBackground(sheetBg);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(18), dp(14), dp(14), dp(12));
+
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        TextView hTitle = new TextView(this);
+        hTitle.setText(title);
+        hTitle.setTextColor(fg);
+        hTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        hTitle.setTypeface(null, Typeface.BOLD);
+        titleCol.addView(hTitle);
+
+        TextView hSub = null;
+        if (!TextUtils.isEmpty(subtitle)) {
+            hSub = new TextView(this);
+            hSub.setText(subtitle);
+            hSub.setTextColor(mutedFg);
+            hSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            hSub.setPadding(0, dp(2), 0, 0);
+            titleCol.addView(hSub);
+        }
+        head.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        VectorIconView closeIv = makeIconBtn("close", "إغلاق", v -> dlg.dismiss());
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setColor(btnBg);
+        closeBg.setShape(GradientDrawable.OVAL);
+        closeIv.setBackground(closeBg);
+        closeIv.setColors(fg, mutedFg);
+        head.addView(closeIv, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        sheet.addView(head);
+
+        View topDiv = new View(this);
+        topDiv.setBackgroundColor(lineClr);
+        sheet.addView(topDiv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        final int maxBodyH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.68f);
+        ScrollView sv = new ScrollView(this) {
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                int hMode = MeasureSpec.getMode(heightMeasureSpec);
+                int hSize = MeasureSpec.getSize(heightMeasureSpec);
+                int capped = (hMode == MeasureSpec.UNSPECIFIED) ? maxBodyH : Math.min(hSize, maxBodyH);
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(capped, MeasureSpec.AT_MOST));
+            }
+        };
+        sv.setVerticalScrollBarEnabled(false);
+
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(18), dp(14), dp(18), dp(10));
+        panel.setPadding(dp(16), dp(10), dp(16), dp(14));
+        sv.addView(panel);
+        sheet.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        panel.addView(makeDialogSectionLabel("المظهر والألوان"));
-        panel.addView(makeChoiceRow(
-                new String[]{"داكن", "دافئ", "نهاري", "مريح", "حبر E-Ink"},
+        View botDiv = new View(this);
+        botDiv.setBackgroundColor(lineClr);
+        botDiv.setVisibility(View.GONE);
+        sheet.addView(botDiv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        LinearLayout footerRow = new LinearLayout(this);
+        footerRow.setOrientation(LinearLayout.HORIZONTAL);
+        footerRow.setGravity(Gravity.CENTER_VERTICAL);
+        footerRow.setPadding(dp(16), dp(10), dp(16), dp(12));
+        footerRow.setVisibility(View.GONE);
+        sheet.addView(footerRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        dlg.setContentView(sheet);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            int maxW = Math.min(dp(460), Math.round(getResources().getDisplayMetrics().widthPixels * 0.93f));
+            dlg.getWindow().setLayout(maxW, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        ReaderSheet rs = new ReaderSheet();
+        rs.dialog = dlg;
+        rs.sheet = sheet;
+        rs.sheetBg = sheetBg;
+        rs.titleTv = hTitle;
+        rs.subTv = hSub;
+        rs.closeIv = closeIv;
+        rs.topDiv = topDiv;
+        rs.panel = panel;
+        rs.footerRow = footerRow;
+        rs.botDiv = botDiv;
+        return rs;
+    }
+
+    private LinearLayout makeSheetGroupCard(boolean topGap) {
+        int[] p = getReaderThemePalette();
+        int bg = p[0], fg = p[2];
+        int lineClr = Color.argb(24, Color.red(fg), Color.green(fg), Color.blue(fg));
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(12), dp(8), dp(12), dp(11));
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(Color.argb(140, Color.red(bg), Color.green(bg), Color.blue(bg)));
+        gd.setCornerRadius(dp(14));
+        gd.setStroke(dp(1), lineClr);
+        card.setBackground(gd);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (topGap) lp.topMargin = dp(10);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    private void addSheetFooterButton(ReaderSheet rs, TextView btn, float weight, boolean hasMarginEnd) {
+        rs.botDiv.setVisibility(View.VISIBLE);
+        rs.footerRow.setVisibility(View.VISIBLE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                weight > 0 ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                weight);
+        if (hasMarginEnd) lp.setMarginEnd(dp(8));
+        rs.footerRow.addView(btn, lp);
+    }
+
+    private TextView makeThemedActionBtn(String label, boolean primary, int customBg, View.OnClickListener click) {
+        int[] p = getReaderThemePalette();
+        int fg = p[2], btnBg = p[3], accent = p[4];
+        int fill = customBg != 0 ? customBg : (primary ? accent : btnBg);
+        int txtClr;
+        if (customBg != 0) {
+            txtClr = Color.WHITE;
+        } else if (primary) {
+            txtClr = (readMode == MODE_DARK) ? Color.parseColor("#111310") : Color.WHITE;
+        } else {
+            txtClr = fg;
+        }
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setGravity(Gravity.CENTER);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setTextColor(txtClr);
+        tv.setPadding(dp(12), dp(10), dp(12), dp(10));
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(fill);
+        gd.setCornerRadius(dp(11));
+        if (!primary && customBg == 0) {
+            gd.setStroke(dp(1), Color.argb(28, Color.red(fg), Color.green(fg), Color.blue(fg)));
+        }
+        tv.setBackground(gd);
+        if (click != null) tv.setOnClickListener(click);
+        return tv;
+    }
+
+    private void styleReaderCheckBox(CheckBox cb) {
+        int[] p = getReaderThemePalette();
+        int fg = p[2], accent = p[4];
+        cb.setTextColor(fg);
+        cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        cb.setPadding(dp(4), dp(7), dp(4), dp(7));
+        try {
+            cb.setButtonTintList(ColorStateList.valueOf(accent));
+        } catch (Exception ignored) { }
+    }
+
+    private void showReaderSettingsDialog() {
+        final int[] p = getReaderThemePalette();
+        final int accent = p[4];
+        final ReaderSheet rs = createStyledReaderSheet(
+                "خصائص القراءة والعرض (Aa)",
+                "تخصيص المظهر والخطوط والتحكم أثناء القراءة");
+        final LinearLayout panel = rs.panel;
+
+        LinearLayout themeCard = makeSheetGroupCard(false);
+        themeCard.addView(makeDialogSectionLabel("المظهر والألوان"));
+        themeCard.addView(makeChoiceRow(
+                new String[]{"داكن", "دافئ", "نهاري", "حجري", "حبر"},
                 Math.max(0, Math.min(4, readMode)),
                 i -> {
                     readMode = i;
@@ -6214,12 +6536,16 @@ public class ReaderActivity extends Activity {
                     animateThemeNext = true;
                     applyThemeChrome();
                     animateThemeNext = false;
+                    rs.dialog.dismiss();
+                    showReaderSettingsDialog();
                 }));
+        panel.addView(themeCard);
 
         if (isWebDisplaying()) {
+            LinearLayout typoCard = makeSheetGroupCard(true);
             final TextView fLbl = makeDialogSectionLabel("حجم الخط: " + fontSizePx + "px");
-            panel.addView(fLbl);
-            panel.addView(makeChoiceRow(
+            typoCard.addView(fLbl);
+            typoCard.addView(makeChoiceRow(
                     new String[]{"A− أصغر", "A+ أكبر"},
                     -1,
                     i -> {
@@ -6229,8 +6555,8 @@ public class ReaderActivity extends Activity {
                         injectEpubTheme();
                     }));
 
-            panel.addView(makeDialogSectionLabel("تباعد الأسطر"));
-            panel.addView(makeChoiceRow(
+            typoCard.addView(makeDialogSectionLabel("تباعد الأسطر"));
+            typoCard.addView(makeChoiceRow(
                     new String[]{"مضغوط", "متوازن", "واسع"},
                     lineHeightIdx,
                     i -> {
@@ -6239,8 +6565,8 @@ public class ReaderActivity extends Activity {
                         injectEpubTheme();
                     }));
 
-            panel.addView(makeDialogSectionLabel("الهوامش الجانبية"));
-            panel.addView(makeChoiceRow(
+            typoCard.addView(makeDialogSectionLabel("الهوامش الجانبية"));
+            typoCard.addView(makeChoiceRow(
                     new String[]{"ضيقة", "متوسطة", "عريضة"},
                     marginIdx,
                     i -> {
@@ -6249,8 +6575,8 @@ public class ReaderActivity extends Activity {
                         injectEpubTheme();
                     }));
 
-            panel.addView(makeDialogSectionLabel("نوع الخط"));
-            panel.addView(makeChoiceRow(
+            typoCard.addView(makeDialogSectionLabel("نوع الخط"));
+            typoCard.addView(makeChoiceRow(
                     new String[]{"عصري (Sans)", "أدبي (Serif)"},
                     fontStyleIdx,
                     i -> {
@@ -6262,16 +6588,19 @@ public class ReaderActivity extends Activity {
             CheckBox justCb = new CheckBox(this);
             justCb.setText("ضبط محاذاة الفقرات تلقائياً (Justify)");
             justCb.setChecked(justifyText);
+            styleReaderCheckBox(justCb);
             justCb.setOnCheckedChangeListener((b, ch) -> {
                 justifyText = ch;
                 prefs.edit().putBoolean("justify", ch).apply();
                 injectEpubTheme();
             });
-            panel.addView(justCb);
+            typoCard.addView(justCb);
+            panel.addView(typoCard);
         } else {
+            LinearLayout pdfCard = makeSheetGroupCard(true);
             final TextView zLbl = makeDialogSectionLabel("التكبير: " + Math.round(pdfScale * 100) + "%");
-            panel.addView(zLbl);
-            panel.addView(makeChoiceRow(
+            pdfCard.addView(zLbl);
+            pdfCard.addView(makeChoiceRow(
                     new String[]{"100%", "130%", "165%", "200%"},
                     -1,
                     i -> {
@@ -6284,14 +6613,15 @@ public class ReaderActivity extends Activity {
                 CheckBox cropCb = new CheckBox(this);
                 cropCb.setText("قص الحواف التلقائي لتركيز النص بدون فراغات");
                 cropCb.setChecked(cropPdfMargins);
+                styleReaderCheckBox(cropCb);
                 cropCb.setOnCheckedChangeListener((b, ch) -> {
                     if (ch != cropPdfMargins) toggleCropPdfMargins();
                 });
-                panel.addView(cropCb);
+                pdfCard.addView(cropCb);
             }
             if (bookKind == KIND_PDF) {
-                panel.addView(makeDialogSectionLabel("تباين PDF المصوّر (تحسين الحبر)"));
-                panel.addView(makeChoiceRow(
+                pdfCard.addView(makeDialogSectionLabel("تباين PDF المصوّر (تحسين الحبر)"));
+                pdfCard.addView(makeChoiceRow(
                         new String[]{"عادي", "حبر داكن", "تباين عالٍ"},
                         Math.max(0, Math.min(2, pdfContrastLevel)),
                         i -> {
@@ -6300,23 +6630,28 @@ public class ReaderActivity extends Activity {
                             rebuildPdfColorFilters();
                             if (pdfAdapter != null) pdfAdapter.notifyDataSetChanged();
                         }));
+                CheckBox reflowCb = new CheckBox(this);
+                reflowCb.setText("وضع إعادة تنسيق نص PDF (Reflow)");
+                reflowCb.setChecked(pdfReflowActive);
+                styleReaderCheckBox(reflowCb);
+                reflowCb.setOnCheckedChangeListener((b, ch) -> {
+                    if (ch != pdfReflowActive) togglePdfReflowMode();
+                });
+                pdfCard.addView(reflowCb);
             }
-        }
-        if (bookKind == KIND_PDF) {
-            CheckBox reflowCb = new CheckBox(this);
-            reflowCb.setText("وضع إعادة تنسيق نص PDF (Reflow)");
-            reflowCb.setChecked(pdfReflowActive);
-            reflowCb.setOnCheckedChangeListener((b, ch) -> {
-                if (ch != pdfReflowActive) togglePdfReflowMode();
-            });
-            panel.addView(reflowCb);
+            panel.addView(pdfCard);
         }
 
+        LinearLayout comfortCard = makeSheetGroupCard(true);
         final TextView dimLbl = makeDialogSectionLabel("خافت الإضاءة الليلي: " + dimmerPct + "%");
-        panel.addView(dimLbl);
+        comfortCard.addView(dimLbl);
         SeekBar dimSeek = new SeekBar(this);
         dimSeek.setMax(70);
         dimSeek.setProgress(dimmerPct);
+        try {
+            dimSeek.setProgressTintList(ColorStateList.valueOf(accent));
+            dimSeek.setThumbTintList(ColorStateList.valueOf(accent));
+        } catch (Exception ignored) { }
         dimSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int prog, boolean fromUser) {
@@ -6329,80 +6664,86 @@ public class ReaderActivity extends Activity {
                 prefs.edit().putInt("dimmer_pct", dimmerPct).apply();
             }
         });
-        panel.addView(dimSeek);
+        comfortCard.addView(dimSeek);
 
         CheckBox volCb = new CheckBox(this);
         volCb.setText("تقليب الصفحات بأزرار الصوت (+ / −)");
         volCb.setChecked(volKeysNav);
+        styleReaderCheckBox(volCb);
         volCb.setOnCheckedChangeListener((b, ch) -> {
             volKeysNav = ch;
             prefs.edit().putBoolean("vol_keys", ch).apply();
         });
-        panel.addView(volCb);
+        comfortCard.addView(volCb);
 
         CheckBox awakeCb = new CheckBox(this);
         awakeCb.setText("إبقاء الشاشة مضيئة أثناء القراءة");
         awakeCb.setChecked(keepScreenAwake);
+        styleReaderCheckBox(awakeCb);
         awakeCb.setOnCheckedChangeListener((b, ch) -> {
             keepScreenAwake = ch;
             prefs.edit().putBoolean("keep_awake", ch).apply();
             applyWindowFlags();
         });
-        panel.addView(awakeCb);
+        comfortCard.addView(awakeCb);
 
         CheckBox motionCb = new CheckBox(this);
         motionCb.setText("حركات وتلاشي القراءة السلسة");
         motionCb.setChecked(smoothBarMotion);
+        styleReaderCheckBox(motionCb);
         motionCb.setOnCheckedChangeListener((b, ch) -> {
             smoothBarMotion = ch;
             prefs.edit().putBoolean("smooth_motion", ch).apply();
         });
-        panel.addView(motionCb);
+        comfortCard.addView(motionCb);
 
         CheckBox hapCb = new CheckBox(this);
         hapCb.setText("الاهتزاز اللمسي الخفيف عند التفاعل");
         hapCb.setChecked(hapticsEnabled);
+        styleReaderCheckBox(hapCb);
         hapCb.setOnCheckedChangeListener((b, ch) -> {
             hapticsEnabled = ch;
             prefs.edit().putBoolean("haptics_enabled", ch).apply();
             if (ch) hapticTap(b);
         });
-        panel.addView(hapCb);
+        comfortCard.addView(hapCb);
 
         CheckBox miniStCb = new CheckBox(this);
         miniStCb.setText("إظهار شريط الحالة المصغر أسفل الشاشة");
         miniStCb.setChecked(showMiniStatusBar);
+        styleReaderCheckBox(miniStCb);
         miniStCb.setOnCheckedChangeListener((b, ch) -> {
             showMiniStatusBar = ch;
             prefs.edit().putBoolean("mini_status_v2", ch).apply();
             updateMinimalStatusStrip();
         });
-        panel.addView(miniStCb);
+        comfortCard.addView(miniStCb);
 
         CheckBox tapCb = new CheckBox(this);
         tapCb.setText("تقليب الصفحات بالنقر على أطراف الشاشة");
         tapCb.setChecked(tapZonesEnabled);
+        styleReaderCheckBox(tapCb);
         tapCb.setOnCheckedChangeListener((b, ch) -> {
             tapZonesEnabled = ch;
             prefs.edit().putBoolean("tap_zones_v2", ch).apply();
             if (isWebDisplaying()) injectEpubTheme();
         });
-        panel.addView(tapCb);
+        comfortCard.addView(tapCb);
+        panel.addView(comfortCard);
 
-        sv.addView(panel);
-        newThemedDialogBuilder()
-                .setTitle("خصائص القراءة والعرض (Aa)")
-                .setView(sv)
-                .setPositiveButton("تم", null)
-                .show();
+        addSheetFooterButton(rs, makeThemedActionBtn("تم", true, 0, v -> rs.dialog.dismiss()), 1f, false);
+        rs.dialog.show();
     }
 
     private TextView makeDialogSectionLabel(String txt) {
+        int[] p = getReaderThemePalette();
+        int fg = p[2];
         TextView tv = new TextView(this);
         tv.setText(txt);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        tv.setTextColor(Color.argb(205, Color.red(fg), Color.green(fg), Color.blue(fg)));
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         tv.setTypeface(null, Typeface.BOLD);
-        tv.setPadding(0, dp(10), 0, dp(4));
+        tv.setPadding(0, dp(4), 0, dp(6));
         return tv;
     }
 
@@ -6420,7 +6761,7 @@ public class ReaderActivity extends Activity {
             tv.setGravity(Gravity.CENTER);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             tv.setTypeface(null, Typeface.BOLD);
-            tv.setPadding(dp(8), dp(8), dp(8), dp(8));
+            tv.setPadding(dp(6), dp(9), dp(6), dp(9));
             applyChoiceStyle(tv, idx == activeIdx);
             tv.setOnClickListener(v -> {
                 if (activeIdx >= 0) {
@@ -6429,7 +6770,7 @@ public class ReaderActivity extends Activity {
                 onPick.onPick(idx);
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMarginEnd(dp(5));
+            if (i < labels.length - 1) lp.setMarginEnd(dp(5));
             row.addView(tv, lp);
             btns[i] = tv;
         }
@@ -6437,11 +6778,17 @@ public class ReaderActivity extends Activity {
     }
 
     private void applyChoiceStyle(TextView tv, boolean on) {
+        int[] p = getReaderThemePalette();
+        int fg = p[2], btnBg = p[3], accent = p[4];
         GradientDrawable gd = new GradientDrawable();
-        gd.setColor(on ? Color.parseColor("#10b981") : Color.parseColor("#e2e8f0"));
-        gd.setCornerRadius(dp(8));
+        gd.setColor(on ? accent : btnBg);
+        gd.setCornerRadius(dp(11));
+        if (!on) {
+            gd.setStroke(dp(1), Color.argb(26, Color.red(fg), Color.green(fg), Color.blue(fg)));
+        }
         tv.setBackground(gd);
-        tv.setTextColor(on ? Color.WHITE : Color.parseColor("#0f172a"));
+        int activeTxt = (readMode == MODE_DARK) ? Color.parseColor("#111310") : Color.WHITE;
+        tv.setTextColor(on ? activeTxt : fg);
     }
 
     private void showJumpToPageDialog() {
@@ -7715,13 +8062,53 @@ public class ReaderActivity extends Activity {
         return pdfExtractor;
     }
 
-    private void showTranslateMenuDialog(String prefillText) {
-        ScrollView sv = new ScrollView(this);
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(18), dp(14), dp(18), dp(12));
+    private static final String[][] LENS_APP_OPTIONS = {
+            {"google_lens", "عدسة جوجل"},
+            {"google_app", "تطبيق Google"},
+            {"google_translate", "ترجمة جوجل"},
+            {"chooser", "اختر كل مرة"}
+    };
 
-        panel.addView(makeDialogSectionLabel("ترجمة إلى اللغة (الأهم 4 لغات):"));
+    private String getLensAppDisplayName(String key) {
+        for (String[] opt : LENS_APP_OPTIONS) {
+            if (opt[0].equals(key)) return opt[1];
+        }
+        return "عدسة جوجل";
+    }
+
+    private String getLensAppStatusHint(String lensPref) {
+        Intent probe = new Intent(Intent.ACTION_SEND);
+        probe.setType("image/png");
+        if ("chooser".equals(lensPref)) {
+            return "سيتم عرض قائمة التطبيقات لاختيار العدسة أو الترجمة عند كل لقطة";
+        }
+        if ("google_translate".equals(lensPref)) {
+            boolean ok = resolveImageShareActivity(probe, "com.google.android.apps.translate", false) != null;
+            return ok ? "✓ ترجمة جوجل جاهز لاستقبال اللقطة" : "ترجمة جوجل غير مثبت — سيتم الفتح بأقرب بديل";
+        }
+        if ("google_app".equals(lensPref)) {
+            boolean ok = resolveImageShareActivity(probe, "com.google.android.googlequicksearchbox", true) != null;
+            return ok ? "✓ تطبيق Google (العدسة) جاهز لاستقبال اللقطة" : "تطبيق Google غير متاح — سيتم التحويل تلقائياً";
+        }
+        boolean lensOk = resolveImageShareActivity(probe, "com.google.ar.lens", true) != null
+                || resolveImageShareActivity(probe, "com.google.android.googlequicksearchbox", true) != null;
+        return lensOk ? "✓ عدسة جوجل جاهزة لاستقبال اللقطة مباشرة" : "عدسة جوجل غير ظاهرة — جرّب «تطبيق Google» أو «اختر كل مرة»";
+    }
+
+    private void showTranslateMenuDialog(String prefillText) {
+        final int[] p = getReaderThemePalette();
+        final int bg = p[0], barBg = p[1], fg = p[2], btnBg = p[3], accent = p[4];
+        final int mutedFg = Color.argb(155, Color.red(fg), Color.green(fg), Color.blue(fg));
+        final int lineClr = Color.argb(26, Color.red(fg), Color.green(fg), Color.blue(fg));
+        final int accentTint = Color.argb(28, Color.red(accent), Color.green(accent), Color.blue(accent));
+
+        final ReaderSheet rs = createStyledReaderSheet(
+                bookKind == KIND_CBZ ? "الترجمة الفورية باللقطة" : "الترجمة الفورية أثناء القراءة",
+                "اللغة الحالية: " + ReaderTranslator.langDisplayName(targetTranslateLang));
+        final LinearLayout panel = rs.panel;
+
+        LinearLayout langCard = makeSheetGroupCard(false);
+        langCard.addView(makeDialogSectionLabel("ترجمة إلى اللغة:"));
         LinearLayout langRow = new LinearLayout(this);
         langRow.setOrientation(LinearLayout.HORIZONTAL);
         TextView[] langBtns = new TextView[ReaderTranslator.PRIMARY_LANGS.length];
@@ -7741,125 +8128,171 @@ public class ReaderActivity extends Activity {
                 for (int j = 0; j < langBtns.length; j++) {
                     applyChoiceStyle(langBtns[j], ReaderTranslator.PRIMARY_LANGS[j][0].equalsIgnoreCase(code));
                 }
+                if (rs.subTv != null) {
+                    rs.subTv.setText("اللغة الحالية: " + ReaderTranslator.langDisplayName(code));
+                }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMarginEnd(dp(5));
+            if (i < ReaderTranslator.PRIMARY_LANGS.length - 1) lp.setMarginEnd(dp(5));
             langRow.addView(tv, lp);
             langBtns[i] = tv;
         }
-        panel.addView(langRow);
+        langCard.addView(langRow);
 
         TextView moreLangBtn = new TextView(this);
-        moreLangBtn.setText("اختيار لغة أخرى (الحالية: " + ReaderTranslator.langDisplayName(targetTranslateLang) + ")");
+        moreLangBtn.setText("اختيار لغة أخرى (" + ReaderTranslator.langDisplayName(targetTranslateLang) + ") ▾");
         moreLangBtn.setGravity(Gravity.CENTER);
         moreLangBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        moreLangBtn.setTextColor(Color.parseColor("#268663"));
-        moreLangBtn.setPadding(dp(8), dp(8), dp(8), dp(8));
-        moreLangBtn.setOnClickListener(v -> showExtraLanguagesPicker(moreLangBtn, langBtns));
-        panel.addView(moreLangBtn);
+        moreLangBtn.setTypeface(null, Typeface.BOLD);
+        moreLangBtn.setTextColor(accent);
+        moreLangBtn.setPadding(dp(10), dp(8), dp(10), dp(8));
+        GradientDrawable moreBg = new GradientDrawable();
+        moreBg.setColor(accentTint);
+        moreBg.setCornerRadius(dp(10));
+        moreBg.setStroke(dp(1), Color.argb(65, Color.red(accent), Color.green(accent), Color.blue(accent)));
+        moreLangBtn.setBackground(moreBg);
+        LinearLayout.LayoutParams moreLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        moreLp.topMargin = dp(8);
+        moreLangBtn.setOnClickListener(v -> showExtraLanguagesPicker(moreLangBtn, rs.subTv, langBtns));
+        langCard.addView(moreLangBtn, moreLp);
+        panel.addView(langCard);
 
-        panel.addView(makeDialogSectionLabel("1) ترجمة باللقطة (حتى لصفحات PDF المصورة) عبر Google Translate:"));
+        LinearLayout lensCard = makeSheetGroupCard(true);
+        lensCard.addView(makeDialogSectionLabel("1) ترجمة باللقطة والعدسة (لصفحات PDF المصورة):"));
         LinearLayout shotRow = new LinearLayout(this);
         shotRow.setOrientation(LinearLayout.HORIZONTAL);
-        shotRow.setPadding(0, dp(4), 0, dp(6));
-        TextView cropShotBtn = makeActionChipBtn("تحديد جزء للترجمة", "#268663", "#ffffff", null);
-        TextView fullShotBtn = makeActionChipBtn("الصفحة كصورة فوراً", "#0284c7", "#ffffff", null);
+        shotRow.setPadding(0, dp(2), 0, dp(8));
+        TextView cropShotBtn = makeThemedActionBtn("تحديد جزء بالعدسة", true, 0, null);
+        TextView fullShotBtn = makeThemedActionBtn("الصفحة كصورة", false, 0, null);
         LinearLayout.LayoutParams shLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         shLp.setMarginEnd(dp(6));
         shotRow.addView(cropShotBtn, shLp);
         shotRow.addView(fullShotBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        panel.addView(shotRow);
+        lensCard.addView(shotRow);
 
-        panel.addView(makeDialogSectionLabel("2) ترجمة جملة محددة أو نص:"));
+        lensCard.addView(makeDialogSectionLabel("تطبيق العدسة المستخدم للّقطة:"));
+        final String curLens = prefs != null ? prefs.getString("tr_lens_app", "google_lens") : "google_lens";
+        final TextView lensHintTv = new TextView(this);
+        lensHintTv.setText(getLensAppStatusHint(curLens));
+        lensHintTv.setTextColor(mutedFg);
+        lensHintTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        lensHintTv.setPadding(dp(2), dp(6), dp(2), dp(2));
+
+        final TextView[] lensBtns = new TextView[LENS_APP_OPTIONS.length];
+        LinearLayout lensRow1 = new LinearLayout(this);
+        lensRow1.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout lensRow2 = new LinearLayout(this);
+        lensRow2.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams row2Lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        row2Lp.topMargin = dp(5);
+
+        for (int i = 0; i < LENS_APP_OPTIONS.length; i++) {
+            final String optKey = LENS_APP_OPTIONS[i][0];
+            final String optLbl = LENS_APP_OPTIONS[i][1];
+            TextView tv = new TextView(this);
+            tv.setText(optLbl);
+            tv.setGravity(Gravity.CENTER);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            tv.setTypeface(null, Typeface.BOLD);
+            tv.setPadding(dp(6), dp(8), dp(6), dp(8));
+            applyChoiceStyle(tv, optKey.equals(curLens));
+            tv.setOnClickListener(v -> {
+                prefs.edit().putString("tr_lens_app", optKey).apply();
+                for (int j = 0; j < LENS_APP_OPTIONS.length; j++) {
+                    applyChoiceStyle(lensBtns[j], LENS_APP_OPTIONS[j][0].equals(optKey));
+                }
+                lensHintTv.setText(getLensAppStatusHint(optKey));
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i % 2 == 0) lp.setMarginEnd(dp(5));
+            if (i < 2) lensRow1.addView(tv, lp);
+            else lensRow2.addView(tv, lp);
+            lensBtns[i] = tv;
+        }
+        lensCard.addView(lensRow1);
+        lensCard.addView(lensRow2, row2Lp);
+        lensCard.addView(lensHintTv);
+        panel.addView(lensCard);
+
+        LinearLayout sentCard = makeSheetGroupCard(true);
+        sentCard.addView(makeDialogSectionLabel("2) ترجمة جملة محددة أو نص:"));
         final EditText sentenceEt = new EditText(this);
         sentenceEt.setHint("اكتب أو الصق الجملة (أو حدّدها في الصفحة واضغط ترجمة)...");
         sentenceEt.setMinLines(2);
         sentenceEt.setMaxLines(4);
         sentenceEt.setPadding(dp(12), dp(10), dp(12), dp(10));
+        sentenceEt.setTextColor(fg);
+        sentenceEt.setHintTextColor(mutedFg);
+        sentenceEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        GradientDrawable etBg = new GradientDrawable();
+        etBg.setColor(Color.rgb(Color.red(barBg), Color.green(barBg), Color.blue(barBg)));
+        etBg.setCornerRadius(dp(11));
+        etBg.setStroke(dp(1), lineClr);
+        sentenceEt.setBackground(etBg);
         if (!TextUtils.isEmpty(prefillText)) sentenceEt.setText(prefillText);
-        panel.addView(sentenceEt);
+        sentCard.addView(sentenceEt);
 
         LinearLayout sentAct = new LinearLayout(this);
         sentAct.setOrientation(LinearLayout.HORIZONTAL);
-        sentAct.setPadding(0, dp(6), 0, dp(6));
-        TextView pasteBtn = makeActionChipBtn("لصق من الحافظة", "#334155", "#f8fafc", v -> {
+        sentAct.setPadding(0, dp(8), 0, 0);
+        TextView pasteBtn = makeThemedActionBtn("لصق من الحافظة", false, 0, v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
                 CharSequence txt = cm.getPrimaryClip().getItemAt(0).coerceToText(this);
                 if (txt != null) sentenceEt.setText(txt.toString().trim());
             }
         });
-        TextView goSentBtn = makeActionChipBtn("ترجمة الجملة الآن", "#268663", "#ffffff", null);
+        TextView goSentBtn = makeThemedActionBtn("ترجمة الجملة الآن", true, 0, null);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         slp.setMarginEnd(dp(6));
         sentAct.addView(pasteBtn, slp);
         sentAct.addView(goSentBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        panel.addView(sentAct);
+        sentCard.addView(sentAct);
+        panel.addView(sentCard);
 
-        if (bookKind != KIND_CBZ) {
-            panel.addView(makeDialogSectionLabel("3) ترجمة الصفحة أو الكتاب بالكامل:"));
-            TextView trPageBtn = makeActionChipBtn("ترجمة نص الصفحة الحالية", "#0284c7", "#ffffff", null);
-            LinearLayout.LayoutParams fullLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            fullLp.topMargin = dp(4);
-            panel.addView(trPageBtn, fullLp);
-
-            TextView trBookBtn = makeActionChipBtn(
-                    showingTranslatedBook ? "العودة إلى النص الأصلي للكتاب" : "ترجمة الكتاب بالكامل إلى " + ReaderTranslator.langDisplayName(targetTranslateLang),
-                    showingTranslatedBook ? "#f59e0b" : "#0f766e",
-                    "#ffffff", null);
-            LinearLayout.LayoutParams fullLp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            fullLp2.topMargin = dp(8);
-            panel.addView(trBookBtn, fullLp2);
-
-            sv.addView(panel);
-            AlertDialog dlg = new AlertDialog.Builder(this)
-                    .setTitle("الترجمة الفورية أثناء القراءة")
-                    .setView(sv)
-                    .setNegativeButton("إغلاق", null)
-                    .create();
-
-            cropShotBtn.setOnClickListener(v -> { dlg.dismiss(); startCropTranslateFlow(true); });
-            fullShotBtn.setOnClickListener(v -> { dlg.dismiss(); startCropTranslateFlow(false); });
-            goSentBtn.setOnClickListener(v -> {
-                String txt = sentenceEt.getText().toString().trim();
-                if (txt.isEmpty()) {
-                    Toast.makeText(this, "اكتب أو الصق الجملة أولاً", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                dlg.dismiss();
-                translateSentenceAsync(txt, targetTranslateLang);
-            });
-            trPageBtn.setOnClickListener(v -> {
-                dlg.dismiss();
-                translateCurrentPage(targetTranslateLang);
-            });
-            trBookBtn.setOnClickListener(v -> {
-                dlg.dismiss();
-                if (showingTranslatedBook) {
-                    restoreOriginalWebBook();
-                } else {
-                    translateWholeBook(targetTranslateLang);
-                }
-            });
-            dlg.show();
-            return;
-        }
-
-        sv.addView(panel);
-        AlertDialog dlg = new AlertDialog.Builder(this)
-                .setTitle("الترجمة الفورية باللقطة")
-                .setView(sv)
-                .setNegativeButton("إغلاق", null)
-                .create();
-        cropShotBtn.setOnClickListener(v -> { dlg.dismiss(); startCropTranslateFlow(true); });
-        fullShotBtn.setOnClickListener(v -> { dlg.dismiss(); startCropTranslateFlow(false); });
+        cropShotBtn.setOnClickListener(v -> { rs.dialog.dismiss(); startCropTranslateFlow(true); });
+        fullShotBtn.setOnClickListener(v -> { rs.dialog.dismiss(); startCropTranslateFlow(false); });
         goSentBtn.setOnClickListener(v -> {
             String txt = sentenceEt.getText().toString().trim();
-            if (txt.isEmpty()) return;
-            dlg.dismiss();
+            if (txt.isEmpty()) {
+                Toast.makeText(this, "اكتب أو الصق الجملة أولاً", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            rs.dialog.dismiss();
             translateSentenceAsync(txt, targetTranslateLang);
         });
-        dlg.show();
+
+        if (bookKind != KIND_CBZ) {
+            LinearLayout pageCard = makeSheetGroupCard(true);
+            pageCard.addView(makeDialogSectionLabel("3) ترجمة الصفحة أو الكتاب بالكامل:"));
+            TextView trPageBtn = makeThemedActionBtn("ترجمة نص الصفحة الحالية", false, 0, v -> {
+                rs.dialog.dismiss();
+                translateCurrentPage(targetTranslateLang);
+            });
+            LinearLayout.LayoutParams fullLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            fullLp.topMargin = dp(2);
+            pageCard.addView(trPageBtn, fullLp);
+
+            TextView trBookBtn = makeThemedActionBtn(
+                    showingTranslatedBook ? "العودة إلى النص الأصلي للكتاب" : "ترجمة الكتاب بالكامل إلى " + ReaderTranslator.langDisplayName(targetTranslateLang),
+                    !showingTranslatedBook,
+                    showingTranslatedBook ? Color.parseColor("#b45309") : 0,
+                    v -> {
+                        rs.dialog.dismiss();
+                        if (showingTranslatedBook) {
+                            restoreOriginalWebBook();
+                        } else {
+                            translateWholeBook(targetTranslateLang);
+                        }
+                    });
+            LinearLayout.LayoutParams fullLp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            fullLp2.topMargin = dp(7);
+            pageCard.addView(trBookBtn, fullLp2);
+            panel.addView(pageCard);
+        }
+
+        addSheetFooterButton(rs, makeThemedActionBtn("إغلاق", false, 0, v -> rs.dialog.dismiss()), 1f, false);
+        rs.dialog.show();
     }
 
     private void startCropTranslateFlow(boolean withCropSelector) {
@@ -8041,6 +8474,30 @@ public class ReaderActivity extends Activity {
         }
     }
 
+    private ResolveInfo resolveImageShareActivity(Intent baseSendIntent, String pkg, boolean preferLens) {
+        try {
+            PackageManager pm = getPackageManager();
+            Intent q = new Intent(baseSendIntent);
+            q.setPackage(pkg);
+            List<ResolveInfo> list = pm.queryIntentActivities(q, PackageManager.MATCH_DEFAULT_ONLY);
+            if (list == null || list.isEmpty()) {
+                list = pm.queryIntentActivities(q, 0);
+            }
+            if (list == null || list.isEmpty()) return null;
+            if (preferLens) {
+                for (ResolveInfo ri : list) {
+                    if (ri != null && ri.activityInfo != null && ri.activityInfo.name != null) {
+                        String lower = ri.activityInfo.name.toLowerCase(Locale.US);
+                        if (lower.contains("lens")) return ri;
+                    }
+                }
+            }
+            return list.get(0);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private void sendBitmapToGoogleTranslate(final Bitmap bmp) {
         translatePool.execute(() -> {
             try {
@@ -8055,26 +8512,58 @@ public class ReaderActivity extends Activity {
                     Intent sendIntent = new Intent(Intent.ACTION_SEND);
                     sendIntent.setType("image/png");
                     sendIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                    sendIntent.setClipData(ClipData.newRawUri("capture", uri));
                     sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    String[] preferred = {
-                            "com.google.android.apps.translate",
-                            "com.google.ar.lens",
-                            "com.google.android.googlequicksearchbox"
-                    };
-                    for (String pkg : preferred) {
-                        try {
-                            Intent targeted = new Intent(sendIntent);
-                            targeted.setPackage(pkg);
-                            if (targeted.resolveActivity(getPackageManager()) != null) {
-                                startActivity(targeted);
-                                return;
-                            }
-                        } catch (Exception ignored) { }
+
+                    String lensPref = prefs != null ? prefs.getString("tr_lens_app", "google_lens") : "google_lens";
+                    if (!"chooser".equals(lensPref)) {
+                        String[] preferred;
+                        if ("google_translate".equals(lensPref)) {
+                            preferred = new String[]{
+                                    "com.google.android.apps.translate",
+                                    "com.google.ar.lens",
+                                    "com.google.android.googlequicksearchbox"
+                            };
+                        } else if ("google_app".equals(lensPref)) {
+                            preferred = new String[]{
+                                    "com.google.android.googlequicksearchbox",
+                                    "com.google.ar.lens",
+                                    "com.google.android.apps.translate"
+                            };
+                        } else {
+                            preferred = new String[]{
+                                    "com.google.ar.lens",
+                                    "com.google.android.googlequicksearchbox",
+                                    "com.google.android.apps.translate"
+                            };
+                        }
+                        for (String pkg : preferred) {
+                            try {
+                                boolean preferLens = !"com.google.android.apps.translate".equals(pkg);
+                                ResolveInfo ri = resolveImageShareActivity(sendIntent, pkg, preferLens);
+                                if (ri != null && ri.activityInfo != null) {
+                                    Intent targeted = new Intent(sendIntent);
+                                    targeted.setPackage(ri.activityInfo.packageName);
+                                    targeted.setClassName(ri.activityInfo.packageName, ri.activityInfo.name);
+                                    grantUriPermission(ri.activityInfo.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                    startActivity(targeted);
+                                    return;
+                                }
+                            } catch (Exception ignored) { }
+                        }
                     }
                     try {
-                        startActivity(Intent.createChooser(sendIntent, "ترجمة اللقطة عبر Google Translate"));
+                        List<ResolveInfo> all = getPackageManager().queryIntentActivities(sendIntent, 0);
+                        if (all != null) {
+                            for (ResolveInfo ri : all) {
+                                if (ri != null && ri.activityInfo != null) {
+                                    grantUriPermission(ri.activityInfo.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                }
+                            }
+                        }
+                        startActivity(Intent.createChooser(sendIntent, "اختر تطبيق العدسة أو الترجمة"));
                     } catch (Exception e) {
-                        Toast.makeText(this, "ثبّت تطبيق Google Translate لترجمة اللقطات مباشرة", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "لم يتم العثور على عدسة جوجل أو تطبيق ترجمة للصور", Toast.LENGTH_LONG).show();
                     }
                 });
             } catch (Exception e) {
@@ -8083,36 +8572,43 @@ public class ReaderActivity extends Activity {
         });
     }
 
-    private TextView makeActionChipBtn(String label, String bgHex, String fgHex, View.OnClickListener click) {
-        TextView tv = new TextView(this);
-        tv.setText(label);
-        tv.setGravity(Gravity.CENTER);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setTextColor(Color.parseColor(fgHex));
-        tv.setPadding(dp(12), dp(11), dp(12), dp(11));
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Color.parseColor(bgHex));
-        gd.setCornerRadius(dp(10));
-        tv.setBackground(gd);
-        if (click != null) tv.setOnClickListener(click);
-        return tv;
-    }
-
-    private void showExtraLanguagesPicker(TextView statusTv, TextView[] primaryBtns) {
-        String[] labels = new String[ReaderTranslator.ALL_LANGS.length];
-        for (int i = 0; i < labels.length; i++) labels[i] = ReaderTranslator.ALL_LANGS[i][1];
-        new AlertDialog.Builder(this)
-                .setTitle("اختر لغة الترجمة")
-                .setItems(labels, (d, which) -> {
-                    targetTranslateLang = ReaderTranslator.ALL_LANGS[which][0];
-                    prefs.edit().putString("tr_target_lang", targetTranslateLang).apply();
-                    statusTv.setText("اختيار لغة أخرى (الحالية: " + ReaderTranslator.langDisplayName(targetTranslateLang) + ")");
-                    for (int j = 0; j < primaryBtns.length; j++) {
-                        applyChoiceStyle(primaryBtns[j], ReaderTranslator.PRIMARY_LANGS[j][0].equalsIgnoreCase(targetTranslateLang));
-                    }
-                })
-                .show();
+    private void showExtraLanguagesPicker(TextView statusTv, TextView sheetSubTv, TextView[] primaryBtns) {
+        final ReaderSheet rs = createStyledReaderSheet("اختر لغة الترجمة", "جميع اللغات المدعومة للترجمة الفورية");
+        int[] p = getReaderThemePalette();
+        final int fg = p[2], btnBg = p[3], accent = p[4];
+        final int activeTxt = (readMode == MODE_DARK) ? Color.parseColor("#111310") : Color.WHITE;
+        for (int i = 0; i < ReaderTranslator.ALL_LANGS.length; i++) {
+            final String code = ReaderTranslator.ALL_LANGS[i][0];
+            final String label = ReaderTranslator.ALL_LANGS[i][1];
+            boolean sel = code.equalsIgnoreCase(targetTranslateLang);
+            TextView row = new TextView(this);
+            row.setText(sel ? (label + "  ✓") : label);
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            row.setTypeface(null, sel ? Typeface.BOLD : Typeface.NORMAL);
+            row.setTextColor(sel ? activeTxt : fg);
+            row.setPadding(dp(14), dp(11), dp(14), dp(11));
+            GradientDrawable rBg = new GradientDrawable();
+            rBg.setColor(sel ? accent : btnBg);
+            rBg.setCornerRadius(dp(11));
+            row.setBackground(rBg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.topMargin = dp(6);
+            row.setOnClickListener(v -> {
+                targetTranslateLang = code;
+                prefs.edit().putString("tr_target_lang", targetTranslateLang).apply();
+                statusTv.setText("اختيار لغة أخرى (" + ReaderTranslator.langDisplayName(targetTranslateLang) + ") ▾");
+                if (sheetSubTv != null) {
+                    sheetSubTv.setText("اللغة الحالية: " + ReaderTranslator.langDisplayName(targetTranslateLang));
+                }
+                for (int j = 0; j < primaryBtns.length; j++) {
+                    applyChoiceStyle(primaryBtns[j], ReaderTranslator.PRIMARY_LANGS[j][0].equalsIgnoreCase(targetTranslateLang));
+                }
+                rs.dialog.dismiss();
+            });
+            rs.panel.addView(row, lp);
+        }
+        addSheetFooterButton(rs, makeThemedActionBtn("إلغاء", false, 0, v -> rs.dialog.dismiss()), 1f, false);
+        rs.dialog.show();
     }
 
     private void translateSentenceAsync(final String text, final String langCode) {
@@ -8191,9 +8687,9 @@ public class ReaderActivity extends Activity {
         epubWeb.setOverScrollMode(View.OVER_SCROLL_NEVER);
         epubWeb.setVerticalScrollBarEnabled(false);
         epubWeb.setHorizontalScrollBarEnabled(false);
-        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#141517")
-                : (readMode == MODE_SEPIA ? Color.parseColor("#efe5cd")
-                : (readMode == MODE_SAGE ? Color.parseColor("#e3ece4") : Color.parseColor("#ffffff"))));
+        epubWeb.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#111310")
+                : (readMode == MODE_SEPIA ? Color.parseColor("#f3eee3")
+                : (readMode == MODE_SAGE ? Color.parseColor("#e7e9e3") : Color.parseColor("#f4f5f2"))));
         WebSettings ws = epubWeb.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
@@ -8985,32 +9481,39 @@ public class ReaderActivity extends Activity {
     private void showTranslatedTextSheet(final String sheetTitle, final String origText, final String initialTrText, final String initialLang, final boolean allowNote) {
         final String[] curLang = {initialLang};
         final String[] curTr = {initialTrText};
+        final int[] p = getReaderThemePalette();
+        final int bg = p[0], fg = p[2], accent = p[4];
+        final int mutedFg = Color.argb(160, Color.red(fg), Color.green(fg), Color.blue(fg));
+        final int lineClr = Color.argb(26, Color.red(fg), Color.green(fg), Color.blue(fg));
 
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setPadding(dp(16), dp(12), dp(16), dp(10));
+        final ReaderSheet rs = createStyledReaderSheet(
+                sheetTitle,
+                "الترجمة إلى " + ReaderTranslator.langDisplayName(initialLang));
+        LinearLayout wrap = rs.panel;
 
-        // Quick 4-language switcher bar right inside the result sheet
         LinearLayout swRow = new LinearLayout(this);
         swRow.setOrientation(LinearLayout.HORIZONTAL);
         TextView[] swBtns = new TextView[ReaderTranslator.PRIMARY_LANGS.length];
 
-        ScrollView sv = new ScrollView(this);
-        LinearLayout contentCol = new LinearLayout(this);
-        contentCol.setOrientation(LinearLayout.VERTICAL);
-
         final TextView bodyTv = new TextView(this);
         bodyTv.setTextIsSelectable(true);
         bodyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
-        bodyTv.setLineSpacing(dp(4), 1.25f);
-        bodyTv.setPadding(dp(10), dp(10), dp(10), dp(10));
-        bodyTv.setTextColor(readMode == MODE_DARK ? Color.parseColor("#dedad0") : Color.parseColor("#1E293B"));
-        bodyTv.setBackgroundColor(readMode == MODE_DARK ? Color.parseColor("#141517") : (readMode == MODE_SEPIA ? Color.parseColor("#FAF4E8") : Color.parseColor("#F8FAFC")));
+        bodyTv.setLineSpacing(dp(5), 1.32f);
+        bodyTv.setPadding(dp(14), dp(12), dp(14), dp(12));
+        bodyTv.setTextColor(fg);
+        GradientDrawable bodyBg = new GradientDrawable();
+        bodyBg.setColor(bg);
+        bodyBg.setCornerRadius(dp(13));
+        bodyBg.setStroke(dp(1), lineClr);
+        bodyTv.setBackground(bodyBg);
 
         Runnable refreshView = () -> {
             boolean rtl = ReaderTranslator.isRtl(curLang[0]);
             bodyTv.setGravity(rtl ? Gravity.RIGHT : Gravity.LEFT);
             bodyTv.setText(curTr[0]);
+            if (rs.subTv != null) {
+                rs.subTv.setText("الترجمة إلى " + ReaderTranslator.langDisplayName(curLang[0]));
+            }
         };
         refreshView.run();
 
@@ -9044,7 +9547,7 @@ public class ReaderActivity extends Activity {
                 });
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMarginEnd(dp(4));
+            if (i < ReaderTranslator.PRIMARY_LANGS.length - 1) lp.setMarginEnd(dp(4));
             swRow.addView(tv, lp);
             swBtns[i] = tv;
         }
@@ -9054,37 +9557,46 @@ public class ReaderActivity extends Activity {
             TextView origTv = new TextView(this);
             origTv.setText("الأصل: " + origText);
             origTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            origTv.setTextColor(Color.parseColor("#64748b"));
-            origTv.setPadding(dp(4), dp(8), dp(4), dp(6));
-            contentCol.addView(origTv);
+            origTv.setTextColor(mutedFg);
+            origTv.setPadding(dp(12), dp(8), dp(12), dp(8));
+            GradientDrawable origBg = new GradientDrawable();
+            origBg.setColor(Color.argb(18, Color.red(accent), Color.green(accent), Color.blue(accent)));
+            origBg.setCornerRadius(dp(10));
+            origBg.setStroke(dp(1), Color.argb(40, Color.red(accent), Color.green(accent), Color.blue(accent)));
+            origTv.setBackground(origBg);
+            LinearLayout.LayoutParams origLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            origLp.topMargin = dp(10);
+            wrap.addView(origTv, origLp);
         }
-        contentCol.addView(bodyTv);
-        sv.addView(contentCol);
-        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(320));
-        svLp.topMargin = dp(8);
-        wrap.addView(sv, svLp);
 
-        AlertDialog.Builder b = new AlertDialog.Builder(this)
-                .setTitle(sheetTitle)
-                .setView(wrap)
-                .setPositiveButton("نسخ الترجمة", (d, w) -> {
-                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                    if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("Midad Translation", curTr[0]));
-                        Toast.makeText(this, "تم نسخ الترجمة", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("إغلاق", null);
+        LinearLayout.LayoutParams bodyLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bodyLp.topMargin = dp(10);
+        wrap.addView(bodyTv, bodyLp);
+
         if (allowNote && !TextUtils.isEmpty(origText)) {
-            b.setNeutralButton("+ حفظ كملاحظة", (d, w) -> saveWebHighlight(
-                    "whl_tr_" + System.currentTimeMillis(),
-                    currentChapter,
-                    origText.length() > 140 ? origText.substring(0, 140) : origText,
-                    "", "", "#93c5fd", curTr[0]));
+            addSheetFooterButton(rs, makeThemedActionBtn("+ حفظ كملاحظة", false, 0, v -> {
+                saveWebHighlight(
+                        "whl_tr_" + System.currentTimeMillis(),
+                        currentChapter,
+                        origText.length() > 140 ? origText.substring(0, 140) : origText,
+                        "", "", "#93c5fd", curTr[0]);
+                rs.dialog.dismiss();
+            }), 1f, true);
         } else if (!allowNote && !showingTranslatedBook) {
-            b.setNeutralButton("ترجمة الكتاب بالكامل", (d, w) -> translateWholeBook(curLang[0]));
+            addSheetFooterButton(rs, makeThemedActionBtn("ترجمة الكتاب بالكامل", false, 0, v -> {
+                rs.dialog.dismiss();
+                translateWholeBook(curLang[0]);
+            }), 1f, true);
         }
-        b.show();
+        addSheetFooterButton(rs, makeThemedActionBtn("نسخ الترجمة", true, 0, v -> {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("Midad Translation", curTr[0]));
+                Toast.makeText(this, "تم نسخ الترجمة", Toast.LENGTH_SHORT).show();
+            }
+        }), 1f, false);
+
+        rs.dialog.show();
     }
 
     private void showError(String msg) {

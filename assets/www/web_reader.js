@@ -77,7 +77,7 @@ window.MidadWebReader = (function () {
   }
 
   const THEMES = ['dark', 'sepia', 'sage', 'light', 'eink'];
-  const THEME_LABELS = { dark: 'داكن', sepia: 'دافئ', sage: 'مريح', light: 'نهاري', eink: 'حبر E-Ink' };
+  const THEME_LABELS = { dark: 'داكن', sepia: 'دافئ', sage: 'حجري', light: 'نهاري', eink: 'حبر E-Ink' };
   const PREFS_KEY = 'midad_web_reader_prefs_v1';
 
   let overlay = null;
@@ -299,6 +299,11 @@ window.MidadWebReader = (function () {
       }
       if (e.target.closest('button, a, input, select, .mwr-selbar')) return;
       if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const rx = e.clientX / vw;
+      const ry = e.clientY / vh;
+      if (rx < 0.22 || rx > 0.78 || ry < 0.22 || ry > 0.78) return;
       overlay.classList.toggle('bars-hidden');
     };
     scrEl.addEventListener('scroll', onScrollTrack, { passive: true });
