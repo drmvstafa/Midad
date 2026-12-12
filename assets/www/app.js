@@ -1138,8 +1138,6 @@
     const next = order[(order.indexOf(state.theme) + 1) % order.length];
     applyTheme(next, ev !== false);
     if (KTB.haptic) KTB.haptic('light');
-    const names = { dark: 'المظهر الداكن المريح', sepia: 'وضع الورق الدافئ', light: 'المظهر الفاتح' };
-    KTB.toast(names[next]);
   }
 
   // ------------------------------------------------------------------ Navigation & Android Back
@@ -1374,6 +1372,19 @@
     }
   }
 
+  let _cachedNavBtns = null;
+  let _cachedTabEls = null;
+  let _topBarAnchorY = 0;
+  let _topBarScrollDir = 0;
+  let _topBarLastScrollY = 0;
+
+  function resetTopBarScrollAnchor(y) {
+    const v = Math.max(0, Number(y || 0));
+    _topBarAnchorY = v;
+    _topBarLastScrollY = v;
+    _topBarScrollDir = 0;
+  }
+
   function switchTab(tab) {
     if (tab !== 'search') cancelBgWebSearch();
     const prevTab = state.tab;
@@ -1383,7 +1394,7 @@
       _tabScrollTop[prevTab] = mainScrollEl.scrollTop;
     }
     if (changed) {
-      markUiBusy(280);
+      markUiBusy(220);
       triggerNavSweep();
     }
     state.tab = tab;
@@ -1395,26 +1406,36 @@
     const dirCls = (changed && prevIdx >= 0 && nextIdx >= 0)
       ? (nextIdx > prevIdx ? 'tab-dir-fwd' : 'tab-dir-back')
       : '';
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    document.querySelectorAll('.tab').forEach(s => {
+    if (!_cachedNavBtns) _cachedNavBtns = Array.from(document.querySelectorAll('.nav-btn'));
+    if (!_cachedTabEls) _cachedTabEls = Array.from(document.querySelectorAll('.tab'));
+    _cachedNavBtns.forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    _cachedTabEls.forEach(s => {
       const on = s.id === 'tab-' + tab;
       s.classList.remove('tab-dir-fwd', 'tab-dir-back');
       s.classList.toggle('active', on);
       if (on && dirCls) s.classList.add(dirCls);
     });
+    const nextScrollTop = _tabScrollTop[tab] || 0;
     if (changed && mainScrollEl) {
-      mainScrollEl.scrollTop = _tabScrollTop[tab] || 0;
+      mainScrollEl.scrollTop = nextScrollTop;
     }
+    resetTopBarScrollAnchor(changed ? nextScrollTop : (mainScrollEl ? mainScrollEl.scrollTop : 0));
     const topBarEl = document.querySelector('.top-bar');
-    if (topBarEl) topBarEl.classList.remove('top-bar-hidden');
+    if (topBarEl) {
+      topBarEl.classList.remove('top-bar-hidden');
+      topBarEl.classList.toggle('scrolled', (mainScrollEl ? mainScrollEl.scrollTop : 0) > 8);
+    }
     if (changed && KTB.haptic) KTB.haptic('tick');
+    const scheduleAfterSlide = (fn) => {
+      requestAnimationFrame(() => requestAnimationFrame(fn));
+    };
     if (tab === 'saved') {
       const sig = state.liked.length + '|' + state.bookmarks.length + '|' + (state.savedSub || '');
       if (_lastTabRenderedSig.saved !== sig) {
         _lastTabRenderedSig.saved = sig;
         const sg = $('savedGrid');
         if (sg && !sg.children.length) sg.innerHTML = buildCardsSkeletonHtml(6);
-        requestAnimationFrame(() => {
+        scheduleAfterSlide(() => {
           if (state.tab === 'saved') renderSaved();
         });
       }
@@ -1424,21 +1445,21 @@
       if (_downloadsDirty || !libGrid || !libGrid.children.length) {
         _downloadsDirty = false;
         if (libGrid && !libGrid.children.length) libGrid.innerHTML = buildCardsSkeletonHtml(6);
-        requestAnimationFrame(() => {
+        scheduleAfterSlide(() => {
           if (state.tab === 'downloads') renderDownloads();
         });
       }
       const now = Date.now();
       if (KTB.isAndroid() && KTB.scanDeviceBooks && (now - _lastAutoScanAt > 25000)) {
         _lastAutoScanAt = now;
-        requestAnimationFrame(() => setTimeout(() => KTB.scanDeviceBooks(), 160));
+        setTimeout(() => KTB.scanDeviceBooks(), 220);
       }
     }
     if (tab === 'home' || tab === 'discover' || tab === 'search') {
-      if (covQueue.length) setTimeout(pumpCovQueue, 40);
+      if (covQueue.length) setTimeout(pumpCovQueue, 120);
     }
     if (tab === 'home' && changed && !state._lastHomeAlloc) {
-      requestAnimationFrame(() => {
+      scheduleAfterSlide(() => {
         if (state.tab === 'home') {
           renderHero();
           renderHomeGrid();
@@ -1457,7 +1478,7 @@
         if (state.discView !== 'genre' && fannedEl && !fannedEl.children.length) {
           fannedEl.innerHTML = buildHubSkeletonHtml();
         }
-        requestAnimationFrame(() => {
+        scheduleAfterSlide(() => {
           if (state.tab === 'discover') renderDiscover();
         });
       }
@@ -4441,7 +4462,7 @@
         const chosen = btn.dataset.sugPick;
         if (!chosen) return;
         $('q').value = chosen;
-        $('qClear').classList.remove('hidden');
+        if ($('qClear')) $('qClear').classList.remove('hidden');
         hideSearchSuggest();
         hideRecentBar();
         runSearch(chosen);
@@ -5088,7 +5109,7 @@
       state.searchResults = [];
       switchTab('search');
       $('qSpin').classList.add('hidden');
-      $('qClear').classList.remove('hidden');
+      if ($('qClear')) $('qClear').classList.remove('hidden');
       $('searchGrid').innerHTML = '';
       $('searchEmpty').classList.add('hidden');
       $('searchStatusBar').classList.remove('hidden');
@@ -5108,7 +5129,7 @@
     renderComicPlatformStrip('search');
     renderOpenLibrariesStrip();
     $('qSpin').classList.remove('hidden');
-    $('qClear').classList.remove('hidden');
+    if ($('qClear')) $('qClear').classList.remove('hidden');
     $('searchEmpty').classList.add('hidden');
 
     const statusBar = $('searchStatusBar');
@@ -6105,8 +6126,17 @@
             .slice(0, 4);
           const catsHtml = spotCats.map(c => {
             const curPicks = (CATS.getByCat ? CATS.getByCat(c.id) : []).filter(b => isValidDisplayBook(b) && matchesPrefLang(b));
-            const vaultSample = (CATS.getVirtualSampleForCat ? CATS.getVirtualSampleForCat(c.id, 'all', 8, state.tasteRotation) : []).filter(b => isValidDisplayBook(b) && matchesPrefLang(b));
-            const picks = [...curPicks.slice(0, 4), ...vaultSample].slice(0, 8);
+            const vaultSample = (CATS.getVirtualSampleForCat ? CATS.getVirtualSampleForCat(c.id, 'all', 12, state.tasteRotation) : []).filter(b => isValidDisplayBook(b) && matchesPrefLang(b));
+            const picks = [];
+            const seenT = new Set();
+            for (const b of [...curPicks.slice(0, 12), ...vaultSample]) {
+              if (!b || !b.title) continue;
+              const tk = normBookText(b.title);
+              if (!tk || seenT.has(tk)) continue;
+              seenT.add(tk);
+              picks.push(b);
+              if (picks.length >= 12) break;
+            }
             if (!picks.length) return '';
             return '<div class="genre-spotlight-sec">'
               + '<div class="genre-spotlight-head">'
@@ -6843,7 +6873,7 @@
         $('sourceScope').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.scope === 'telegram'));
         state.searchScope = 'telegram';
         $('q').value = 'رواية';
-        $('qClear').classList.remove('hidden');
+        if ($('qClear')) $('qClear').classList.remove('hidden');
         $('searchStatusBar').classList.remove('hidden');
         $('searchStatusBar').innerHTML = '<span class="spin"></span><span>جاري جلب أحدث الكتب من قناة @' + esc(h) + '...</span>';
         $('searchEmpty').classList.add('hidden');
@@ -12832,9 +12862,6 @@
           const pl = btn.dataset.plen || 'all';
           applyLengthPreference(pl);
           openSettings();
-          KTB.toast(pl === 'short'
-            ? 'تم تفضيل الكتب القصيرة (80% أقل من 250 صفحة)'
-            : (pl === 'long' ? 'تم تفضيل الكتب الطويلة (80% 250 صفحة فأكثر)' : 'تم اختيار العرض المتنوع للطولين'));
         };
       });
     }
@@ -12844,7 +12871,6 @@
           if (KTB.haptic) KTB.haptic('light');
           applyTheme(btn.dataset.ptheme || 'dark', btn);
           openSettings();
-          KTB.toast('تم تغيير مظهر القراءة والتصفح');
         };
       });
     }
@@ -12856,7 +12882,6 @@
           applyVisualPrefs();
           if (KTB.haptic) KTB.haptic('light');
           openSettings();
-          KTB.toast('تم تطبيق اللون المميز الجديد');
         };
       });
     }
@@ -12868,7 +12893,6 @@
           applyVisualPrefs();
           if (KTB.haptic) KTB.haptic('light');
           openSettings();
-          KTB.toast(state.motionMode === 'reduced' ? 'تم تفعيل الحركة السريعة المخففة' : 'تم تفعيل الحركة البريميم السلسة');
         };
       });
     }
@@ -12880,7 +12904,6 @@
           applyVisualPrefs();
           if (KTB.haptic) KTB.haptic('light');
           openSettings();
-          KTB.toast(state.gridDensity === 'dense' ? 'تم تفعيل العرض المكثف للكتب' : 'تم استعادة العرض المريح للكتب');
         };
       });
     }
@@ -12892,7 +12915,6 @@
           applyVisualPrefs();
           if (KTB.haptic) KTB.haptic('light');
           openSettings();
-          KTB.toast(state.glassBlur ? 'تم تفعيل تأثير التغبيش الزجاجي المتوازن' : 'تم إيقاف التغبيش لأقصى سرعة وخفة');
         };
       });
     }
@@ -12904,7 +12926,6 @@
           applyVisualPrefs();
           if (state.hapticsEnabled && KTB.haptic) KTB.haptic('medium');
           openSettings();
-          KTB.toast(state.hapticsEnabled ? 'تم تفعيل الاهتزاز اللمسي الخفيف' : 'تم إيقاف الاهتزاز اللمسي');
         };
       });
     }
@@ -12934,9 +12955,6 @@
           localStorage.setItem('wq_auto_open_last', state.autoOpenLastBook ? '1' : '0');
           $('setAutoOpenLastSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
           if (KTB.haptic) KTB.haptic('light');
-          KTB.toast(state.autoOpenLastBook
-            ? 'سيُفتح آخر كتاب كنت تقرؤه تلقائياً عند تشغيل التطبيق'
-            : 'سيفتح التطبيق على الواجهة الرئيسية المعتادة');
         };
       });
     }
@@ -15086,7 +15104,17 @@
     $('q').oninput = () => {
       revealTopBar();
       const val = $('q').value;
-      $('qClear').classList.toggle('hidden', !val);
+      if ($('qClear')) $('qClear').classList.toggle('hidden', !val);
+      if (!val.trim() && state.searchQuery) {
+        hideSearchSuggest();
+        state.searchQuery = '';
+        state.searchResults = [];
+        $('searchGrid').innerHTML = '';
+        $('searchStatusBar').classList.add('hidden');
+        $('searchEmpty').classList.remove('hidden');
+        if (typeof renderOpenLibrariesStrip === 'function') renderOpenLibrariesStrip();
+        renderQuickPrompts();
+      }
       if (_qInputTimer) clearTimeout(_qInputTimer);
       _qInputTimer = setTimeout(() => triggerLiveSuggest(val), 85);
     };
@@ -15119,18 +15147,20 @@
         }
       });
     });
-    $('qClear').onclick = () => {
-      $('q').value = '';
-      $('qClear').classList.add('hidden');
-      hideSearchSuggest();
-      state.searchQuery = '';
-      state.searchResults = [];
-      $('searchGrid').innerHTML = '';
-      $('searchStatusBar').classList.add('hidden');
-      $('searchEmpty').classList.remove('hidden');
-      if (typeof renderOpenLibrariesStrip === 'function') renderOpenLibrariesStrip();
-      renderQuickPrompts();
-    };
+    if ($('qClear')) {
+      $('qClear').onclick = () => {
+        $('q').value = '';
+        $('qClear').classList.add('hidden');
+        hideSearchSuggest();
+        state.searchQuery = '';
+        state.searchResults = [];
+        $('searchGrid').innerHTML = '';
+        $('searchStatusBar').classList.add('hidden');
+        $('searchEmpty').classList.remove('hidden');
+        if (typeof renderOpenLibrariesStrip === 'function') renderOpenLibrariesStrip();
+        renderQuickPrompts();
+      };
+    }
 
     const syncSearchAdvDot = () => {
       const hasCustom = (state.searchScope && state.searchScope !== 'all') || Boolean(state.searchLang) || Boolean(state.searchFmt);
@@ -15922,8 +15952,22 @@
       }, { root: mainEl, rootMargin: '260px 0px', threshold: 0.01 });
       homeAutoObs.observe($('homeMoreWrap'));
     }
+    const syncTopBarHeight = () => {
+      if (!topBarEl) return;
+      const h = topBarEl.offsetHeight || 60;
+      if (h !== _cachedTopBarH) {
+        _cachedTopBarH = h;
+        document.documentElement.style.setProperty('--topbar-h', h + 'px');
+      }
+    };
+    syncTopBarHeight();
+    requestAnimationFrame(syncTopBarHeight);
+    window.addEventListener('resize', syncTopBarHeight, { passive: true });
+    if (topBarEl && typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(syncTopBarHeight).observe(topBarEl); } catch (_) {}
+    }
+
     if (mainEl) {
-      let _lastScrollY = 0;
       mainEl.addEventListener('scroll', () => {
         _isMainScrolling = true;
         window.__midadScrolling = true;
@@ -15937,25 +15981,39 @@
         if (state.tab === 'home' && (st + mainEl.clientHeight >= mainEl.scrollHeight - 280)) {
           triggerHomeAutoLoadIfNearBottom();
         }
-        const dy = st - _lastScrollY;
-        _lastScrollY = st;
+        const dy = st - _topBarLastScrollY;
+        _topBarLastScrollY = st;
         if (topBarEl) {
           const isSc = st > 8;
           if (isSc !== _topBarScrolled) {
             _topBarScrolled = isSc;
             topBarEl.classList.toggle('scrolled', isSc);
           }
-          if (!_cachedTopBarH) {
-            _cachedTopBarH = topBarEl.offsetHeight || 58;
-            topBarEl.style.setProperty('--topbar-h', _cachedTopBarH + 'px');
-          }
-          const searchFocused = document.activeElement === $('q');
-          const recentOpen = $('recentSearches') && !$('recentSearches').classList.contains('hidden');
+          if (!_cachedTopBarH) syncTopBarHeight();
           const isHidden = topBarEl.classList.contains('top-bar-hidden');
-          if (!searchFocused && !recentOpen) {
-            if (dy > 8 && st > 56 && !isHidden) {
+          if (st <= 16) {
+            _topBarAnchorY = st;
+            _topBarScrollDir = 0;
+            if (isHidden) topBarEl.classList.remove('top-bar-hidden');
+          } else if (dy > 0) {
+            if (_topBarScrollDir !== 1) {
+              _topBarScrollDir = 1;
+              _topBarAnchorY = Math.max(0, st - dy);
+            }
+            if (!isHidden && (st - _topBarAnchorY) >= 24 && st > 44) {
+              if (document.activeElement === $('q')) {
+                try { $('q').blur(); } catch (_) {}
+              }
+              hideRecentBar();
+              hideSearchSuggest();
               topBarEl.classList.add('top-bar-hidden');
-            } else if ((dy < -6 || st <= 24) && isHidden) {
+            }
+          } else if (dy < 0) {
+            if (_topBarScrollDir !== -1) {
+              _topBarScrollDir = -1;
+              _topBarAnchorY = st - dy;
+            }
+            if (isHidden && ((_topBarAnchorY - st) >= 16 || st <= 20)) {
               topBarEl.classList.remove('top-bar-hidden');
             }
           }
@@ -16247,52 +16305,174 @@
   }
 
   const LITERARY_WISDOM = [
-    { quote: 'خير جليس في الزمان كتاب، تحيا به العقول وتتسع به الآفاق.', author: 'المتنبي', tag: 'قول مأثور' },
-    { quote: 'أحببتُ الكتب لأن حياةً واحدة لا تكفي، وفي كل كتاب حياةٌ كاملة تُضاف إلى عمرك.', author: 'عباس محمود العقاد', tag: 'حكمة في القراءة' },
+    { quote: 'خير جليس في الزمان كتاب، تحيا به العقول وتتسع به الآفاق.', author: 'المتنبي', tag: 'تراث عربي' },
+    { quote: 'أحببتُ الكتب لأن حياةً واحدة لا تكفي، وفي كل كتاب حياةٌ كاملة تُضاف إلى عمرك.', author: 'عباس محمود العقاد', tag: 'فكر وأدب' },
     { quote: 'القراءة ليست ترفاً فكرياً، بل هي النور الذي يبقي العقل متقداً يقظاً عبر السنين.', author: 'طه حسين', tag: 'فكر وأدب' },
-    { quote: 'لا تقرأ لتتناقض أو تفحم الآخرين، بل اقرأ لتزن الأفكار وتتفكر في معانيها.', author: 'فرانسيس بيكون', tag: 'تأملات' },
-    { quote: 'تُشعل القراءة عشرين دقيقة يومياً روابط عصبية جديدة وتحسن الذاكرة والتركيز بنسبة ملحوظة.', author: 'معلومة علمية', tag: 'حقيقة معرفية' },
-    { quote: 'أنت لا تدفع ثمن الكتاب لتقرأ كلماته، بل لتشتري بصيرة كاتبه وتجربة أعوام من حياته.', author: 'جبران خليل جبران', tag: 'رؤية أدبية' },
-    { quote: 'البيت الذي بلا كتب كالجسد الذي بلا روح.', author: 'شيشرون', tag: 'كلاسيكيات' },
-    { quote: 'تترك القراءة قبل النوم بـ15 دقيقة أثراً مهدئاً يقلل التوتر بنحو 68% أكثر من الموسيقى.', author: 'دراسة جامعة ساسكس', tag: 'معلومة ثقافية' },
-    { quote: 'القارئ الجيد يقرأ بعينين: عين على السطر، وعين على ما وراء المعنى.', author: 'أحمد خالد توفيق', tag: 'أدب حديث' },
-    { quote: 'الكتاب هو الجار الذي لا يملك وقتاً للعتاب، والصديق الذي لا يخونك في الوحدة.', author: 'الجاحظ', tag: 'التراث العربي' },
-    { quote: 'عشر دقائق من المطالعة الواعية كل يوم تصنع في عامٍ كامل ما لا تصنعه أعوام من العشوائية.', author: 'مداد — عادة القراءة', tag: 'إلهام يومي' },
-    { quote: 'الكتب التي تقرؤها في شبابك تبني أثاث عقلك الذي تعيش فيه بقية عمرك.', author: 'مصطفى صادق الرافعي', tag: 'نثر عربي' },
-    { quote: 'من يقرأ يعيش ألف حياة قبل أن يموت، أما الذي لا يقرأ فلا يعيش سوى حياة واحدة.', author: 'جورج مارتن', tag: 'قول مشهور' },
     { quote: 'كل كتاب تفتحه بصدق يفتح لك نافذة على عالم لم تكن لتراه بعينك وحدك.', author: 'نجيب محفوظ', tag: 'حكمة أدبية' },
+    { quote: 'الكتب التي تقرؤها في شبابك تبني أثاث عقلك الذي تعيش فيه بقية عمرك.', author: 'مصطفى صادق الرافعي', tag: 'نثر عربي' },
+    { quote: 'الكتاب هو الجار الذي لا يملك وقتاً للعتاب، والصديق الذي لا يخونك في الوحدة.', author: 'الجاحظ', tag: 'التراث العربي' },
+    { quote: 'أنت لا تدفع ثمن الكتاب لتقرأ كلماته، بل لتشتري بصيرة كاتبه وتجربة أعوام من حياته.', author: 'جبران خليل جبران', tag: 'رؤية أدبية' },
+    { quote: 'القارئ الجيد يقرأ بعينين: عين على السطر، وعين على ما وراء المعنى.', author: 'أحمد خالد توفيق', tag: 'أدب حديث' },
     { quote: 'إن الفهم العميق يبدأ من التوقف عند الفكرة وتدوينها بقلمك في هامش الصفحة.', author: 'توفيق الحكيم', tag: 'منهج قراءة' },
-    { quote: 'معدل قراءة 20 صفحة يومياً يتيح لك إتمام أكثر من 24 كتاباً في عام واحد دون عناء.', author: 'إحصائية معرفية', tag: 'رقم وحقيقة' },
+    { quote: 'المرء قليل بنفسه، كثير بإخوانه، وأوفى إخوانه على مرّ الزمان كتاب نافع.', author: 'ابن المقفع', tag: 'أدب وحكمة' },
+    { quote: 'ما ندمتُ على قراءة كتاب متأنٍ قط، لأن أسوأ كتاب يعلمك على الأقل كيف لا تكتب.', author: 'المنفلوطي', tag: 'أدب عربي' },
+    { quote: 'إن القراءة تمنحك حرية أن تسافر عبر القرون وأنت جالس في غرفتك الهادئة.', author: 'ابن خلدون', tag: 'تاريخ وفكر' },
+    { quote: 'لا تقرأ لتصدق كل ما تجده، ولا لتكذّبه قبل التمحيص، بل اقرأ لتفكر وتستبصر.', author: 'علي الوردي', tag: 'علم اجتماع' },
+    { quote: 'القراءة تحوّل الساعات الصامتة في يومك إلى حوار عميق مع أعظم عقول البشرية.', author: 'مصطفى محمود', tag: 'تأملات' },
+    { quote: 'لا يشيخُ من يواظب على القراءة؛ لأن عقله يولد من جديد مع كل صفحة يتأملها.', author: 'غازي القصيبي', tag: 'ثقافة وحياة' },
+    { quote: 'في داخل كل إنسان أسئلة لا يملك مفتاحها إلا كتاب صادق يعثر عليه في وقته المناسب.', author: 'غسان كنفاني', tag: 'أدب وفكر' },
+    { quote: 'اقرأ كأنك تحاور صديقاً حكيماً: توقف، اسأل، اعترض، ولا تعبر السطور على عجل.', author: 'سيد قطب', tag: 'نقد أدبي' },
+    { quote: 'من ذاق لذة المعرفة في كتاب، هان عليه تعب السهر وبُعد الطريق.', author: 'الإمام الشافعي', tag: 'طلب العلم' },
+    { quote: 'الكلمات التي تقرؤها اليوم بهدوء قد تكون السبب في إنقاذك من خطأ كبير بعد سنوات.', author: 'رضوى عاشور', tag: 'أدب حديث' },
+    { quote: 'ثقافة المرء لا تُقاس بعدد الكتب التي يمتلكها، بل بعدد الكتب التي استقرت في وعيه.', author: 'زكي نجيب محمود', tag: 'فلسفة' },
+    { quote: 'الكتاب الجيد هو الذي يتركك بعد الصفحة الأخيرة شخصاً أهدأ قلباً وأوسع أفقاً مما كنت.', author: 'محمود درويش', tag: 'شعر وأدب' },
+    { quote: 'إذا وجدتَ في يومك فوضى، فأعد ترتيب عقلك بعشرين دقيقة من القراءة الهادئة.', author: 'بكار عبد الكريم', tag: 'بناء الذات' },
+    { quote: 'من يقرأ يعيش ألف حياة قبل أن يموت، أما الذي لا يقرأ فلا يعيش سوى حياة واحدة.', author: 'جورج مارتن', tag: 'قول مشهور' },
+    { quote: 'الكتاب فأسٌ تحطم البحار المتجمدة في داخلنا عندما تقسو علينا الأيام.', author: 'فرانس كافكا', tag: 'أدب عالمي' },
+    { quote: 'كل الكتابات الجيدة تذكّرك بأنك لست وحدك في شعورك وحيرتك وأملك.', author: 'فيودور دوستويفسكي', tag: 'أدب روسي' },
+    { quote: 'تحدثني الكتب العظيمة دائماً عن أشياء كنت أعرفها في قلبي ولم أجد لها اسماً.', author: 'ليو تولستوي', tag: 'أدب روسي' },
+    { quote: 'إن الكتابة تمنح الإنسان الخلود، أما القراءة فتمنحه أن يختبر خلود الآخرين.', author: 'ألبير كامو', tag: 'فلسفة وأدب' },
+    { quote: 'لا تقرأ مئات الكتب بعجلة؛ اختر أصدقها وعش معها حتى تغدو جزءاً من عقلك.', author: 'سينيكا', tag: 'فلسفة رواقية' },
+    { quote: 'درّب عقلك على التلقي الهادئ لكل فكرة، فكما تكون قراءاتك المعتادة يصبح مزاجك الدائم.', author: 'ماركوس أوريليوس', tag: 'تأملات رواقية' },
+    { quote: 'لا تقرأ لتتناقض أو تفحم الآخرين، بل اقرأ لتزن الأفكار وتتفكر في معانيها.', author: 'فرانسيس بيكون', tag: 'مقالات فكرية' },
+    { quote: 'الغرفة التي تخلو من الكتب مثل جسدٍ بلا روح ومصباحٍ بلا زيت.', author: 'شيشرون', tag: 'كلاسيكيات' },
+    { quote: 'القراءة تصنع إنساناً مكتملاً، والمناقشة تصنع إنساناً حاضراً، والكتابة تصنع إنساناً دقيقاً.', author: 'فرانسيس بيكون', tag: 'بناء العقل' },
+    { quote: 'الشخص الذي لا يقرأ كتب جيدة لا يملك أي ميزة حقيقية على الشخص الذي لا يجيد القراءة.', author: 'مارك توين', tag: 'حكمة عالمية' },
+    { quote: 'لطالما تخيلتُ الجنة على هيئة مكتبة واسعة لا تغلق أبوابها أبداً.', author: 'خورخي لويس بورخيس', tag: 'عشاق الكتب' },
+    { quote: 'تُشعل القراءة عشرين دقيقة يومياً روابط عصبية جديدة وتحسن الذاكرة والتركيز بنسبة ملحوظة.', author: 'معلومة علمية', tag: 'حقيقة معرفية' },
+    { quote: 'تترك القراءة قبل النوم بـ15 دقيقة أثراً مهدئاً يقلل التوتر بنحو 68% أكثر من الموسيقى.', author: 'دراسة جامعة ساسكس', tag: 'صحة النفس' },
+    { quote: 'معدل قراءة 20 صفحة يومياً يتيح لك إتمام أكثر من 24 كتاباً في عام واحد دون عناء.', author: 'إحصائية معرفية', tag: 'عادة القراءة' },
+    { quote: 'الكتاب العظيم ينمو معك؛ تقرؤه في العشرين فتراه كتاباً، ثم تعود إليه في الأربعين فتكتشف كتاباً آخر.', author: 'أومبرتو إيكو', tag: 'فكر معاصر' },
+    { quote: 'لا تسرق متعة القراءة بالبحث عن النهاية؛ الجمال الحقيقي يكمن في التحول الذي يحدث داخلك أثناء الرحلة.', author: 'غابرييل غارسيا ماركيز', tag: 'أدب عالمي' },
+    { quote: 'الكتب هي الصامتون الذين يتكلمون بصوتٍ أوضح من ضجيج العالم كله.', author: 'فريدريك نيتشه', tag: 'فلسفة' },
+    { quote: 'إن أفضل الكتب هي تلك التي تقول لك ما كنت تحاول قوله لنفسك دون أن تملك الكلمات.', author: 'جورج أورويل', tag: 'أدب وفكر' },
+    { quote: 'ما أروع الكتاب! إنه اختراع بشري صغير يجمع في صفحاته السحر والذاكرة عبر آلاف السنين.', author: 'كارل ساغان', tag: 'علوم وإلهام' },
+    { quote: 'أن تتعلم القراءة يعني أن تشعل ناراً لن تنطفئ ما حييت.', author: 'فيكتور هوغو', tag: 'أدب فرنسي' },
+    { quote: 'بين المثير والاستجابة توجد مساحة يختار فيها الإنسان وعيه، والكتب الجيدة هي التي توسّع تلك المساحة.', author: 'فيكتور فرانكل', tag: 'علم النفس' },
+    { quote: 'القراءة هي أن تفكر بعقل شخص آخر بدلاً من عقلك، فتخرج بعقلين في رأس واحد.', author: 'أرتور شوبنهاور', tag: 'فلسفة' },
+    { quote: 'جذور التعليم قد تبدو مرّة أحياناً، لكن ثمار القراءة والمعرفة دائماً حلوة لا تنفد.', author: 'أرسطو', tag: 'حكمة قديمة' },
+    { quote: 'وظّف وقتك في القراءة مما كافح الآخرون طويلاً ليكتبوه، فتنال خلاصة أعمارهم بيسر.', author: 'سقراط', tag: 'فلسفة' },
+    { quote: 'من الخسارة أن تشتري كتباً تظل صامتة؛ ضع قلبك في صفحة واحدة كل ليلة وستتغير نظرتك للحياة.', author: 'أوسكار وايلد', tag: 'أدب' },
+    { quote: 'عشر دقائق من المطالعة الواعية كل يوم تصنع في عامٍ كامل ما لا تصنعه أعوام من العشوائية.', author: 'مداد — عادة القراءة', tag: 'إلهام يومي' },
+    { quote: 'لا تنتظر الفراغ الكامل لتقرأ، بل اصنع خمس دقائق هادئة وسط الزحام؛ فيها تُولد العادات الكبيرة.', author: 'جيمس كلير', tag: 'العادات الذرية' },
+    { quote: 'القراءة ليست هروباً من الواقع، بل هي العودة إلى الواقع بعينين أكثر هدوءاً وعدلاً وفهماً.', author: 'فرجينيا وولف', tag: 'أدب إنجليزي' },
+    { quote: 'في عالم يزداد ضجيجاً كل ساعة، تصبح قراءة فصل واحد بهدوء عملاً شجاعاً لحماية عقلك.', author: 'كال نيوبورت', tag: 'العمل العميق' },
+    { quote: 'كل شيء حولنا قد يتبدل أو يفنى، غير أن الفكرة الجميلة التي تغرسها القراءة في نفسك تبقى معك.', author: 'ميخائيل نعيمة', tag: 'أدب المهجر' },
+    { quote: 'اعرف نفسك من الكتب التي تعود إليها كلما ضاق صدرك أو التبس عليك الطريق.', author: 'أحلام مستغانمي', tag: 'أدب عربي' },
+    { quote: 'الكتاب مثل الحديقة الصغيرة التي تحملها في جيبك أينما ذهبت.', author: 'مثل صيني قديم', tag: 'حكمة شعبية' },
+    { quote: 'الإنسان لا ينهض بمفرده؛ إنه ينهض بأفكار العظماء الذين خطّوا له تجاربهم على الورق.', author: 'روبرت غرين', tag: 'استراتيجية' },
+    { quote: 'لا تخشَ تباطؤك في قراءة كتاب دسم؛ الخطر الحقيقي أن تتوقف عن فتح الكتب التي تتحدى عقلك.', author: 'هاروكي موراكامي', tag: 'رواية عالمية' },
+    { quote: 'من يعرف كيف يملأ وقت فراغه بكتابٍ ممتع، لا يعرف للضجر ولا للوحدة طريقاً.', author: 'أنيس منصور', tag: 'فكر وأدب' },
+    { quote: 'الكتاب الذي لا يحرك فيك سؤالاً جديداً بعد إغلاقه، مرّ بعينيك ولم يبلغ عقلك بعد.', author: 'إلياس خوري', tag: 'نقد وأدب' },
+    { quote: 'عندما تبدأ يوماً مزدحماً بصفحتين من كتاب تحبه، تستعيد توازنك قبل أن تبتلعك التفاصيل.', author: 'مداد — طقس الصباح', tag: 'إلهام يومي' },
+    { quote: 'ليس هناك صديق مخلص صادق الكتمان مثل كتاب يواسيك عند التعب ولا يطلب منك تفسيراً.', author: 'إرنست همنغواي', tag: 'أدب أمريكي' },
+    { quote: 'كل صفحة جديدة تقرؤها تضيف مفردة دقيقة تعينك على التعبير عن أعمق ما في قلبك.', author: 'جورج إليوت', tag: 'لغة وفكر' },
+    { quote: 'مَن صبر على فهم الفصول الأولى الصعبة في أي مجال، انفتحت له كنوز الفهم دون استئذان.', author: 'ابن سينا', tag: 'العلوم والمعرفة' },
+    { quote: 'الفارق بين عام مضى وعام مقبل قد يكون في خمسة كتب ممتازة تقرر قراءتها بعمق هذا العام.', author: 'مقولة تطويرية', tag: 'نمو شخصي' },
+    { quote: 'القارئ المحترف لا يتباهى بعدد الصفحات، بل بالصفحة التي توقف عندها طويلاً ليغيّر بسببها قراراً.', author: 'أوليفر هولمز', tag: 'تأملات' },
+    { quote: 'الكلمة الصادقة في كتاب متقن تقطع آلاف الأميال والأزمان لتصل إلى قلبك كأنها كُتبت لك اليوم.', author: 'إليف شافاق', tag: 'أدب معاصر' },
+    { quote: 'تذكر أن كل خبير أو عالم كنتَ معجباً بفصاحته، بدأ رحلته بكتاب بسيط وجلسة هادئة.', author: 'مالكوم غلادويل', tag: 'نجاح وتعلم' },
+    { quote: 'إن أجمل اللحظات هي حين تجد فكرة كانت تدور في خلدك قد صاغها كاتب قبلك بأبدع عبارة.', author: 'رالف والدو إمرسون', tag: 'فلسفة وأدب' },
+    { quote: 'حافظ على كتابٍ واحد بجانب سريرك دائماً؛ فالنوم بعد فكرة جميلة أرحم لعقلك من ساعات التصفح.', author: 'أندرو هوبرمان', tag: 'صحة العقل' },
+    { quote: 'في كل مكتبة حية قلبٌ ينبض بالتجارب الإنسانية، ينتظر فقط أن تمدّ يدك وتفتحه.', author: 'باولو كويلو', tag: 'رواية عالمية' },
   ];
+
+  function nextWisdomDeckIdx(forceNext) {
+    const n = LITERARY_WISDOM.length;
+    if (!n) return 0;
+    try {
+      let raw = JSON.parse(localStorage.getItem('wq_quote_deck_v2') || 'null');
+      if (!raw || !Array.isArray(raw.order) || raw.order.length !== n) {
+        const order = Array.from({ length: n }, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+        raw = { order, pos: 0 };
+      } else {
+        raw.pos = (Number(raw.pos || 0) + 1);
+        if (raw.pos >= n) {
+          const prevLast = raw.order[n - 1];
+          const order = Array.from({ length: n }, (_, i) => i);
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = order[i];
+            order[i] = order[j];
+            order[j] = tmp;
+          }
+          if (order[0] === prevLast && n > 1) {
+            const tmp = order[0];
+            order[0] = order[1];
+            order[1] = tmp;
+          }
+          raw = { order, pos: 0 };
+        }
+      }
+      localStorage.setItem('wq_quote_deck_v2', JSON.stringify(raw));
+      return raw.order[raw.pos] || 0;
+    } catch (_) {
+      return forceNext ? Math.floor(Math.random() * n) : 0;
+    }
+  }
 
   function initDailyQuoteStrip(forceNext) {
     const host = $('dailyQuoteStrip');
     if (!host || !LITERARY_WISDOM.length) return;
-    let idx = 0;
-    try {
-      const prevRaw = localStorage.getItem('wq_quote_idx_v1');
-      if (prevRaw != null) {
-        const prev = parseInt(prevRaw, 10);
-        idx = Number.isFinite(prev) ? ((prev + 1) % LITERARY_WISDOM.length) : 0;
-      } else {
-        idx = Math.floor(Math.random() * LITERARY_WISDOM.length);
-      }
-      if (forceNext) {
-        const curIdx = Number(host.dataset.quoteIdx || idx);
-        idx = (curIdx + 1) % LITERARY_WISDOM.length;
-      }
-      localStorage.setItem('wq_quote_idx_v1', String(idx));
-    } catch (e) {}
+    const idx = nextWisdomDeckIdx(!!forceNext);
     const item = LITERARY_WISDOM[idx] || LITERARY_WISDOM[0];
     host.dataset.quoteIdx = String(idx);
+    host.setAttribute('role', 'button');
+    host.setAttribute('tabindex', '0');
+    if (forceNext) {
+      host.classList.add('dq-swap');
+      setTimeout(() => host.classList.remove('dq-swap'), 170);
+    }
+    const expanded = host.classList.contains('dq-expanded');
+    host.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     host.innerHTML =
       '<div class="dq-inner">'
       + '<span class="dq-mark" aria-hidden="true">' + SVG.quote + '</span>'
-      + '<p class="dq-text"><span class="dq-quote">«' + esc(item.quote) + '»</span> <span class="dq-author">— ' + esc(item.author) + '</span></p>'
-      + '<button type="button" class="icon-btn sm dq-next-btn" id="btnNextDailyQuote" title="قول آخر" aria-label="عرض قول آخر">' + SVG.refresh + '</button>'
+      + '<div class="dq-body">'
+      + '<p class="dq-text">«' + esc(item.quote) + '»</p>'
+      + '<div class="dq-meta-row">'
+      + '<span class="dq-author">— ' + esc(item.author) + '</span>'
+      + (item.tag ? ('<span class="dq-tag">' + esc(item.tag) + '</span>') : '')
+      + '</div>'
+      + '</div>'
+      + '<div class="dq-actions">'
+      + '<span class="dq-expand-hint" aria-hidden="true">' + SVG.chevronDown + '</span>'
+      + '<button type="button" class="icon-btn sm dq-next-btn" id="btnNextDailyQuote" title="مقولة أخرى" aria-label="عرض مقولة أخرى">' + SVG.refresh + '</button>'
+      + '</div>'
       + '</div>';
-    if ($('btnNextDailyQuote')) {
-      $('btnNextDailyQuote').onclick = () => initDailyQuoteStrip(true);
+    const toggleExpand = () => {
+      const nextExp = !host.classList.contains('dq-expanded');
+      host.classList.toggle('dq-expanded', nextExp);
+      host.setAttribute('aria-expanded', nextExp ? 'true' : 'false');
+      if (KTB.haptic) KTB.haptic('tick');
+    };
+    host.onclick = (e) => {
+      if (e && e.target && e.target.closest('#btnNextDailyQuote')) return;
+      toggleExpand();
+    };
+    host.onkeydown = (e) => {
+      if (e && (e.key === 'Enter' || e.key === ' ') && e.target === host) {
+        e.preventDefault();
+        toggleExpand();
+      }
+    };
+    const nextBtn = $('btnNextDailyQuote');
+    if (nextBtn) {
+      nextBtn.onclick = (e) => {
+        if (e) e.stopPropagation();
+        initDailyQuoteStrip(true);
+        const freshBtn = $('btnNextDailyQuote');
+        if (freshBtn) {
+          freshBtn.classList.add('spinning');
+          setTimeout(() => freshBtn.classList.remove('spinning'), 380);
+        }
+      };
     }
   }
 
@@ -16945,26 +17125,14 @@
   }
 
   function openAuthModal() {
-    const authSt = SOCIAL ? SOCIAL.getAuthState() : { signedIn: false };
     const titleEl = $('authModalTitle');
     const descEl = $('authModalDesc');
     const gBtn = $('btnAuthGoogle');
     const skipBtn = $('btnAuthSkip');
-    const noorBox = $('authNoorBox');
-    if (authSt.signedIn && isAndroid && !isNoorAccountConnected()) {
-      if (titleEl) titleEl.textContent = 'تم ربط حساب مداد بنجاح ✓';
-      if (descEl) descEl.textContent = 'خطوة اختيارية أخيرة: اربط حسابك في مكتبة نور بحساب Google لتفعيل التحميل المباشر وتخطي المؤقت تلقائياً.';
-      if (gBtn) gBtn.classList.add('hidden');
-      if (skipBtn) skipBtn.textContent = 'المتابعة للتطبيق الآن';
-      if (noorBox) noorBox.classList.add('highlight');
-    } else {
-      if (titleEl) titleEl.textContent = 'احتفظ بمكتبتك ورفوفك في أمان';
-      if (descEl) descEl.textContent = 'سجّل الدخول بحساب Google لمزامنة الكتب التي قرأتها وتقدمك وسلسلتك بين أجهزتك ومنافسة أصدقائك — أو تخطّ هذه الخطوة وابدأ القراءة فوراً.';
-      if (gBtn) gBtn.classList.remove('hidden');
-      if (skipBtn) skipBtn.textContent = 'تخطي والاستخدام فوراً';
-      if (noorBox) noorBox.classList.remove('highlight');
-    }
-    syncAuthModalNoorUi();
+    if (titleEl) titleEl.textContent = 'احتفظ بمكتبتك ورفوفك في أمان';
+    if (descEl) descEl.textContent = 'سجّل الدخول بحساب Google لمزامنة الكتب التي قرأتها وتقدمك وسلسلتك بين أجهزتك ومنافسة أصدقائك — أو تخطّ هذه الخطوة وابدأ القراءة فوراً.';
+    if (gBtn) gBtn.classList.remove('hidden');
+    if (skipBtn) skipBtn.textContent = 'تخطي والاستخدام فوراً';
     const langSeg = $('authLangSeg');
     if (langSeg) {
       const curL = (state.prefLang === 'ar' || state.prefLang === 'en') ? state.prefLang : 'both';
@@ -17007,9 +17175,7 @@
       const res = await SOCIAL.handleOAuthCallbackUrl(rawUrl);
       if (!res || !res.ok) return;
       const m = $('authModal');
-      const wasOnboardingOpen = Boolean(m && !m.classList.contains('hidden'));
-      const showNoorStep2 = isAndroid && wasOnboardingOpen && !isNoorAccountConnected();
-      if (m && !showNoorStep2) m.classList.add('hidden');
+      if (m) m.classList.add('hidden');
       if (SOCIAL.ensureMyProfileSynced) {
         await SOCIAL.ensureMyProfileSynced(buildCloudSyncExtra()).catch(() => {});
       }
@@ -17021,23 +17187,13 @@
           if (SOCIAL.syncProfileAndShelves) {
             SOCIAL.syncProfileAndShelves(buildCloudSyncExtra()).catch(() => {});
           }
-          if (showNoorStep2) {
-            openAuthModal();
-            KTB.toast('مرحباً ' + ((res.user && res.user.name) || '') + ' — يمكنك الآن ربط مكتبة نور أو المتابعة للتطبيق');
-          } else {
-            KTB.toast('مرحباً ' + ((res.user && res.user.name) || '') + ' — تمت استعادة مكتبتك بالكامل!');
-          }
+          KTB.toast('مرحباً ' + ((res.user && res.user.name) || '') + ' — تمت استعادة مكتبتك بالكامل!');
           if ($('socialModal') && !$('socialModal').classList.contains('hidden')) openSocialClub(_activeSocialTab || 'today');
           return;
         }
       }
       await SOCIAL.backupToCloud(buildCloudSyncExtra()).catch(() => {});
-      if (showNoorStep2) {
-        openAuthModal();
-        KTB.toast('تم تسجيل الدخول في مداد ✓ — اربط مكتبة نور بحساب Google أو اضغط المتابعة');
-      } else {
-        KTB.toast('تم تسجيل الدخول بحساب Google ومزامنة مكتبتك بنجاح');
-      }
+      KTB.toast('تم تسجيل الدخول بحساب Google ومزامنة مكتبتك بنجاح');
       if ($('socialModal') && !$('socialModal').classList.contains('hidden')) openSocialClub(_activeSocialTab || 'today');
     } catch (e) {
       KTB.toast('تعذر إتمام تسجيل الدخول: ' + ((e && e.message) || 'خطأ'));

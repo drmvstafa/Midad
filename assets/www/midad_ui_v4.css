@@ -449,13 +449,12 @@ body {
   flex: 1;
 }
 
-/* Top Bar — Clean Integrated Flow (No overlapping absolute cutoff) */
+/* Top Bar — GPU Auto-Hide on Scroll Down, Zero Layout Shift */
 .top-bar {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  flex-shrink: 0;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -467,11 +466,13 @@ body {
   border-bottom: none !important;
   box-shadow: none !important;
   z-index: 20;
+  will-change: transform, opacity;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, box-shadow 200ms ease;
 }
 .top-bar.top-bar-hidden {
-  transform: none !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  transform: translate3d(0, -108%, 0) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 .top-bar.scrolled {
   box-shadow: 0 6px 18px rgba(24, 25, 21, 0.06) !important;
@@ -484,18 +485,21 @@ body {
   height: 44px;
   background: var(--bg-control) !important;
   border: 1px solid var(--line) !important;
-  border-radius: var(--radius-btn) !important;
+  border-radius: 999px !important;
   padding: 0 12px !important;
   box-shadow: none !important;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 .omni-search:focus-within {
   background: var(--bg-surface) !important;
   border-color: var(--line2) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink-primary) 8%, transparent) !important;
 }
 .omni-search input {
   font-size: 13.5px;
   color: var(--ink-primary);
+  outline: none !important;
+  box-shadow: none !important;
 }
 .omni-search input::placeholder {
   color: var(--ink-secondary);
@@ -543,7 +547,7 @@ main#mainScroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 20px 124px !important;
+  padding: calc(var(--topbar-h, 66px) + 6px) 20px 124px !important;
 }
 
 /* Tablet Landscape / Wide Screen (>= 840px): Fixed-Feel RTL Start Vertical Rail */
@@ -667,7 +671,7 @@ main#mainScroll {
   }
 
   main#mainScroll {
-    padding: 4px 28px 118px !important;
+    padding: calc(var(--topbar-h, 72px) + 4px) 28px 118px !important;
   }
 
   /* Center Mini Audiobook Player neatly inside workspace column */
@@ -710,7 +714,7 @@ main#mainScroll {
     box-shadow: none !important;
   }
   main#mainScroll {
-    padding: 4px 16px calc(154px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(var(--topbar-h, 60px) + 6px) 16px calc(154px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #abMiniBar.ab-mini-bar {
     bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
@@ -961,37 +965,113 @@ main#mainScroll {
   font-weight: 600 !important;
 }
 
-/* Quiet Daily Literary Quote Strip */
+/* Expandable Daily Literary Quote Strip */
 #dailyQuoteStrip.daily-quote-strip {
   background: var(--bg-surface) !important;
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-quote) !important;
-  padding: 18px 24px !important;
+  padding: 14px 16px !important;
   margin-bottom: 14px !important;
   box-shadow: none !important;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+#dailyQuoteStrip.daily-quote-strip.dq-expanded {
+  border-color: var(--line2) !important;
+  background: var(--bg-surface) !important;
 }
 #dailyQuoteStrip .dq-inner {
-  justify-content: center;
-  gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#dailyQuoteStrip.dq-expanded .dq-inner {
+  align-items: flex-start;
 }
 #dailyQuoteStrip .dq-mark {
   color: var(--ink-muted);
+  margin-top: 2px;
+}
+#dailyQuoteStrip .dq-body {
+  flex: 1;
+  min-width: 0;
 }
 #dailyQuoteStrip .dq-text {
-  font-size: 16px !important;
+  font-size: 14.5px !important;
   font-weight: 700 !important;
-  line-height: 1.55 !important;
+  line-height: 1.58 !important;
   color: var(--ink-primary) !important;
-  text-align: center;
+  text-align: start;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: opacity 150ms ease;
+}
+#dailyQuoteStrip.dq-swap .dq-text,
+#dailyQuoteStrip.dq-swap .dq-meta-row {
+  opacity: 0.35;
+}
+#dailyQuoteStrip.dq-expanded .dq-text {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  line-height: 1.75 !important;
+}
+#dailyQuoteStrip .dq-meta-row {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+#dailyQuoteStrip.dq-expanded .dq-meta-row {
+  display: flex;
 }
 #dailyQuoteStrip .dq-author {
-  color: var(--ink-muted) !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
+  color: var(--ink-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+#dailyQuoteStrip .dq-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-control);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+}
+#dailyQuoteStrip .dq-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#dailyQuoteStrip .dq-expand-hint {
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
+}
+#dailyQuoteStrip.dq-expanded .dq-expand-hint {
+  transform: rotate(180deg);
+  color: var(--ink-primary);
 }
 #dailyQuoteStrip .dq-next-btn {
   background: var(--bg-control) !important;
   color: var(--ink-icon) !important;
+}
+#dailyQuoteStrip .dq-next-btn.spinning svg {
+  animation: dqSpin 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dqSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Category Filter Strip */
@@ -1208,6 +1288,73 @@ main#mainScroll {
   padding: 10px 12px !important;
   margin-bottom: 14px;
 }
+#searchEmpty.search-empty-hub {
+  padding: 16px 14px 18px !important;
+  gap: 16px !important;
+}
+#searchEmpty .search-hub-head,
+#searchEmpty .search-prompts-label {
+  padding-inline: 2px;
+}
+.genres-directory-col {
+  padding: 16px 14px !important;
+  gap: 14px !important;
+}
+.genres-directory-col .genre-dir-head {
+  padding-inline: 2px;
+  margin-bottom: 6px;
+}
+.genres-directory-col .genre-search-pill {
+  border-radius: 999px !important;
+  margin-bottom: 0 !important;
+}
+.genres-directory-col .genre-search-pill input:focus,
+.genres-directory-col .genre-search-pill input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.genres-directory-col .genre-list-rows {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  gap: 8px;
+  overflow: visible !important;
+}
+@media (min-width: 720px) {
+  .genres-directory-col .genre-list-rows {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+.genre-list-row {
+  text-align: start !important;
+  padding: 13px 14px !important;
+}
+.genre-list-row .genre-row-main {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+.genres-directory-col .genre-fav-chips {
+  justify-content: flex-start !important;
+  padding-inline: 0 !important;
+}
+.lib-toolbar {
+  padding: 10px 12px !important;
+}
+.search-adv-panel {
+  padding: 10px !important;
+}
+.genre-spotlight-head,
+.sec-head {
+  padding-inline: 2px;
+}
 
 .genres-main-title,
 .saved-clean-head h3,
@@ -1304,11 +1451,18 @@ main#mainScroll {
 }
 
 .toast {
-  background: var(--ink-primary) !important;
-  color: var(--bg-surface) !important;
+  background: rgba(24, 26, 30, 0.92) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
   border-radius: var(--radius-pill) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24) !important;
-  font-weight: 600;
+  padding: 7px 14px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24) !important;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: min(88vw, 380px) !important;
+  pointer-events: none;
 }
 
 /* Book Detail Modal Opens From the Top */

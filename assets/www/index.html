@@ -36,8 +36,8 @@
 <link rel="icon" type="image/png" href="icon.png?v=41">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=41">
 <link rel="manifest" href="manifest.webmanifest?v=41">
-<link rel="stylesheet" href="app.css?v=50">
-<link rel="stylesheet" href="midad_ui_v4.css?v=1">
+<link rel="stylesheet" href="app.css?v=52">
+<link rel="stylesheet" href="midad_ui_v4.css?v=4">
 </head>
 <body>
 <div id="appSplash" class="app-splash" aria-hidden="true">
@@ -79,9 +79,6 @@
         </button>
         <input id="q" type="search" placeholder="ابحث عن كتاب أو مؤلف..." enterkeyhint="search">
         <span id="qSpin" class="spin hidden"></span>
-        <button type="button" id="qClear" class="icon-btn sm hidden" title="مسح">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
       </form>
 
       <div class="top-actions">
@@ -1199,17 +1196,6 @@
         <li>✓ متابعة الورد اليومي للأصدقاء ومكتباتهم وتشجيعهم</li>
         <li>✓ يمكنك التخطي الآن والربط لاحقاً في أي وقت من الإعدادات</li>
       </ul>
-      <div id="authNoorBox" class="auth-noor-card hidden">
-        <div class="auth-noor-head">
-          <strong>حساب مكتبة نور</strong>
-          <span id="authNoorStatusBadge" class="auth-noor-badge">اختياري • تحميل فوري ⚡</span>
-        </div>
-        <div class="auth-noor-desc">سجّل مرة واحدة بحسابك في مكتبة نور (بالبريد أو Google) لحفظ الجلسة وتفعيل التحميل المباشر وتخطي المؤقت تلقائياً.</div>
-        <button type="button" id="btnAuthNoorGoogle" class="auth-noor-google-btn">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.12 7.12 0 0 1 4.9 12c0-.79.14-1.55.37-2.28V6.62H1.26a12 12 0 0 0 0 10.76l4.01-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.62l4.01 3.1C6.22 6.87 8.87 4.76 12 4.76z"/></svg>
-          <span id="btnAuthNoorGoogleTxt">تسجيل الدخول لمكتبة نور ⚡</span>
-        </button>
-      </div>
       <div id="authLangBox" class="auth-lang-box">
         <div class="auth-lang-title">ما لغة الكتب التي تفضّلها؟</div>
         <div class="seg-row auth-lang-seg" id="authLangSeg" role="radiogroup" aria-label="تفضيل لغة الكتب">
@@ -1244,13 +1230,13 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="bridge.js?v=49"></script>
+<script src="bridge.js?v=50"></script>
 <script src="catalog.js?v=44"></script>
 <script src="sources.js?v=57"></script>
 <script src="recommender.js?v=37"></script>
 <script src="reading_habit.js?v=38"></script>
 <script src="social_club.js?v=38"></script>
-<script src="app.js?v=67"></script>
+<script src="app.js?v=69"></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
   window.addEventListener('load', function () {

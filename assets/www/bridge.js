@@ -436,14 +436,19 @@
     const el = document.getElementById('toast');
     if (el) {
       el.textContent = msg;
-      el.classList.remove('hidden', 'toast-pop');
+      clearTimeout(el._t);
+      clearTimeout(el._hideT);
+      el.classList.remove('hidden', 'toast-pop', 'toast-out');
       void el.offsetWidth;
       el.classList.add('toast-pop');
-      clearTimeout(el._t);
       el._t = setTimeout(() => {
-        el.classList.add('hidden');
         el.classList.remove('toast-pop');
-      }, 2600);
+        el.classList.add('toast-out');
+        el._hideT = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('toast-out');
+        }, 160);
+      }, 1700);
     } else if (N) {
       N.toast(msg);
     }
