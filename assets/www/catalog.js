@@ -31345,9 +31345,28 @@
               }
             }, 0);
           }))
-      : fetch('./catalog_vault.json').then((res) => {
-          if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
-          return res.json();
+      : fetch('./catalog_vault.json').then(async (res) => {
+          if (res && res.ok) return res.json();
+          const mRes = await fetch('./catalog_vault_manifest.json');
+          if (!mRes || !mRes.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+          const manifest = await mRes.json();
+          const parts = Array.isArray(manifest && manifest.parts) ? manifest.parts : [];
+          if (!parts.length) throw new Error('empty_vault_manifest');
+          const loaded = await Promise.all(parts.map((p) => fetch('./' + p).then((pr) => {
+            if (!pr || !pr.ok) throw new Error('HTTP ' + (pr ? pr.status : 0));
+            return pr.json();
+          })));
+          const combinedRows = [];
+          let cats = null;
+          let subCats = null;
+          for (const chunk of loaded) {
+            if (!cats && Array.isArray(chunk && chunk.cats)) cats = chunk.cats;
+            if (!subCats && chunk && chunk.subCats) subCats = chunk.subCats;
+            if (Array.isArray(chunk && chunk.rows)) {
+              for (let k = 0; k < chunk.rows.length; k++) combinedRows.push(chunk.rows[k]);
+            }
+          }
+          return { cats, subCats, rows: combinedRows };
         });
     _vaultPromise = rawLoader
       .then(async (data) => {

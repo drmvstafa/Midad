@@ -7,6 +7,8 @@
         <domain includeSubdomains="true">githubusercontent.com</domain>
         <domain includeSubdomains="true">googleapis.com</domain>
         <domain includeSubdomains="true">accounts.google.com</domain>
+        <domain includeSubdomains="true">pages.dev</domain>
+        <domain includeSubdomains="true">vercel.app</domain>
         <domain includeSubdomains="true">telegram.org</domain>
         <domain includeSubdomains="true">telegra.ph</domain>
     </domain-config>

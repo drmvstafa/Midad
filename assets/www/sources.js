@@ -10660,10 +10660,10 @@ window.KOTOB_SOURCES = (function () {
     const iaToks = normAudioMatchText(query).split(/\s+/).filter(w => w.length >= 2).slice(0, 4);
     const iaExpr = isAr
       ? 'mediatype:(audio) AND (' + iaToks.map(w => '"' + w + '"').join(' AND ') + ') AND -subject:(quran OR tafsir)'
-      : 'mediatype:(audio) AND (collection:(librivoxaudio OR audio_bookspoetry OR opensource_audio) OR subject:(audiobooks OR audiobook)) AND title:("' + query.replace(/"/g, '') + '")';
+      : 'mediatype:(audio) AND (collection:(librivoxaudio OR audio_bookspoetry OR opensource_audio) OR subject:(audiobooks OR audiobook)) AND (title:("' + query.replace(/"/g, '') + '") OR creator:("' + query.replace(/"/g, '') + '"))';
     tasks.push(withTimeout(
       KTB.http('https://archive.org/advancedsearch.php?q=' + encodeURIComponent(iaExpr)
-        + '&fl[]=identifier,title,creator,downloads,description&sort[]=downloads+desc&rows=10&output=json', { timeoutMs: 4200, signal: o.signal }),
+        + '&fl[]=identifier,title,creator,downloads,description,collection&sort[]=downloads+desc&rows=12&output=json', { timeoutMs: 4200, signal: o.signal }),
       4600,
       null
     ).then((r) => {
@@ -10674,16 +10674,18 @@ window.KOTOB_SOURCES = (function () {
           const title = stripTags(Array.isArray(d.title) ? d.title[0] : d.title);
           if (!title || /تكبيرات|مصحف|تلاوة|قرآن|أذان|quran/i.test(title)) continue;
           const creator = stripTags(Array.isArray(d.creator) ? d.creator[0] : (d.creator || ''));
+          const cols = Array.isArray(d.collection) ? d.collection : [d.collection || ''];
+          const isLv = cols.some(c => /librivox/i.test(String(c || '')));
           const parsed = extractAudioBookPart(title, '');
           addToGroupOrList({
             id: 'ab_ia_' + String(d.identifier),
             title,
-            author: creator || 'الأرشيف الصوتي',
+            author: creator || (isLv ? 'LibriVox' : 'الأرشيف الصوتي'),
             lang: isArabicText(title) ? 'ar' : 'en',
             cat: 'audiobooks',
             audioKind: parsed.isSummary ? 'summary' : 'book',
             licenseType: 'free_open',
-            source: 'الأرشيف المسموع',
+            source: isLv ? 'LibriVox العالمية' : 'الأرشيف المسموع',
             audioType: 'archive',
             iaId: String(d.identifier),
             cover: 'https://archive.org/services/img/' + encodeURIComponent(String(d.identifier)),
@@ -10697,14 +10699,9 @@ window.KOTOB_SOURCES = (function () {
     // 4. LibriVox Open Audiobook JSON API (Full multi-chapter books)
     const lvQuery = !isAr ? query : (o.altTitle ? cleanSearchTitle(o.altTitle, '') : '');
     if (lvQuery && lvQuery.length >= 2) {
-      tasks.push(withTimeout(
-        KTB.http('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&limit=8&title=' + encodeURIComponent(lvQuery), { timeoutMs: 4200, signal: o.signal }),
-        4600,
-        null
-      ).then((r) => {
-        if (!r || r.code !== 200 || !r.body) return;
+      const pushLibriVoxBooks = (body) => {
         try {
-          for (const bk of (JSON.parse(r.body).books || [])) {
+          for (const bk of (JSON.parse(body).books || [])) {
             if (!bk || !bk.id || !bk.title) continue;
             const authors = Array.isArray(bk.authors) ? bk.authors.map(a => ((a.first_name || '') + ' ' + (a.last_name || '')).trim()).filter(Boolean).join(', ') : '';
             const iaM = String(bk.url_iarchive || '').match(/archive\.org\/details\/([^/?#]+)/i);
@@ -10737,7 +10734,25 @@ window.KOTOB_SOURCES = (function () {
             });
           }
         } catch (_) { }
+      };
+      tasks.push(withTimeout(
+        KTB.http('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&limit=12&title=%5E' + encodeURIComponent(lvQuery), { timeoutMs: 4200, signal: o.signal }),
+        4600,
+        null
+      ).then((r) => {
+        if (r && r.code === 200 && r.body) pushLibriVoxBooks(r.body);
       }));
+      const lvWords = lvQuery.trim().split(/\s+/).filter(Boolean);
+      const authorTok = lvWords.length >= 1 && lvWords.length <= 3 ? lvWords[lvWords.length - 1] : '';
+      if (authorTok && authorTok.length >= 3) {
+        tasks.push(withTimeout(
+          KTB.http('https://librivox.org/api/feed/audiobooks/?format=json&extended=1&limit=8&author=' + encodeURIComponent(authorTok), { timeoutMs: 4200, signal: o.signal }),
+          4600,
+          null
+        ).then((r) => {
+          if (r && r.code === 200 && r.body) pushLibriVoxBooks(r.body);
+        }));
+      }
     }
 
     // 5. Official Apple Books Audiobooks Discovery API (Licensed Store — returns preview + official store link cleanly separated)

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4b6557">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@
 <link rel="icon" type="image/png" href="icon.png?v=41">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=41">
 <link rel="manifest" href="manifest.webmanifest?v=41">
-<link rel="stylesheet" href="app.css?v=52">
+<link rel="stylesheet" href="app.css?v=53">
 <link rel="stylesheet" href="midad_ui_v4.css?v=4">
 </head>
 <body>
@@ -799,7 +799,7 @@
       <div class="about-card">
         <img class="about-crest" src="icon.png?v=41" alt="Midad">
         <div class="about-app-name">Midad — مداد</div>
-        <div class="about-ver-pill" id="aboutVerPill">الإصدار الحالي: v4.0</div>
+        <div class="about-ver-pill" id="aboutVerPill">الإصدار الحالي: v4.5</div>
         <p class="about-dev-line" dir="ltr">Developed by <strong>Mostafa Mostafa</strong></p>
         <div class="about-links" dir="ltr">
           <button type="button" id="aboutCheckUpdateBtn" class="about-link-btn">
@@ -1230,13 +1230,14 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="bridge.js?v=50"></script>
+<script src="shared_utils.js?v=40"></script>
+<script src="bridge.js?v=51"></script>
 <script src="catalog.js?v=44"></script>
-<script src="sources.js?v=57"></script>
+<script src="sources.js?v=58"></script>
 <script src="recommender.js?v=37"></script>
 <script src="reading_habit.js?v=38"></script>
-<script src="social_club.js?v=38"></script>
-<script src="app.js?v=69"></script>
+<script src="social_club.js?v=39"></script>
+<script src="app.js?v=71"></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
   window.addEventListener('load', function () {

@@ -1291,7 +1291,7 @@
       const uid = sess.user.id;
       const [fRows, rawCheers] = await Promise.all([
         sbFetch('/rest/v1/midad_friendships?or=(requester_id.eq.' + encodeURIComponent(uid) + ',addressee_id.eq.' + encodeURIComponent(uid) + ')&status=eq.accepted&select=id,requester_id,addressee_id,status'),
-        sbFetch('/rest/v1/midad_cheers?to_user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=15').catch(() => []),
+        sbFetch('/rest/v1/midad_cheers?to_user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=15&select=id,from_user_id,to_user_id,kind,message,created_at').catch(() => []),
       ]);
       const friendIds = Array.from(new Set(
         (fRows || [])
@@ -1302,7 +1302,7 @@
       if (friendIds.length) {
         const inList = friendIds.map(x => encodeURIComponent(x)).join(',');
         const [profiles, shelves] = await Promise.all([
-          sbFetch('/rest/v1/midad_profiles?id=in.(' + inList + ')'),
+          sbFetch('/rest/v1/midad_profiles?id=in.(' + inList + ')&select=id,friend_code,display_name,avatar_url,daily_goal,today_date,today_pages,week_pages,streak,current_book_title,current_book_pct,share_library'),
           sbFetch('/rest/v1/midad_shelves?user_id=in.(' + inList + ')').catch(() => []),
         ]);
         const shelvesByUser = new Map();
@@ -1372,7 +1372,7 @@
       return { unreadCount: 0, newlyArrived: [], allCheers: [] };
     }
     const uid = sess.user.id;
-    const rawCheers = await sbFetch('/rest/v1/midad_cheers?to_user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=12').catch(() => null);
+    const rawCheers = await sbFetch('/rest/v1/midad_cheers?to_user_id=eq.' + encodeURIComponent(uid) + '&order=created_at.desc&limit=12&select=id,from_user_id,to_user_id,kind,message,created_at').catch(() => null);
     if (!Array.isArray(rawCheers)) return { unreadCount: 0, newlyArrived: [], allCheers: [] };
 
     const senderIds = Array.from(new Set(rawCheers.map(c => c && c.from_user_id).filter(Boolean)));
@@ -1467,7 +1467,7 @@
     }
 
     try {
-      const rows = await sbFetch('/rest/v1/midad_profiles?friend_code=eq.' + encodeURIComponent(code) + '&limit=1');
+      const rows = await sbFetch('/rest/v1/midad_profiles?friend_code=eq.' + encodeURIComponent(code) + '&limit=1&select=id,friend_code,display_name,avatar_url');
       if (!Array.isArray(rows) || !rows.length || !rows[0]) {
         return {
           ok: false,

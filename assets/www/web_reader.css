@@ -308,8 +308,13 @@ mark.mwr-hl {
   background: var(--mwr-btn);
   color: var(--mwr-fg);
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--font-reading, "Amiri", "Noto Naskh Arabic", inherit);
   font-size: 13px;
+}
+
+:where(.mwr-overlay button, .mwr-overlay input, .mwr-overlay select):focus-visible {
+  outline: 2px solid var(--mwr-acc, #059669);
+  outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

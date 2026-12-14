@@ -105,14 +105,13 @@
     try { fn(JSON.parse(raw)); } catch (_) { fn({ code: 0, body: raw }); }
   }
 
-  async function http(url, opts) {
-    const o = opts || {};
-    const method = (o.method || 'GET').toUpperCase();
-    const payload = o.payload != null ? String(o.payload) : '';
-    const headersJson = o.headers ? JSON.stringify(o.headers) : '';
-    const timeoutMs = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : (N ? 0 : 4500);
-    const tag = o.tag ? String(o.tag) : '';
+  const httpInFlight = new Map();
+  const httpGetCache = new Map();
+  const HTTP_CACHE_MAX = 80;
+  const HTTP_CACHE_TTL_MS = 45000;
+  const HTTP_CACHE_MAX_BYTES = 350000;
 
+  function httpCore(url, o, method, payload, headersJson, timeoutMs, tag) {
     if (N) {
       const prio = o.priority === 'urgent' ? -1 : ((o.priority === 'high' || tag === 'search' || tag === 'modal') ? 0 : ((o.priority === 'low' || tag === 'cover') ? 2 : 1));
       return new Promise((resolve) => {
@@ -282,6 +281,78 @@
       webQueue.push(qEntry);
       pumpWebQueue();
     });
+  }
+
+  async function http(url, opts) {
+    const o = opts || {};
+    const method = (o.method || 'GET').toUpperCase();
+    const payload = o.payload != null ? String(o.payload) : '';
+    const headersJson = o.headers ? JSON.stringify(o.headers) : '';
+    const timeoutMs = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : (N ? 0 : 4500);
+    const tag = o.tag ? String(o.tag) : '';
+    const hdrObj = o.headers || {};
+    const hasAuthHdr = Boolean(hdrObj.Authorization || hdrObj.authorization || hdrObj.Cookie || hdrObj.cookie);
+    const canDedupeGet = method === 'GET' && !o.noCache && !o.noDedupe && !payload && !hasAuthHdr && !String(url).includes('.supabase.co/');
+
+    if (!canDedupeGet) {
+      return httpCore(url, o, method, payload, headersJson, timeoutMs, tag);
+    }
+
+    const dedupeKey = url + '|' + headersJson;
+    const cached = httpGetCache.get(dedupeKey);
+    if (cached && (Date.now() - cached.at) < HTTP_CACHE_TTL_MS) {
+      return Object.assign({}, cached.res);
+    }
+    if (cached) httpGetCache.delete(dedupeKey);
+
+    const wrapWithSignal = (p) => {
+      if (!o.signal) return p.then(r => Object.assign({}, r));
+      if (o.signal.aborted) return Promise.resolve({ code: 0, error: 'aborted', body: '' });
+      return new Promise((resolve) => {
+        let doneFlag = false;
+        const onAb = () => {
+          if (doneFlag) return;
+          doneFlag = true;
+          resolve({ code: 0, error: 'aborted', body: '' });
+        };
+        o.signal.addEventListener('abort', onAb, { once: true });
+        p.then((r) => {
+          if (doneFlag) return;
+          doneFlag = true;
+          try { o.signal.removeEventListener('abort', onAb); } catch (_) {}
+          resolve(Object.assign({}, r));
+        }, () => {
+          if (doneFlag) return;
+          doneFlag = true;
+          try { o.signal.removeEventListener('abort', onAb); } catch (_) {}
+          resolve({ code: 0, error: 'failed', body: '' });
+        });
+      });
+    };
+
+    const existing = httpInFlight.get(dedupeKey);
+    if (existing) {
+      return wrapWithSignal(existing);
+    }
+
+    const sharedOpts = Object.assign({}, o, { signal: null });
+    const reqPromise = httpCore(url, sharedOpts, method, payload, headersJson, timeoutMs, tag).then((res) => {
+      if (res && res.code === 200 && typeof res.body === 'string' && res.body.length > 0 && res.body.length <= HTTP_CACHE_MAX_BYTES) {
+        if (httpGetCache.size >= HTTP_CACHE_MAX) {
+          const oldest = httpGetCache.keys().next().value;
+          if (oldest !== undefined) httpGetCache.delete(oldest);
+        }
+        httpGetCache.set(dedupeKey, { at: Date.now(), res });
+      }
+      return res;
+    }).finally(() => {
+      if (httpInFlight.get(dedupeKey) === reqPromise) {
+        httpInFlight.delete(dedupeKey);
+      }
+    });
+
+    httpInFlight.set(dedupeKey, reqPromise);
+    return wrapWithSignal(reqPromise);
   }
 
   async function solveWeb(url, mode, script) {
@@ -836,9 +907,9 @@
       } catch (_) { }
     }
     if (N && N.version) {
-      try { return { versionCode: 14, versionName: String(N.version() || '3.8'), packageName: 'com.kotob.pro', canInstall: true }; } catch (_) { }
+      try { return { versionCode: 16, versionName: String(N.version() || '4.5'), packageName: 'com.kotob.pro', canInstall: true }; } catch (_) { }
     }
-    return { versionCode: 14, versionName: '3.8', packageName: 'web', canInstall: false };
+    return { versionCode: 16, versionName: '4.5', packageName: 'web', canInstall: false };
   }
 
   function syncSocialAuth(payload) {

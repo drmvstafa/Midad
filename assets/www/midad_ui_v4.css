@@ -47,6 +47,7 @@
   --radius-btn: 13px;
   --radius-pill: 30px;
   --font-main: "Noto Kufi Arabic", "Cairo", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-reading: "Amiri", "Noto Naskh Arabic", "Cairo", Georgia, serif;
 
   /* HeroUI v3 Semantic Tokens */
   --background: var(--bg-page);
@@ -1523,13 +1524,13 @@ main#mainScroll {
   margin-bottom: 8px;
 }
 .auth-lang-seg {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
 }
 .auth-lang-seg button {
-  font-size: 12px !important;
-  padding: 8px 6px !important;
+  font-size: 12px;
+  padding: 8px 6px;
   white-space: nowrap;
 }
 #csLangGrid .cs-lang-card > div,
@@ -1542,12 +1543,18 @@ main#mainScroll {
 }
 @media (max-width: 440px) {
   .detail-quick-pills-row {
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 6px !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
   }
   .compact-shelf-pill .gr-split-main {
-    padding-inline: 10px !important;
-    font-size: 12px !important;
+    padding-inline: 10px;
+    font-size: 12px;
   }
+}
+
+/* Keyboard Focus Accessibility Ring */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--focus, #4b6557);
+  outline-offset: 2px;
 }

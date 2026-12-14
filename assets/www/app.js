@@ -652,6 +652,7 @@
   }
 
   function esc(s) {
+    if (window.MidadUtils && window.MidadUtils.esc) return window.MidadUtils.esc(s);
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
@@ -1398,6 +1399,19 @@
       triggerNavSweep();
     }
     state.tab = tab;
+    const qInput = $('q');
+    if (qInput) {
+      qInput.placeholder = tab === 'audiobooks'
+        ? 'ابحث عن كتاب صوتي أو كاتب...'
+        : 'ابحث عن كتاب أو مؤلف...';
+      if (tab === 'audiobooks') {
+        qInput.value = state.abQuery || '';
+        if (typeof hideRecentBar === 'function') hideRecentBar();
+        if (typeof hideSearchSuggest === 'function') hideSearchSuggest();
+      } else if (prevTab === 'audiobooks') {
+        qInput.value = state.searchQuery || '';
+      }
+    }
     if (changed && tab !== 'home' && KTB.pushNavGuard) {
       KTB.pushNavGuard('tab:' + tab);
     }
@@ -4499,7 +4513,7 @@
         }
       });
       renderSuggestDom(box, finalCorr, mergedItems);
-    }, 220);
+    }, 280);
   }
 
   function showRecentBar() {
@@ -6585,15 +6599,20 @@
             + '</div>';
           const serSearchEl = $('seriesDirSearch');
           if (serSearchEl) {
+            let _serSearchTimer = null;
             serSearchEl.oninput = () => {
-              state.discSeriesQuery = serSearchEl.value || '';
-              state.discSeriesLimit = 36;
-              renderDiscover(false);
-              const refocused = $('seriesDirSearch');
-              if (refocused) {
-                refocused.focus();
-                try { refocused.setSelectionRange(refocused.value.length, refocused.value.length); } catch (_) { }
-              }
+              const v = serSearchEl.value || '';
+              clearTimeout(_serSearchTimer);
+              _serSearchTimer = setTimeout(() => {
+                state.discSeriesQuery = v;
+                state.discSeriesLimit = 36;
+                renderDiscover(false);
+                const refocused = $('seriesDirSearch');
+                if (refocused) {
+                  refocused.focus();
+                  try { refocused.setSelectionRange(refocused.value.length, refocused.value.length); } catch (_) { }
+                }
+              }, 140);
             };
           }
           catCardsStrip.querySelectorAll('[data-ser-group]').forEach(btn => {
@@ -7589,9 +7608,13 @@
     }
     const innerSearch = $('authorInnerSearch');
     if (innerSearch) {
+      let _authorInnerTimer = null;
       innerSearch.oninput = () => {
-        innerQuery = String(innerSearch.value || '').trim();
-        renderAuthorView();
+        clearTimeout(_authorInnerTimer);
+        _authorInnerTimer = setTimeout(() => {
+          innerQuery = String(innerSearch.value || '').trim();
+          renderAuthorView();
+        }, 140);
       };
     }
 
@@ -8571,7 +8594,7 @@
           const [c1, c2] = coverColors(b.title, b.cat, isAr);
           return '<div class="lib-folder-mini" style="background:linear-gradient(155deg,' + c1 + ',' + c2 + ')">'
             + '<span>' + esc(String(b.title || '').slice(0, 14)) + '</span>'
-            + (b.cover ? '<img src="' + esc(b.cover) + '" alt="" onload="window.__midadImgLoad(this)" onerror="this.remove()">' : '')
+            + (b.cover ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy" decoding="async" onload="window.__midadImgLoad(this)" onerror="this.remove()">' : '')
             + '</div>';
         }).join('')
         + '</div>';
@@ -8618,7 +8641,7 @@
         return '<article class="lib-card compact ' + (g.versions.length > 1 ? 'has-multi' : '') + '" data-lib-group="' + esc(g.key) + '">'
           + '<div class="lib-compact-cover">'
           + '<div class="lib-thumb-mono' + (isAr ? ' ar-cover' : '') + '" style="--c1:' + c1 + ';--c2:' + c2 + '">' + coverInnerHtml({ title: g.title, author: g.author || '', cat: g.cat || '', lang: isAr ? 'ar' : 'en' }) + '</div>'
-          + (g.cover ? '<img src="' + esc(g.cover) + '" alt="" style="opacity:0;transition:opacity .15s" onload="window.__midadImgLoad(this)" onerror="this.remove()">' : '')
+          + (g.cover ? '<img src="' + esc(g.cover) + '" alt="" loading="lazy" decoding="async" style="opacity:0;transition:opacity .15s" onload="window.__midadImgLoad(this)" onerror="this.remove()">' : '')
           + (liked ? '<span class="lib-compact-fav" title="في المفضلة">' + SVG.heartFill + '</span>' : '')
           + '</div>'
           + '<div class="lib-compact-title">' + esc(g.title) + '</div>'
@@ -8628,7 +8651,7 @@
       const thumbHtml =
         '<div class="lib-thumb">'
         + '<div class="lib-thumb-mono' + (isAr ? ' ar-cover' : '') + '" style="--c1:' + c1 + ';--c2:' + c2 + '">' + coverInnerHtml({ title: g.title, author: g.author || '', cat: g.cat || '', lang: isAr ? 'ar' : 'en' }) + '</div>'
-        + (g.cover ? '<img src="' + esc(g.cover) + '" alt="" style="opacity:0;transition:opacity .15s" onload="window.__midadImgLoad(this)" onerror="this.remove()">' : '')
+        + (g.cover ? '<img src="' + esc(g.cover) + '" alt="" loading="lazy" decoding="async" style="opacity:0;transition:opacity .15s" onload="window.__midadImgLoad(this)" onerror="this.remove()">' : '')
         + '</div>';
 
       let editionsHtml = '';
@@ -8723,7 +8746,11 @@
         });
       };
 
-      filterInput.oninput = renderPickList;
+      let _pickFilterTimer = null;
+      filterInput.oninput = () => {
+        clearTimeout(_pickFilterTimer);
+        _pickFilterTimer = setTimeout(renderPickList, 140);
+      };
       renderPickList();
       modal.classList.remove('hidden');
       setTimeout(() => nameInput.focus(), 60);
@@ -8742,7 +8769,7 @@
           assignBookKeysToFolder(existing.id, chosenKeys, true);
           KTB.toast('تم تحديث مجلد «' + name + '» (' + chosenKeys.length + ' كتاب)');
         } else {
-          const newId = 'fld_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const newId = window.MidadUtils ? window.MidadUtils.secureId('fld') : ('fld_' + Date.now().toString(36));
           state.libFolders = [{ id: newId, name, bookKeys: [], createdAt: Date.now() }, ...(state.libFolders || [])];
           assignBookKeysToFolder(newId, chosenKeys, true);
           KTB.toast('تم إنشاء مجلد «' + name + '» (' + chosenKeys.length + ' كتاب)');
@@ -9978,7 +10005,8 @@
     const initObj = (initialLink && typeof initialLink === 'object') ? initialLink : (initialLink ? { url: String(initialLink) } : null);
     const rawEntryUrl = (initObj && (initObj.episodeViewerUrl || initObj.readUrl || initObj.url)) || book.url || ('https://midad-comic/' + (book.id || 'item'));
     const csUri = 'comicstream://' + rawEntryUrl;
-    saveCloudBookToLibrary(book, csUri, 'cs_' + (book.id || Math.random().toString(36).slice(2, 9)));
+    const csKey = book.id ? ('cs_' + book.id) : (window.MidadUtils ? window.MidadUtils.secureId('cs') : ('cs_' + Date.now().toString(36)));
+    saveCloudBookToLibrary(book, csUri, csKey);
     saveDlBookMeta(book, csUri);
 
     state.activeScribdBook = book;
@@ -10426,7 +10454,7 @@
       openComicInAppReader(book, initArg, state.currentModalLinks);
       return;
     }
-    const fakeKey = 'web_' + (book.id || Math.random().toString(36).slice(2, 9));
+    const fakeKey = book.id ? ('web_' + book.id) : (window.MidadUtils ? window.MidadUtils.secureId('web') : ('web_' + Date.now().toString(36)));
     const isWtUrl = /webtoons\.com/i.test(rawUrl);
     const webUri = (isWtUrl ? 'webtoon://' : 'webreader://') + rawUrl;
     saveCloudBookToLibrary(book, webUri, fakeKey);
@@ -12595,7 +12623,7 @@
     ).join('');
     const authSt = SOCIAL ? SOCIAL.getAuthState() : { signedIn: false, displayName: 'قارئ مداد' };
     const sr = Number(localStorage.getItem('wq_app_user_rating') || 0);
-    const verName = (KTB.getAppVersionInfo ? KTB.getAppVersionInfo().versionName : '3.5');
+    const verName = (KTB.getAppVersionInfo ? KTB.getAppVersionInfo().versionName : '4.5');
 
     const themeHeaderHtml =
       '<div class="set-theme-header">'
@@ -14809,6 +14837,8 @@
     const q = String(rawQ || '').trim();
     state.abQuery = q;
     state.abLimit = 48;
+    if (state.tab === 'audiobooks' && $('q') && $('q').value.trim() !== q) $('q').value = q;
+    if ($('abSearchInput') && $('abSearchInput').value.trim() !== q) $('abSearchInput').value = q;
     if ($('abSearchClear')) $('abSearchClear').classList.toggle('hidden', !q);
     if (!q) {
       state.abSearchResults = [];
@@ -14816,7 +14846,11 @@
       renderAudiobooks();
       return;
     }
-    const langOpt = state.abLang === 'all' ? '' : state.abLang;
+    const qIsAr = /[\u0600-\u06FF]/.test(q);
+    if ((!qIsAr && state.abCat === 'ar') || ['fiction', 'self_dev', 'science_med', 'latest', 'popular', 'offline_quick'].includes(state.abCat)) {
+      state.abCat = 'all';
+    }
+    const langOpt = qIsAr ? (state.abLang === 'all' ? '' : state.abLang) : '';
     const localHits = (CATS && typeof CATS.searchAudiobooksCatalog === 'function')
       ? CATS.searchAudiobooksCatalog(q, { limit: 60, lang: langOpt })
       : [];
@@ -14910,6 +14944,7 @@
     if ($('abSearchInput')) {
       $('abSearchInput').oninput = () => {
         const val = $('abSearchInput').value.trim();
+        if (state.tab === 'audiobooks' && $('q')) $('q').value = $('abSearchInput').value;
         if ($('abSearchClear')) $('abSearchClear').classList.toggle('hidden', !val);
         if (!val && state.abQuery) runAudiobookSearch('');
       };
@@ -14917,6 +14952,7 @@
     if ($('abSearchClear')) {
       $('abSearchClear').onclick = () => {
         if ($('abSearchInput')) $('abSearchInput').value = '';
+        if (state.tab === 'audiobooks' && $('q')) $('q').value = '';
         runAudiobookSearch('');
       };
     }
@@ -15068,15 +15104,37 @@
       const tb = document.querySelector('.top-bar');
       if (tb) tb.classList.remove('top-bar-hidden');
     };
-    $('searchForm').onsubmit = (e) => { e.preventDefault(); revealTopBar(); hideRecentBar(); hideSearchSuggest(); runSearch(); };
+    $('searchForm').onsubmit = (e) => {
+      e.preventDefault();
+      revealTopBar();
+      hideRecentBar();
+      hideSearchSuggest();
+      if (state.tab === 'audiobooks') {
+        const qv = $('q') ? $('q').value.trim() : '';
+        if ($('abSearchInput')) $('abSearchInput').value = qv;
+        runAudiobookSearch(qv);
+        return;
+      }
+      runSearch();
+    };
     $('q').onfocus = () => {
       revealTopBar();
+      if (state.tab === 'audiobooks') {
+        hideRecentBar();
+        hideSearchSuggest();
+        return;
+      }
       const v = $('q').value.trim();
       if (v.length >= 2) triggerLiveSuggest(v);
       else showRecentBar();
     };
     $('q').onclick = () => {
       revealTopBar();
+      if (state.tab === 'audiobooks') {
+        hideRecentBar();
+        hideSearchSuggest();
+        return;
+      }
       const v = $('q').value.trim();
       if (v.length >= 2) triggerLiveSuggest(v);
       else showRecentBar();
@@ -15105,6 +15163,14 @@
       revealTopBar();
       const val = $('q').value;
       if ($('qClear')) $('qClear').classList.toggle('hidden', !val);
+      if (state.tab === 'audiobooks') {
+        if ($('abSearchInput')) $('abSearchInput').value = val;
+        if ($('abSearchClear')) $('abSearchClear').classList.toggle('hidden', !val.trim());
+        hideRecentBar();
+        hideSearchSuggest();
+        if (!val.trim() && state.abQuery) runAudiobookSearch('');
+        return;
+      }
       if (!val.trim() && state.searchQuery) {
         hideSearchSuggest();
         state.searchQuery = '';
@@ -15116,7 +15182,7 @@
         renderQuickPrompts();
       }
       if (_qInputTimer) clearTimeout(_qInputTimer);
-      _qInputTimer = setTimeout(() => triggerLiveSuggest(val), 85);
+      _qInputTimer = setTimeout(() => triggerLiveSuggest(val), 150);
     };
     document.addEventListener('pointerdown', (e) => {
       const bar = $('recentSearches');
@@ -15356,9 +15422,14 @@
     }
 
     if ($('libSearchInput')) {
+      let _libSearchTimer = null;
       $('libSearchInput').addEventListener('input', (e) => {
-        state.libQuery = e.target.value || '';
-        renderDownloads();
+        const nextVal = e.target.value || '';
+        clearTimeout(_libSearchTimer);
+        _libSearchTimer = setTimeout(() => {
+          state.libQuery = nextVal;
+          renderDownloads();
+        }, 140);
       });
     }
     if ($('libSortSelect')) {
@@ -16282,9 +16353,13 @@
       $('csCatToggleBtn').onclick = () => setCatsCollapsed(!catsCollapsed);
     }
     if ($('csBookSearch')) {
+      let _csSearchTimer = null;
       $('csBookSearch').value = '';
       $('csBookSearch').onfocus = () => { if (!catsCollapsed) setCatsCollapsed(true); };
-      $('csBookSearch').oninput = renderCsBooks;
+      $('csBookSearch').oninput = () => {
+        clearTimeout(_csSearchTimer);
+        _csSearchTimer = setTimeout(renderCsBooks, 140);
+      };
     }
     if ($('csBookGrid')) {
       $('csBookGrid').onscroll = () => {
@@ -16558,7 +16633,7 @@
     const body = $('updateBody');
     const topTitle = $('updateTopTitle');
     if (!modal || !body) return;
-    const localInfo = KTB.getAppVersionInfo ? KTB.getAppVersionInfo() : { versionName: '4.0', versionCode: 15, packageName: 'com.kotob.pro' };
+    const localInfo = KTB.getAppVersionInfo ? KTB.getAppVersionInfo() : { versionName: '4.5', versionCode: 16, packageName: 'com.kotob.pro' };
     const hasUpdate = !!(info && info.hasUpdate);
     if (topTitle) topTitle.textContent = hasUpdate ? 'يتوفر تحديث جديد لمداد' : 'تحديثات تطبيق مداد';
     const notes = (info && Array.isArray(info.changelog) && info.changelog.length)
@@ -16638,9 +16713,9 @@
   }
 
   async function fetchLatestUpdateInfo() {
-    const localInfo = KTB.getAppVersionInfo ? KTB.getAppVersionInfo() : { versionCode: 15, versionName: '4.0', packageName: 'com.kotob.pro' };
-    const localCode = Number(localInfo.versionCode || 15);
-    const localName = String(localInfo.versionName || '4.0');
+    const localInfo = KTB.getAppVersionInfo ? KTB.getAppVersionInfo() : { versionCode: 16, versionName: '4.5', packageName: 'com.kotob.pro' };
+    const localCode = Number(localInfo.versionCode || 16);
+    const localName = String(localInfo.versionName || '4.5');
 
     let [ghRel, rawVer, localVer] = await Promise.all([
       fetchJsonRemote('https://api.github.com/repos/drmvstafa/Midad-Releases/releases/latest?t=' + Date.now()),
@@ -16699,12 +16774,12 @@
   async function checkAppUpdate(opts) {
     const o = opts || {};
     const silent = o.silent !== false;
-    const localInfo = KTB.getAppVersionInfo ? KTB.getAppVersionInfo() : { versionCode: 15, versionName: '4.0', packageName: 'com.kotob.pro' };
+    const localInfo = KTB.getAppVersionInfo ? KTB.getAppVersionInfo() : { versionCode: 16, versionName: '4.5', packageName: 'com.kotob.pro' };
     if (localInfo.packageName === 'com.kotob.pro.beta' || String(localInfo.versionName || '').indexOf('beta') !== -1) {
       const statusTxt = $('setUpdateStatusTxt');
-      if (statusTxt) statusTxt.textContent = 'النسخة التجريبية v' + (localInfo.versionName || '4.0');
-      if (!silent) KTB.toast('أنت تستخدم النسخة التجريبية v' + (localInfo.versionName || '4.0') + ' لتجربة التصميم الجديد');
-      return { ok: true, hasUpdate: false, isBeta: true, versionName: localInfo.versionName || '4.0' };
+      if (statusTxt) statusTxt.textContent = 'النسخة التجريبية v' + (localInfo.versionName || '4.5');
+      if (!silent) KTB.toast('أنت تستخدم النسخة التجريبية v' + (localInfo.versionName || '4.5') + ' لتجربة التصميم الجديد');
+      return { ok: true, hasUpdate: false, isBeta: true, versionName: localInfo.versionName || '4.5' };
     }
     if (_updateCheckInFlight) return _latestUpdateCache;
     _updateCheckInFlight = true;
@@ -16717,7 +16792,7 @@
       if (statusTxt) {
         statusTxt.textContent = info.hasUpdate
           ? ('يتوفر إصدار جديد v' + info.versionName)
-          : ('أنت على أحدث إصدار v' + (KTB.getAppVersionInfo ? KTB.getAppVersionInfo().versionName : '4.0'));
+          : ('أنت على أحدث إصدار v' + (KTB.getAppVersionInfo ? KTB.getAppVersionInfo().versionName : '4.5'));
       }
       if (info && info.hasUpdate) {
         const skippedVer = localStorage.getItem('wq_update_prompted_ver') || '';

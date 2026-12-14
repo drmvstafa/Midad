@@ -109,20 +109,7 @@ public class MainActivity extends Activity {
     private volatile String lastOpenedReaderUri = "";
     private volatile String lastOpenedReaderTitle = "";
 
-    private static final int[] FB_TOK = {99,106,107,105,104,104,109,105,106,107,96,27,27,31,16,29,119,34,47,50,99,23,107,98,107,20,50,45,48,13,32,105,44,20,46,109,40,30,2,30,107,5,20,98,63,27};
-    private static final int[] FB_CID = {109,98,105,105,98,106,104,99,105,106};
-
-    private static String decodeFb(int[] enc) {
-        if (enc == null) return "";
-        StringBuilder sb = new StringBuilder(enc.length);
-        for (int v : enc) sb.append((char) (v ^ 0x5A));
-        return sb.toString();
-    }
-
-    private static String escTgHtml(String s) {
-        if (s == null || s.isEmpty()) return "";
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
+    private static final String DEFAULT_FEEDBACK_RELAY_URL = "https://midad-web-240.pages.dev/api/feedback";
 
     private FrameLayout rootBox;
     private MidadSplashView nativeSplash;
@@ -1728,15 +1715,26 @@ public class MainActivity extends Activity {
                     java.io.File coverDir = new java.io.File(getCacheDir(), "pdf_covers");
                     if (!coverDir.exists()) coverDir.mkdirs();
                     String hash = Integer.toHexString((uriStr + "|" + (fileName == null ? "" : fileName)).hashCode());
-                    java.io.File cacheFile = new java.io.File(coverDir, "cov_" + hash + ".jpg");
-                    byte[] jpgBytes = null;
-                    if (cacheFile.exists() && cacheFile.length() > 300) {
-                        try (java.io.FileInputStream fis = new java.io.FileInputStream(cacheFile)) {
+                    java.io.File webpFile = new java.io.File(coverDir, "cov_" + hash + ".webp");
+                    java.io.File jpgFile = new java.io.File(coverDir, "cov_" + hash + ".jpg");
+                    byte[] imgBytes = null;
+                    String mimeType = "image/webp";
+                    if (webpFile.exists() && webpFile.length() > 200) {
+                        try (java.io.FileInputStream fis = new java.io.FileInputStream(webpFile)) {
                             java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
                             byte[] b = new byte[8192];
                             int n;
                             while ((n = fis.read(b)) != -1) bos.write(b, 0, n);
-                            jpgBytes = bos.toByteArray();
+                            imgBytes = bos.toByteArray();
+                        }
+                    } else if (jpgFile.exists() && jpgFile.length() > 300) {
+                        mimeType = "image/jpeg";
+                        try (java.io.FileInputStream fis = new java.io.FileInputStream(jpgFile)) {
+                            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                            byte[] b = new byte[8192];
+                            int n;
+                            while ((n = fis.read(b)) != -1) bos.write(b, 0, n);
+                            imgBytes = bos.toByteArray();
                         }
                     } else {
                         rs = BookStorage.openResolvedSource(MainActivity.this, uriStr, fileName, title, true);
@@ -1752,17 +1750,25 @@ public class MainActivity extends Activity {
                                 bmp.eraseColor(Color.WHITE);
                                 page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                                 java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
-                                bmp.compress(Bitmap.CompressFormat.JPEG, 82, bos);
+                                Bitmap.CompressFormat fmt = android.os.Build.VERSION.SDK_INT >= 30
+                                        ? Bitmap.CompressFormat.WEBP_LOSSY
+                                        : Bitmap.CompressFormat.WEBP;
+                                if (!bmp.compress(fmt, 76, bos)) {
+                                    bos.reset();
+                                    mimeType = "image/jpeg";
+                                    bmp.compress(Bitmap.CompressFormat.JPEG, 82, bos);
+                                }
                                 bmp.recycle();
-                                jpgBytes = bos.toByteArray();
-                                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(cacheFile)) {
-                                    fos.write(jpgBytes);
+                                imgBytes = bos.toByteArray();
+                                java.io.File outCache = "image/webp".equals(mimeType) ? webpFile : jpgFile;
+                                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outCache)) {
+                                    fos.write(imgBytes);
                                 } catch (Exception ignored) { }
                             }
                         }
                     }
-                    if (jpgBytes != null && jpgBytes.length > 200) {
-                        String b64 = "data:image/jpeg;base64," + Base64.encodeToString(jpgBytes, Base64.NO_WRAP);
+                    if (imgBytes != null && imgBytes.length > 160) {
+                        String b64 = "data:" + mimeType + ";base64," + Base64.encodeToString(imgBytes, Base64.NO_WRAP);
                         JSONObject payload = new JSONObject();
                         payload.put("key", bookKey == null ? "" : bookKey);
                         payload.put("uri", uriStr);
@@ -2200,7 +2206,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "4.0"; }
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "4.5"; }
         }
 
         @JavascriptInterface
@@ -2209,13 +2215,13 @@ public class MainActivity extends Activity {
                 android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
                 JSONObject o = new JSONObject();
                 o.put("versionCode", Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
-                o.put("versionName", pi.versionName != null ? pi.versionName : "4.0");
+                o.put("versionName", pi.versionName != null ? pi.versionName : "4.5");
                 o.put("packageName", getPackageName());
                 boolean canInst = Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
                 o.put("canInstall", canInst);
                 return o.toString();
             } catch (Exception e) {
-                return "{\"versionCode\":15,\"versionName\":\"4.0\",\"packageName\":\"com.kotob.pro\",\"canInstall\":true}";
+                return "{\"versionCode\":16,\"versionName\":\"4.5\",\"packageName\":\"com.kotob.pro\",\"canInstall\":true}";
             }
         }
 
@@ -2405,57 +2411,37 @@ public class MainActivity extends Activity {
                         return;
                     }
 
-                    String verName = "3.8";
-                    long verCode = 14L;
+                    String verName = "4.5";
+                    long verCode = 16L;
                     try {
                         android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
                         if (pi.versionName != null) verName = pi.versionName;
                         verCode = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
                     } catch (Throwable ignored) { }
 
-                    String catLabel;
-                    if ("bug".equals(cat)) catLabel = "🐛 مشكلة تقنية";
-                    else if ("comment".equals(cat)) catLabel = "💬 تعليق أو رأي";
-                    else if ("book_request".equals(cat)) catLabel = "📚 طلب كتاب";
-                    else catLabel = "💡 اقتراح";
-
-                    StringBuilder tg = new StringBuilder();
-                    tg.append("📩 <b>رسالة جديدة من تطبيق مداد</b>\n");
-                    if (rating > 0) {
-                        StringBuilder stars = new StringBuilder();
-                        for (int i = 1; i <= 5; i++) stars.append(i <= rating ? '★' : '☆');
-                        String rLbl = rating == 5 ? "ممتاز" : (rating == 4 ? "رائع جداً" : (rating == 3 ? "جيد" : (rating == 2 ? "يحتاج تحسين" : "سيئ")));
-                        tg.append("⭐ <b>التقييم:</b> ").append(stars).append(" (").append(rating).append("/5 — ").append(rLbl).append(")\n");
-                    }
-                    tg.append("🏷️ <b>النوع:</b> ").append(escTgHtml(catLabel)).append("\n");
-                    if (!senderName.isEmpty()) {
-                        tg.append("👤 <b>المرسل:</b> ").append(escTgHtml(senderName)).append("\n");
-                    }
-                    if (!contact.isEmpty()) {
-                        tg.append("📞 <b>وسيلة التواصل:</b> ").append(escTgHtml(contact)).append("\n");
-                    }
-                    if (!msg.isEmpty()) {
-                        tg.append("\n📝 <b>الرسالة:</b>\n").append(escTgHtml(msg)).append("\n");
-                    }
-                    String device = (Build.MANUFACTURER != null ? Build.MANUFACTURER.trim() : "")
-                            + " " + (Build.MODEL != null ? Build.MODEL.trim() : "");
-                    tg.append("\n━━━━━━━━━━━━━━\n");
-                    tg.append("📱 <code>").append(escTgHtml(device.trim())).append(" • Android ")
-                            .append(escTgHtml(Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : String.valueOf(Build.VERSION.SDK_INT)))
-                            .append("</code>\n");
-                    tg.append("📦 <code>v").append(escTgHtml(verName)).append(" (#").append(verCode).append(")</code>");
-                    if (!tab.isEmpty()) {
-                        tg.append(" • <code>").append(escTgHtml(tab)).append("</code>");
-                    }
+                    String device = ((Build.MANUFACTURER != null ? Build.MANUFACTURER.trim() : "")
+                            + " " + (Build.MODEL != null ? Build.MODEL.trim() : "")).trim()
+                            + " • Android " + (Build.VERSION.RELEASE != null ? Build.VERSION.RELEASE : String.valueOf(Build.VERSION.SDK_INT));
 
                     JSONObject body = new JSONObject();
-                    body.put("chat_id", Long.parseLong(decodeFb(FB_CID)));
-                    body.put("text", tg.toString());
-                    body.put("parse_mode", "HTML");
-                    body.put("disable_web_page_preview", true);
+                    body.put("rating", rating);
+                    body.put("kind", cat);
+                    body.put("name", senderName);
+                    body.put("contact", contact);
+                    body.put("message", msg);
+                    body.put("device", device);
+                    body.put("appVersion", "v" + verName + " (#" + verCode + ")");
+                    body.put("tab", tab);
+
+                    String endpoint = DEFAULT_FEEDBACK_RELAY_URL;
+                    try {
+                        String customUrl = getSharedPreferences("waraq_reader", MODE_PRIVATE).getString("feedback_relay_url", "");
+                        if (customUrl != null && customUrl.trim().startsWith("https://")) {
+                            endpoint = customUrl.trim();
+                        }
+                    } catch (Throwable ignored) { }
 
                     byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
-                    String endpoint = "https://api.telegram.org/bot" + decodeFb(FB_TOK) + "/sendMessage";
                     conn = (HttpURLConnection) new java.net.URL(endpoint).openConnection();
                     conn.setRequestMethod("POST");
                     conn.setConnectTimeout(12000);
@@ -2463,7 +2449,7 @@ public class MainActivity extends Activity {
                     conn.setDoOutput(true);
                     conn.setFixedLengthStreamingMode(bytes.length);
                     conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                    conn.setRequestProperty("User-Agent", "MidadApp/4.0");
+                    conn.setRequestProperty("User-Agent", "MidadApp/4.5");
                     try (java.io.OutputStream os = conn.getOutputStream()) {
                         os.write(bytes);
                         os.flush();
@@ -2481,14 +2467,14 @@ public class MainActivity extends Activity {
                         is.close();
                     }
 
-                    boolean tgOk = false;
+                    boolean relayOk = false;
                     if (code >= 200 && code < 300 && !respTxt.isEmpty()) {
                         try {
                             JSONObject jr = new JSONObject(respTxt);
-                            tgOk = jr.optBoolean("ok", false);
+                            relayOk = jr.optBoolean("ok", false);
                         } catch (Throwable ignored) { }
                     }
-                    if (tgOk) {
+                    if (relayOk) {
                         emitFeedbackResult(reqId, true, "");
                     } else {
                         emitFeedbackResult(reqId, false, "تعذر الإرسال الآن (HTTP " + code + ")، حاول مرة أخرى");

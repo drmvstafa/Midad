@@ -7836,12 +7836,18 @@ html.is-android .set-card {
   -webkit-backdrop-filter: none !important;
 }
 html.is-android .dl-card,
+html.is-android .lib-card,
+html.is-android .lib-folder-card,
 html.is-android .genre-fanned-sec,
 html.is-android .genre-spotlight-sec,
 html.is-android .genre-list-row,
 html.is-android .series-hub-card,
 html.is-android .friend-radar-card {
   content-visibility: auto;
+}
+html.is-android .lib-card,
+html.is-android .lib-folder-card {
+  contain-intrinsic-size: auto 200px;
 }
 html.is-android .genre-fanned-sec,
 html.is-android .genre-spotlight-sec {

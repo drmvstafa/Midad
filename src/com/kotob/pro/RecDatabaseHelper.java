@@ -29,7 +29,7 @@ import java.util.Map;
  */
 public final class RecDatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "midad_rec.db";
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 3;
     private static final long DAY_MS = 86400000L;
     private static final long COOLDOWN_MS = 30L * DAY_MS;
     private static final long MIN_IMP_GAP_MS = 12L * 3600000L;
@@ -55,6 +55,9 @@ public final class RecDatabaseHelper extends SQLiteOpenHelper {
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
         db.setForeignKeyConstraintsEnabled(true);
+        try {
+            db.enableWriteAheadLogging();
+        } catch (Exception ignored) { }
     }
 
     @Override
@@ -146,6 +149,7 @@ public final class RecDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_book_tags_tag ON book_tags (tag_id, relevance_weight DESC)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_user_status ON user_book_status (user_id, book_id)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_user_interactions_dedupe ON user_interactions (user_id, dedupe_key)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_user_interactions_time ON user_interactions (user_id, created_at DESC)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_rec_impressions_cd ON recommendation_impressions (user_id, cooldown_until, is_clicked)");
 
         db.execSQL(
